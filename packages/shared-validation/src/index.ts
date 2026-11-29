@@ -58,6 +58,11 @@ export const createOrganizationSchema = z.object({
     .trim()
     .min(2, { message: 'Organization name must be at least 2 characters long' })
     .max(200),
+  description: z
+    .string()
+    .trim()
+    .min(10, { message: 'Organization description must be at least 10 characters long' })
+    .max(1000),
   registrationNumber: z
     .string()
     .trim()

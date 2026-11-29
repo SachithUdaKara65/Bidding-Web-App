@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@nestjs/axios": "^12.0.2",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^4.0.0",
     "@nestjs/core": "^11.0.0",
@@ -20,6 +21,7 @@
     "@prisma/client": "^6.0.0",
     "@procurement/shared-types": "*",
     "@procurement/shared-validation": "*",
+    "axios": "^1.21.1",
     "bcryptjs": "^3.0.3",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
