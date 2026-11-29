@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
+import { HttpModule } from '@nestjs/axios';
 
 // Database & Repositories
 import { PrismaService } from './infrastructure/database/prisma.service';
@@ -18,6 +19,9 @@ import { PASSWORD_HASHER } from './application/ports/password-hasher.port';
 import { BcryptHasherService } from './infrastructure/security/bcrypt-hasher.service';
 import { TOKEN_SERVICE } from './application/ports/token.port';
 import { JwtTokenService } from './infrastructure/security/jwt-token.service';
+import {
+  AI_RECOMMENDATION_SERVICE,
+} from './application/ports/ai-recommendation.port';
 
 // Use Cases - Auth
 import { RegisterUserUseCase } from './application/use-cases/auth/register-user.use-case';
@@ -38,6 +42,9 @@ import { CancelTenderUseCase } from './application/use-cases/tenders/cancel-tend
 import { GetBuyerTendersUseCase } from './application/use-cases/tenders/get-buyer-tenders.use-case';
 import { GetTenderDetailsUseCase } from './application/use-cases/tenders/get-tender-details.use-case';
 
+// Use Cases - Recommendations
+import { GetRecommendationsUseCase } from './application/use-cases/recommendations/get-recommendations.use-case';
+
 // Guards
 import { JwtAuthGuard } from './presentation/rest/guards/jwt-auth.guard';
 import { RolesGuard } from './presentation/rest/guards/roles.guard';
@@ -47,6 +54,10 @@ import { HealthController } from './presentation/rest/controllers/health.control
 import { AuthController } from './presentation/rest/controllers/auth.controller';
 import { OrganizationController } from './presentation/rest/controllers/organization.controller';
 import { TenderController } from './presentation/rest/controllers/tender.controller';
+import { RecommendationController } from './presentation/rest/controllers/recommendations.controller';
+
+// AI Recommendation Adapter
+import { FastApiRecommendationAdapter } from './infrastructure/ai/fastapi-recommendation.adapter';
 
 @Module({
   imports: [
@@ -57,12 +68,14 @@ import { TenderController } from './presentation/rest/controllers/tender.control
     JwtModule.register({
       global: true,
     }),
+    HttpModule,
   ],
   controllers: [
     HealthController,
     AuthController,
     OrganizationController,
     TenderController,
+    RecommendationController,
   ],
   providers: [
     PrismaService,
@@ -90,6 +103,10 @@ import { TenderController } from './presentation/rest/controllers/tender.control
       provide: TOKEN_SERVICE,
       useClass: JwtTokenService,
     },
+    {
+      provide: AI_RECOMMENDATION_SERVICE,
+      useClass: FastApiRecommendationAdapter,
+    },
     // Auth Use Cases
     RegisterUserUseCase,
     LoginUserUseCase,
@@ -106,6 +123,8 @@ import { TenderController } from './presentation/rest/controllers/tender.control
     CancelTenderUseCase,
     GetBuyerTendersUseCase,
     GetTenderDetailsUseCase,
+    // Recommendation Use Cases
+    GetRecommendationsUseCase,
     // Guards
     JwtAuthGuard,
     RolesGuard,
