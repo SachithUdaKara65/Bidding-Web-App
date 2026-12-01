@@ -102,6 +102,7 @@ export interface OrganizationDto {
 
 export interface CreateOrganizationDto {
   name: string;
+  description: string;
   registrationNumber: string;
   type: OrganizationType;
   address?: string;
@@ -216,4 +217,146 @@ export interface SubmitBidDto {
   bidderOrgId: string;
   technicalProposal: string;
   financialProposalAmount: number;
+}
+
+// ─── Phase 4: Evaluation & Awarding ─────────────────────────────────────────
+
+export interface BidEvaluationDto {
+  id: string;
+  bidId: string;
+  evaluatorId: string;
+  technicalScore: number;    // 0–100
+  financialScore: number;    // 0–100
+  totalScore: number;        // weighted composite
+  comments?: string | null;
+  evaluatedAt: string;
+}
+
+export interface SubmitEvaluationDto {
+  technicalScore: number;
+  financialScore: number;
+  comments?: string;
+}
+
+export interface TenderEvaluationSummaryDto {
+  tenderId: string;
+  tenderTitle: string;
+  status: TenderStatus;
+  bids: Array<{
+    bid: BidDto;
+    evaluations: BidEvaluationDto[];
+    averageTechnicalScore: number;
+    averageFinancialScore: number;
+    averageTotalScore: number;
+  }>;
+}
+
+export interface AwardTenderDto {
+  winningBidId: string;
+  awardNotes?: string;
+}
+
+export interface TenderAwardDto {
+  id: string;
+  tenderId: string;
+  winningBidId: string;
+  winningBid?: BidDto;
+  awardNotes?: string | null;
+  awardedAt: string;
+}
+
+// ─── Phase 5: Storage, Audit Logging & Admin Dashboard ─────────────────────
+
+export const StorageBucket = {
+  TENDER_DOCUMENTS: 'tender-documents',
+  BID_SUBMISSIONS: 'bid-submissions',
+} as const;
+export type StorageBucket = (typeof StorageBucket)[keyof typeof StorageBucket];
+
+export interface GenerateUploadUrlDto {
+  bucket: StorageBucket;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  tenderId?: string;
+  bidId?: string;
+  documentType?: string;
+}
+
+export interface UploadUrlResponseDto {
+  uploadUrl: string;
+  fileKey: string;
+  documentId: string;
+  bucket: StorageBucket;
+  expiresIn: number;
+}
+
+export interface DownloadUrlResponseDto {
+  downloadUrl: string;
+  fileName: string;
+  fileType: string;
+  documentId: string;
+  expiresIn: number;
+}
+
+export const AuditAction = {
+  USER_REGISTER: 'USER_REGISTER',
+  USER_LOGIN: 'USER_LOGIN',
+  LOGIN_FAILED: 'LOGIN_FAILED',
+  TENDER_CREATE: 'TENDER_CREATE',
+  TENDER_UPDATE: 'TENDER_UPDATE',
+  TENDER_PUBLISH: 'TENDER_PUBLISH',
+  TENDER_CANCEL: 'TENDER_CANCEL',
+  BID_SUBMIT: 'BID_SUBMIT',
+  BID_WITHDRAW: 'BID_WITHDRAW',
+  BID_OPEN: 'BID_OPEN',
+  BID_EVALUATE: 'BID_EVALUATE',
+  TENDER_AWARD: 'TENDER_AWARD',
+  DOCUMENT_UPLOAD: 'DOCUMENT_UPLOAD',
+  USER_STATUS_CHANGE: 'USER_STATUS_CHANGE',
+} as const;
+export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];
+
+export interface AuditLogDto {
+  id: string;
+  userId: string | null;
+  userEmail?: string | null;
+  action: string;
+  resource: string;
+  resourceId: string | null;
+  details: string | null;
+  ipAddress: string | null;
+  timestamp: string;
+}
+
+export interface AuditLogQueryDto {
+  action?: string;
+  resource?: string;
+  userId?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface PlatformStatsDto {
+  totalTenders: number;
+  openTenders: number;
+  underEvaluationTenders: number;
+  awardedTenders: number;
+  totalBids: number;
+  totalUsers: number;
+  totalBuyers: number;
+  totalBidders: number;
+  totalAwardedValue: number;
+}
+
+export interface AdminUserListQueryDto {
+  role?: UserRole;
+  status?: UserStatus;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface UpdateUserStatusDto {
+  status: UserStatus;
 }
