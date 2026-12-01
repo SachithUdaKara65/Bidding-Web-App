@@ -102,6 +102,7 @@ export interface OrganizationDto {
 
 export interface CreateOrganizationDto {
   name: string;
+  description: string;
   registrationNumber: string;
   type: OrganizationType;
   address?: string;

@@ -3,6 +3,7 @@ import { OrganizationType } from '@procurement/shared-types';
 
 export interface CreateOrganizationData {
   name: string;
+  description: string;
   registrationNumber: string;
   type: OrganizationType;
   address?: string | null;

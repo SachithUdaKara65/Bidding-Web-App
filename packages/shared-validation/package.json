@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@procurement/shared-types": "*",
-    "zod": "^3.23.8"
+    "zod": "^3.23.8",
+    "@procurement/shared-validation": "0.1.0"
   }
 }

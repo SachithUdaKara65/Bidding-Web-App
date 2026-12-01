@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
+import { HttpModule } from '@nestjs/axios';
 
 // Database & Repositories
 import { PrismaService } from './infrastructure/database/prisma.service';
@@ -33,6 +34,16 @@ import { JwtTokenService } from './infrastructure/security/jwt-token.service';
 import { STORAGE_SERVICE } from './application/ports/storage.port';
 import { SupabaseStorageService } from './infrastructure/storage/supabase-storage.service';
 import { AuditLogService } from './application/services/audit-log.service';
+import {
+  AI_RECOMMENDATION_SERVICE,
+} from './application/ports/ai-recommendation.port';
+import {
+  AI_TENDER_ANALYZER_SERVICE,
+} from './application/ports/ai-tender-analyzer.port';
+import {
+  AI_BID_COMPLIANCE_SERVICE,
+} from './application/ports/ai-bid-compliance.port';
+import { AI_TENDER_ELIGIBILITY_SERVICE } from './application/ports/ai-tender-eligibility.port';
 
 // Use Cases - Auth
 import { RegisterUserUseCase } from './application/use-cases/auth/register-user.use-case';
@@ -77,6 +88,13 @@ import { GetAdminUsersUseCase } from './application/use-cases/admin/get-admin-us
 import { UpdateUserStatusUseCase } from './application/use-cases/admin/update-user-status.use-case';
 import { GetAuditLogsUseCase } from './application/use-cases/admin/get-audit-logs.use-case';
 
+// Use Cases - AI
+import { GetRecommendationsUseCase } from './application/use-cases/recommendations/get-recommendations.use-case';
+import { AnalyzeTenderUseCase } from './application/use-cases/tenders/analyze-tender.use-case';
+import { CheckBidComplianceUseCase } from './application/use-cases/bid-compliance/check-bid-compliance.use-case';
+import { AssessTenderEligibilityUseCase } from './application/use-cases/tender-eligibility/assess-tender-eligibility.use-case';
+
+
 // Guards
 import { JwtAuthGuard } from './presentation/rest/guards/jwt-auth.guard';
 import { RolesGuard } from './presentation/rest/guards/roles.guard';
@@ -91,6 +109,19 @@ import { EvaluationController } from './presentation/rest/controllers/evaluation
 import { AwardController } from './presentation/rest/controllers/award.controller';
 import { DocumentController } from './presentation/rest/controllers/document.controller';
 import { AdminController } from './presentation/rest/controllers/admin.controller';
+import { RecommendationController } from './presentation/rest/controllers/recommendations.controller';
+import { TenderAnalyzerController } from './presentation/rest/controllers/tender-analyzer.controller';
+import { BidComplianceController } from './presentation/rest/controllers/BidComplianceController';
+import { TenderEligibilityController } from './presentation/rest/controllers/tender-eligibility.controller';
+
+// AI Recommendation Adapter
+import { FastApiRecommendationAdapter } from './infrastructure/ai/fastapi-recommendation.adapter';
+// AI Tender Analyzer Adapter
+import { FastApiTenderAnalyzerAdapter } from './infrastructure/ai/fastapi-tenderAnalyzer.adapter';
+// AI Bid Compliance Adapter
+import { FastApiBidComplianceAdapter } from './infrastructure/ai/fastapi-bid-compliance.adapter';
+// AI Tender Eligibility Adapter
+import { FastApiTenderEligibilityAdapter } from './infrastructure/ai/fastapi-tender-eligibility.adapter';
 
 @Module({
   imports: [
@@ -101,6 +132,7 @@ import { AdminController } from './presentation/rest/controllers/admin.controlle
     JwtModule.register({
       global: true,
     }),
+    HttpModule,
   ],
   controllers: [
     HealthController,
@@ -112,6 +144,10 @@ import { AdminController } from './presentation/rest/controllers/admin.controlle
     AwardController,
     DocumentController,
     AdminController,
+    RecommendationController,
+    TenderAnalyzerController,
+    BidComplianceController,
+    TenderEligibilityController,
   ],
   providers: [
     PrismaService,
@@ -168,6 +204,22 @@ import { AdminController } from './presentation/rest/controllers/admin.controlle
       useClass: SupabaseStorageService,
     },
     AuditLogService,
+    {
+      provide: AI_RECOMMENDATION_SERVICE,
+      useClass: FastApiRecommendationAdapter,
+    },
+    {
+      provide: AI_TENDER_ANALYZER_SERVICE,
+      useClass: FastApiTenderAnalyzerAdapter,
+    },
+    {
+      provide: AI_BID_COMPLIANCE_SERVICE,
+      useClass: FastApiBidComplianceAdapter,
+    },
+    {
+      provide: AI_TENDER_ELIGIBILITY_SERVICE,
+      useClass: FastApiTenderEligibilityAdapter,
+    },
     // Auth Use Cases
     RegisterUserUseCase,
     LoginUserUseCase,
@@ -205,6 +257,14 @@ import { AdminController } from './presentation/rest/controllers/admin.controlle
     GetAdminUsersUseCase,
     UpdateUserStatusUseCase,
     GetAuditLogsUseCase,
+    // Recommendation Use Cases
+    GetRecommendationsUseCase,
+    // Tender Analyzer Use Cases
+    AnalyzeTenderUseCase,
+    // Bid Compliance Use Cases
+    CheckBidComplianceUseCase,
+    // Tender Eligibility Use Cases
+    AssessTenderEligibilityUseCase,
     // Guards
     JwtAuthGuard,
     RolesGuard,

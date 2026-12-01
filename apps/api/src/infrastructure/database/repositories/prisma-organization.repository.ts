@@ -16,6 +16,7 @@ export class PrismaOrganizationRepository implements IOrganizationRepository {
     const record = await this.prisma.organization.create({
       data: {
         name: data.name,
+        description: data.description,
         registrationNumber: data.registrationNumber.toUpperCase(),
         type: data.type as any,
         address: data.address || null,
