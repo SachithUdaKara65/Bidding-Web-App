@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException, UploadFile, File
 from app.tender_analyzer.analyzer import analyze_tender_document
 from app.recommender import generate_recommendations
 from app.bid_compliance.router import router as bid_compliance_router
+from app.tender_eligibility.router import router as tender_eligibility_router
 from pathlib import Path
 import tempfile
 
@@ -12,7 +13,7 @@ app = FastAPI(
 )
 
 app.include_router(bid_compliance_router)
-
+app.include_router(tender_eligibility_router)
 
 @app.get("/")
 def home():

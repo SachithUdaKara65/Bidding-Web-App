@@ -25,6 +25,10 @@ import {
 import {
   AI_TENDER_ANALYZER_SERVICE,
 } from './application/ports/ai-tender-analyzer.port';
+import {
+  AI_BID_COMPLIANCE_SERVICE,
+} from './application/ports/ai-bid-compliance.port';
+import { AI_TENDER_ELIGIBILITY_SERVICE } from './application/ports/ai-tender-eligibility.port';
 
 // Use Cases - Auth
 import { RegisterUserUseCase } from './application/use-cases/auth/register-user.use-case';
@@ -48,6 +52,9 @@ import { GetTenderDetailsUseCase } from './application/use-cases/tenders/get-ten
 // Use Cases - AI
 import { GetRecommendationsUseCase } from './application/use-cases/recommendations/get-recommendations.use-case';
 import { AnalyzeTenderUseCase } from './application/use-cases/tenders/analyze-tender.use-case';
+import { CheckBidComplianceUseCase } from './application/use-cases/bid-compliance/check-bid-compliance.use-case';
+import { AssessTenderEligibilityUseCase } from './application/use-cases/tender-eligibility/assess-tender-eligibility.use-case';
+
 
 // Guards
 import { JwtAuthGuard } from './presentation/rest/guards/jwt-auth.guard';
@@ -60,11 +67,17 @@ import { OrganizationController } from './presentation/rest/controllers/organiza
 import { TenderController } from './presentation/rest/controllers/tender.controller';
 import { RecommendationController } from './presentation/rest/controllers/recommendations.controller';
 import { TenderAnalyzerController } from './presentation/rest/controllers/tender-analyzer.controller';
+import { BidComplianceController } from './presentation/rest/controllers/BidComplianceController';
+import { TenderEligibilityController } from './presentation/rest/controllers/tender-eligibility.controller';
 
 // AI Recommendation Adapter
 import { FastApiRecommendationAdapter } from './infrastructure/ai/fastapi-recommendation.adapter';
 // AI Tender Analyzer Adapter
 import { FastApiTenderAnalyzerAdapter } from './infrastructure/ai/fastapi-tenderAnalyzer.adapter';
+// AI Bid Compliance Adapter
+import { FastApiBidComplianceAdapter } from './infrastructure/ai/fastapi-bid-compliance.adapter';
+// AI Tender Eligibility Adapter
+import { FastApiTenderEligibilityAdapter } from './infrastructure/ai/fastapi-tender-eligibility.adapter';
 
 @Module({
   imports: [
@@ -84,6 +97,8 @@ import { FastApiTenderAnalyzerAdapter } from './infrastructure/ai/fastapi-tender
     TenderController,
     RecommendationController,
     TenderAnalyzerController,
+    BidComplianceController,
+    TenderEligibilityController,
   ],
   providers: [
     PrismaService,
@@ -119,6 +134,14 @@ import { FastApiTenderAnalyzerAdapter } from './infrastructure/ai/fastapi-tender
       provide: AI_TENDER_ANALYZER_SERVICE,
       useClass: FastApiTenderAnalyzerAdapter,
     },
+    {
+      provide: AI_BID_COMPLIANCE_SERVICE,
+      useClass: FastApiBidComplianceAdapter,
+    },
+    {
+      provide: AI_TENDER_ELIGIBILITY_SERVICE,
+      useClass: FastApiTenderEligibilityAdapter,
+    },
     // Auth Use Cases
     RegisterUserUseCase,
     LoginUserUseCase,
@@ -139,6 +162,10 @@ import { FastApiTenderAnalyzerAdapter } from './infrastructure/ai/fastapi-tender
     GetRecommendationsUseCase,
     // Tender Analyzer Use Cases
     AnalyzeTenderUseCase,
+    // Bid Compliance Use Cases
+    CheckBidComplianceUseCase,
+    // Tender Eligibility Use Cases
+    AssessTenderEligibilityUseCase,
     // Guards
     JwtAuthGuard,
     RolesGuard,
