@@ -1,0 +1,302 @@
+.page {
+  background: #f7f8f5;
+  color: #23392d;
+  min-height: 100vh;
+}
+
+.header {
+  align-items: center;
+  background: white;
+  border-bottom: 1px solid #e6ece6;
+  display: flex;
+  height: 68px;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 5vw, 70px);
+}
+
+.brand {
+  color: #214b39;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.header nav {
+  display: flex;
+  gap: 23px;
+}
+
+.header nav a {
+  color: #6e7c72;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hero {
+  background: linear-gradient(120deg, #193b2d, #486b46);
+  color: white;
+  padding: 62px clamp(20px, 8vw, 110px) 57px;
+}
+
+.hero p {
+  color: #d3ec9a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin: 0 0 14px;
+}
+
+.hero h1 {
+  color: white;
+  font-size: clamp(32px, 5vw, 48px);
+  letter-spacing: -2px;
+  line-height: 1.05;
+  margin: 0 0 12px;
+}
+
+.hero span {
+  color: #d8e2d9;
+  font-size: 13px;
+}
+
+.content {
+  margin: 0 auto;
+  max-width: 1150px;
+  padding: 34px 20px 70px;
+}
+
+.filters {
+  align-items: end;
+  background: #fff;
+  border: 1px solid #e8ede7;
+  border-radius: 8px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr 1fr auto;
+  margin-bottom: 22px;
+  padding: 17px;
+}
+
+.filters label {
+  color: #68776c;
+  display: grid;
+  font-size: 10px;
+  font-weight: 700;
+  gap: 7px;
+}
+
+.filters input {
+  background: #fbfcfa;
+  border: 1px solid #dfe6de;
+  border-radius: 5px;
+  color: #2b4334;
+  font: inherit;
+  font-size: 11px;
+  min-height: 38px;
+  outline: 0;
+  padding: 9px 10px;
+}
+
+.filters input:focus {
+  border-color: #8fa979;
+  box-shadow: 0 0 0 3px #8fa97920;
+}
+
+.filters button,
+.cardAside button {
+  background: #254c38;
+  border: 0;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  min-height: 38px;
+  padding: 9px 15px;
+}
+
+.filters button:hover,
+.cardAside button:hover {
+  background: #326149;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+}
+
+.card {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #e8ede7;
+  border-radius: 8px;
+  display: flex;
+  gap: 22px;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.cardCopy {
+  min-width: 0;
+}
+
+.category {
+  color: #789451;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+}
+
+.card h2 {
+  color: #2d4936;
+  font-size: 15px;
+  margin: 7px 0;
+}
+
+.cardCopy p {
+  color: #7d8a80;
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 0 0 10px;
+  max-width: 720px;
+}
+
+.cardCopy small {
+  color: #9aa49c;
+  font-size: 9px;
+}
+
+.cardAside {
+  align-items: end;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.status {
+  background: #eff4e9;
+  border-radius: 12px;
+  color: #627b44;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 5px 8px;
+  text-transform: capitalize;
+}
+
+.cardAside strong {
+  color: #3a6045;
+  font-size: 13px;
+}
+
+.message {
+  color: #839087;
+  font-size: 11px;
+  padding: 24px 0;
+}
+
+.error {
+  background: #fff1ef;
+  border-radius: 5px;
+  color: #a23d32;
+  font-size: 11px;
+  padding: 10px 13px;
+}
+
+.backdrop {
+  align-items: center;
+  background: #15241d88;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 18px;
+  position: fixed;
+  z-index: 20;
+}
+
+.dialog {
+  background: white;
+  border-radius: 9px;
+  max-height: 90vh;
+  max-width: 620px;
+  overflow: auto;
+  padding: 30px;
+  position: relative;
+  width: 100%;
+}
+
+.dialog h2 {
+  color: #2c4935;
+  font-size: 22px;
+  margin: 9px 0;
+}
+
+.dialog > p {
+  color: #748278;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.dialog dl {
+  border-top: 1px solid #edf0ed;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 2fr;
+  padding: 18px 0;
+}
+
+.dialog dt {
+  color: #929e95;
+  font-size: 10px;
+}
+
+.dialog dd {
+  color: #465a4a;
+  font-size: 10px;
+  margin: 0;
+}
+
+.cta {
+  background: #254c38;
+  border-radius: 5px;
+  color: white;
+  display: inline-flex;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 11px 14px;
+}
+
+.close {
+  background: transparent;
+  border: 0;
+  color: #78867c;
+  cursor: pointer;
+  font-size: 23px;
+  position: absolute;
+  right: 15px;
+  top: 10px;
+}
+
+@media (max-width: 650px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .cardAside {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .dialog {
+    padding: 24px 19px;
+  }
+}
