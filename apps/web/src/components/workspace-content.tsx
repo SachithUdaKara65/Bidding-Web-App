@@ -1,0 +1,484 @@
+"use client";
+
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import {
+  apiRequest,
+  getOrganizationId,
+  queryString,
+  saveOrganizationId,
+  type Bid,
+  type Organization,
+  type Tender,
+  type User,
+  type UserRole,
+} from "@/lib/api";
+import styles from "./workspace-content.module.css";
+
+type Props = {
+  section: string;
+  role: UserRole;
+  user: User;
+  onLogout: () => void;
+};
+
+type ListResponse<T> = { total: number; tenders?: T[]; users?: T[]; logs?: T[] };
+type Stats = Record<string, number>;
+type Notice = { kind: "success" | "error"; text: string };
+
+function messageFrom(error: unknown) {
+  return error instanceof Error ? error.message : "Something went wrong. Please try again.";
+}
+
+function Panel({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+  return (
+    <section className={styles.panel}>
+      <header className={styles.panelHeader}>
+        <div>
+          <h2>{title}</h2>
+          {description && <p>{description}</p>}
+        </div>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function FormField({ label, children }: { label: string; children: ReactNode }) {
+  return <label className={styles.field}>{label}{children}</label>;
+}
+
+function SubmitButton({ children = "Submit", disabled = false }: { children?: ReactNode; disabled?: boolean }) {
+  return <button className={styles.primaryButton} disabled={disabled} type="submit">{children}</button>;
+}
+
+function EmptyState({ children }: { children: ReactNode }) {
+  return <p className={styles.empty}>{children}</p>;
+}
+
+function Records<T>({
+  rows,
+  empty,
+  render,
+}: {
+  rows: T[] | undefined;
+  empty: string;
+  render: (row: T, index: number) => ReactNode;
+}) {
+  if (!rows?.length) return <EmptyState>{empty}</EmptyState>;
+  return <div className={styles.recordList}>{rows.map(render)}</div>;
+}
+
+function MetricGrid({ values }: { values: Record<string, number> }) {
+  return (
+    <div className={styles.statsGrid}>
+      {Object.entries(values).map(([label, value]) => (
+        <article className={styles.stat} key={label}>
+          <span>{label.replace(/([A-Z])/g, " $1")}</span>
+          <strong>{Number.isFinite(value) ? value.toLocaleString() : "—"}</strong>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function TenderCard({ tender, action }: { tender: Tender; action?: ReactNode }) {
+  return (
+    <article className={styles.record} key={tender.id}>
+      <div className={styles.recordMain}>
+        <h3>{tender.title}</h3>
+        <p>{tender.category} · {tender.buyerOrg?.name ?? tender.buyerOrgId}</p>
+        <p className={styles.recordDescription}>{tender.description}</p>
+      </div>
+      <div className={styles.recordMeta}>
+        <span className={styles.status}>{tender.status.replace(/_/g, " ")}</span>
+        <span>Deadline {new Date(tender.submissionDeadline).toLocaleDateString()}</span>
+        {tender.estimatedBudget != null && <span>Budget {Number(tender.estimatedBudget).toLocaleString()}</span>}
+        {action}
+      </div>
+    </article>
+  );
+}
+
+export default function WorkspaceContent({ section, role, user, onLogout }: Props) {
+  const [organizationId, setOrganizationId] = useState("");
+  const [data, setData] = useState<unknown>(null);
+  const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [search, setSearch] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
+  const [selectedTender, setSelectedTender] = useState<Tender | null>(null);
+
+  useEffect(() => setOrganizationId(getOrganizationId(user.id)), [user.id]);
+  const reload = useCallback(() => setReloadKey((key) => key + 1), []);
+
+  const loadData = useCallback(async () => {
+    setNotice(null);
+    setData(null);
+    setLoading(true);
+    try {
+      if (section === "Overview" && role === "ADMIN") {
+        setData(await apiRequest<Stats>("/admin/stats"));
+      } else if (section === "Overview" && role === "BUYER" && organizationId) {
+        setData(await apiRequest<ListResponse<Tender>>(`/tenders/my-tenders${queryString({ buyerOrgId: organizationId, limit: 50 })}`));
+      } else if (section === "Overview" && role === "BIDDER") {
+        setData(await apiRequest<Bid[]>("/bids/my-bids"));
+      } else if (section === "Tenders" || section === "Browse tenders") {
+        setData(await apiRequest<ListResponse<Tender>>(`/tenders${queryString({ search: appliedSearch, limit: 50 })}`));
+      } else if (section === "My tenders" && organizationId) {
+        setData(await apiRequest<ListResponse<Tender>>(`/tenders/my-tenders${queryString({ buyerOrgId: organizationId, limit: 50 })}`));
+      } else if (section === "My bids") {
+        setData(await apiRequest<Bid[]>("/bids/my-bids"));
+      } else if (section === "Users") {
+        setData(await apiRequest<ListResponse<User>>("/admin/users?limit=50"));
+      } else if (section === "Audit logs") {
+        setData(await apiRequest<ListResponse<Record<string, unknown>>>("/admin/audit-logs?limit=50"));
+      } else if (section === "Organization" && organizationId) {
+        setData(await apiRequest<Organization>(`/organizations/${organizationId}`));
+      }
+    } catch (error) {
+      setNotice({ kind: "error", text: messageFrom(error) });
+    } finally {
+      setLoading(false);
+    }
+  }, [appliedSearch, organizationId, role, section, reloadKey]);
+
+  useEffect(() => {
+    if (section === "Tenders" || section === "Browse tenders" || section === "My tenders" ||
+        section === "My bids" || section === "Users" || section === "Audit logs" ||
+        section === "Organization" || section === "Overview") {
+      void loadData();
+    }
+  }, [loadData, section]);
+
+  async function runAction<T>(event: FormEvent<HTMLFormElement>, action: (values: FormData) => Promise<T>, success: (value: T) => string) {
+    event.preventDefault();
+    setNotice(null);
+    try {
+      const result = await action(new FormData(event.currentTarget));
+      setData(result);
+      setNotice({ kind: "success", text: success(result) });
+      reload();
+    } catch (error) {
+      setNotice({ kind: "error", text: messageFrom(error) });
+    }
+  }
+
+  async function withdrawBid(bidId: string) {
+    try {
+      await apiRequest<Bid>(`/bids/${bidId}/withdraw`, { method: "PATCH" });
+      setNotice({ kind: "success", text: "Bid withdrawn." });
+      reload();
+    } catch (error) {
+      setNotice({ kind: "error", text: messageFrom(error) });
+    }
+  }
+
+  async function updateUserStatus(userId: string, status: string) {
+    try {
+      await apiRequest<User>(`/admin/users/${userId}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      setNotice({ kind: "success", text: "User status updated." });
+      reload();
+    } catch (error) {
+      setNotice({ kind: "error", text: messageFrom(error) });
+    }
+  }
+
+  function noticeBlock() {
+    if (!notice) return null;
+    return <p className={`${styles.notice} ${notice.kind === "error" ? styles.error : styles.success}`} role="status">{notice.text}</p>;
+  }
+
+  function organizationIdField() {
+    return (
+      <FormField label="Organization ID">
+        <input defaultValue={organizationId} name="organizationId" placeholder="Optional: enter an existing organization UUID" required={Boolean(organizationId)} />
+      </FormField>
+    );
+  }
+
+  function sectionContent() {
+    if (section === "Overview") {
+      if (role === "ADMIN" && data && !Array.isArray(data)) {
+        return <Panel title="Platform overview" description="Live statistics from the administration API."><MetricGrid values={data as Stats} /></Panel>;
+      }
+      if (role === "BUYER" && !organizationId) {
+        return <EmptyState>Create or add your buyer organization in Organization to see its tenders here.</EmptyState>;
+      }
+      if (role === "BIDDER" && Array.isArray(data)) {
+        const bids = data as Bid[];
+        return (
+          <Panel title="Your bids" description="Latest bid activity from your account.">
+            {bids.length ? (
+              <div className={styles.recordList}>
+                {bids.map((bid) => (
+                  <article className={styles.record} key={bid.id}>
+                    <div><h3>Bid {bid.id.slice(0, 8)}</h3><p>Tender {bid.tenderId}</p></div>
+                    <span className={styles.status}>{bid.status.replace(/_/g, " ")}</span>
+                  </article>
+                ))}
+              </div>
+            ) : <EmptyState>You have not submitted any bids yet.</EmptyState>}
+          </Panel>
+        );
+      }
+      if (role === "BUYER" && data) {
+        const tenders = (data as ListResponse<Tender>).tenders;
+        return (
+          <Panel title="Your tenders" description={`${(data as ListResponse<Tender>).total ?? tenders?.length ?? 0} tenders`}>
+            {tenders?.length ? (
+              <div className={styles.recordList}>
+                {tenders.map((tender) => <TenderCard tender={tender} key={tender.id} />)}
+              </div>
+            ) : <EmptyState>No tenders yet. Create your first tender.</EmptyState>}
+          </Panel>
+        );
+      }
+      return <Panel title="Welcome to your workspace" description="Use the navigation to manage your procurement activity."><p className={styles.helpText}>Your workspace is connected to the procurement API. Choose a section to load live records and perform actions.</p></Panel>;
+    }
+
+    if (section === "Tenders" || section === "Browse tenders" || section === "My tenders") {
+      const rows = (data as ListResponse<Tender> | null)?.tenders;
+      const isPublic = section !== "My tenders";
+      return (
+        <Panel title={section} description={isPublic ? "Public opportunities loaded from the API." : "Tenders belonging to your buyer organization."}>
+          {isPublic && <form className={styles.inlineForm} onSubmit={(event) => { event.preventDefault(); setAppliedSearch(search); }}><input aria-label="Search tenders" onChange={(event) => setSearch(event.target.value)} placeholder="Search title or description" value={search} /><button className={styles.secondaryButton} type="submit">Search</button></form>}
+          {section === "My tenders" && !organizationId ? (
+            <EmptyState>Add a buyer organization in Organization to load tenders.</EmptyState>
+          ) : (
+            <Records
+              rows={rows}
+              empty={loading ? "Loading tenders…" : "No tenders found."}
+              render={(tender) => {
+                const action = role === "BIDDER" && tender.status === "OPEN_FOR_BIDDING"
+                  ? <button className={styles.secondaryButton} onClick={() => setSelectedTender(tender)} type="button">Submit bid</button>
+                  : section === "My tenders" && tender.status === "DRAFT"
+                    ? <button className={styles.secondaryButton} onClick={() => void apiRequest<Tender>(`/tenders/${tender.id}/publish`, { method: "PATCH" }).then(() => { setNotice({ kind: "success", text: "Tender published for bidding." }); reload(); }).catch((error: unknown) => setNotice({ kind: "error", text: messageFrom(error) }))} type="button">Publish</button>
+                    : section === "My tenders" && ["PUBLISHED", "OPEN_FOR_BIDDING"].includes(tender.status)
+                      ? <button className={styles.secondaryButton} onClick={() => void apiRequest<Tender>(`/tenders/${tender.id}/cancel`, { method: "PATCH" }).then(() => { setNotice({ kind: "success", text: "Tender cancelled." }); reload(); }).catch((error: unknown) => setNotice({ kind: "error", text: messageFrom(error) }))} type="button">Cancel tender</button>
+                      : undefined;
+                return <TenderCard action={action} key={tender.id} tender={tender} />;
+              }}
+            />
+          )}
+          {selectedTender && <div className={styles.modalBackdrop} role="presentation"><form className={styles.modal} onSubmit={(event) => void runAction(event, (values) => apiRequest<Bid>(`/tenders/${selectedTender.id}/bids`, { method: "POST", body: JSON.stringify({ bidderOrgId: values.get("bidderOrgId"), technicalProposal: values.get("technicalProposal"), financialProposalAmount: Number(values.get("financialProposalAmount")) }) }), () => { setSelectedTender(null); return "Bid submitted successfully."; })}><button aria-label="Close" className={styles.closeButton} onClick={() => setSelectedTender(null)} type="button">×</button><h2>Submit a sealed bid</h2><p>{selectedTender.title}</p><FormField label="Vendor organization ID"><input defaultValue={organizationId} name="bidderOrgId" required /></FormField><FormField label="Technical proposal"><textarea minLength={20} name="technicalProposal" required rows={4} /></FormField><FormField label="Financial proposal amount"><input min="0.01" name="financialProposalAmount" required step="0.01" type="number" /></FormField><SubmitButton>Submit sealed bid</SubmitButton></form></div>}
+        </Panel>
+      );
+    }
+
+    if (section === "Create tender") {
+      return (
+        <Panel title="Create a tender" description="Creates a draft; publish it after reviewing the details.">
+          <form className={styles.formGrid} onSubmit={(event) => void runAction(event, (values) => apiRequest<Tender>("/tenders", { method: "POST", body: JSON.stringify({ title: values.get("title"), description: values.get("description"), category: values.get("category"), estimatedBudget: values.get("estimatedBudget") ? Number(values.get("estimatedBudget")) : undefined, submissionDeadline: new Date(String(values.get("submissionDeadline"))).toISOString(), openingDate: new Date(String(values.get("openingDate"))).toISOString(), buyerOrgId: values.get("buyerOrgId") }) }), (tender) => `Draft created: ${tender.title}`)}>
+            <FormField label="Tender title"><input minLength={5} name="title" required /></FormField>
+            <FormField label="Category"><input name="category" required /></FormField>
+            <FormField label="Estimated budget"><input min="1" name="estimatedBudget" step="0.01" type="number" /></FormField>
+            <FormField label="Buyer organization ID"><input defaultValue={organizationId} name="buyerOrgId" required /></FormField>
+            <FormField label="Submission deadline"><input name="submissionDeadline" required type="datetime-local" /></FormField>
+            <FormField label="Opening date"><input name="openingDate" required type="datetime-local" /></FormField>
+            <FormField label="Description"><textarea minLength={20} name="description" required rows={5} /></FormField>
+            <SubmitButton>Create draft</SubmitButton>
+          </form>
+        </Panel>
+      );
+    }
+
+    if (section === "Organization") {
+      const organization = data as Organization | null;
+      return (
+        <Panel title="Organization profile" description="The API has no organization directory. Save the ID it returns to this browser after creation.">
+          <form className={styles.formGrid} onSubmit={(event) => void runAction(event, async (values) => {
+            const id = String(values.get("organizationId") || "");
+            const result = id
+              ? await apiRequest<Organization>(`/organizations/${id}`, { method: "PUT", body: JSON.stringify({ name: values.get("name"), address: values.get("address") }) })
+              : await apiRequest<Organization>("/organizations", { method: "POST", body: JSON.stringify({ name: values.get("name"), description: values.get("description"), registrationNumber: values.get("registrationNumber"), type: values.get("type"), address: values.get("address") }) });
+            saveOrganizationId(result.id, user.id);
+            setOrganizationId(result.id);
+            return result;
+          }, (result) => `Organization saved. ID ${result.id} stored in this browser.`)}>
+            {organization && <p className={styles.helpText}>Current organization: <strong>{organization.name}</strong> · {organization.type} · {organization.id}</p>}
+            {organizationIdField()}
+            <FormField label="Organization name"><input defaultValue={organization?.name} minLength={2} name="name" required /></FormField>
+            {!organizationId && <><FormField label="Registration number"><input name="registrationNumber" required /></FormField><FormField label="Organization type"><select defaultValue={role === "BIDDER" ? "VENDOR" : "BUYER"} name="type"><option value="BUYER">Buyer</option><option value="VENDOR">Vendor</option></select></FormField><FormField label="Description"><textarea minLength={10} name="description" required rows={3} /></FormField></>}
+            <FormField label="Address"><input defaultValue={organization?.address ?? ""} name="address" /></FormField>
+            <SubmitButton>{organizationId ? "Update organization" : "Create organization"}</SubmitButton>
+          </form>
+        </Panel>
+      );
+    }
+
+    if (section === "My bids") {
+      return (
+        <Panel title="My bids" description="Bid details remain sealed until the buyer officially opens bids.">
+          <Records
+            rows={data as Bid[] | undefined}
+            empty={loading ? "Loading bids…" : "No bids submitted yet."}
+            render={(bid) => (
+              <article className={styles.record} key={bid.id}>
+                <div>
+                  <h3>Bid for tender {bid.tenderId.slice(0, 8)}</h3>
+                  <p>Submitted {new Date(bid.submittedAt).toLocaleString()}</p>
+                </div>
+                <div className={styles.recordMeta}>
+                  <span className={styles.status}>{bid.status.replace(/_/g, " ")}</span>
+                  {bid.status !== "WITHDRAWN" && (
+                    <button className={styles.secondaryButton} onClick={() => void withdrawBid(bid.id)} type="button">
+                      Withdraw
+                    </button>
+                  )}
+                </div>
+              </article>
+            )}
+          />
+        </Panel>
+      );
+    }
+
+    if (section === "Bid opening") {
+      return (
+        <Panel title="Open and review bids" description="Only open bids after the submission deadline.">
+          <form
+            className={styles.inlineForm}
+            onSubmit={(event) => void runAction(
+              event,
+              (values) => apiRequest<Tender>(`/tenders/${String(values.get("tenderId"))}/open-bids`, { method: "POST" }),
+              (result) => `Bids opened for ${result.title}.`,
+            )}
+          >
+            <FormField label="Tender ID"><input name="tenderId" required /></FormField>
+            <SubmitButton>Open bids</SubmitButton>
+          </form>
+          <form
+            className={styles.inlineForm}
+            onSubmit={(event) => void runAction(
+              event,
+              (values) => apiRequest<Bid[]>(`/tenders/${String(values.get("tenderId"))}/bids`),
+              (bids) => `${bids.length} bids loaded.`,
+            )}
+          >
+            <FormField label="Opened tender ID"><input name="tenderId" required /></FormField>
+            <SubmitButton>Load opened bids</SubmitButton>
+          </form>
+          {Array.isArray(data) && (
+            <Records
+              rows={data as Bid[]}
+              empty="No opened bids."
+              render={(bid) => (
+                <article className={styles.record} key={bid.id}>
+                  <div><h3>{bid.bidderOrg?.name ?? bid.bidderOrgId}</h3><p>{bid.technicalProposal}</p></div>
+                  <strong>{Number(bid.financialProposalAmount).toLocaleString()}</strong>
+                </article>
+              )}
+            />
+          )}
+        </Panel>
+      );
+    }
+
+    if (section === "Evaluations") {
+      return <Panel title="Bid evaluations" description="Evaluation scores use the API's 60% technical and 40% financial weighting."><form className={styles.inlineForm} onSubmit={(event) => void runAction(event, (values) => apiRequest<unknown>(`/tenders/${String(values.get("tenderId"))}/evaluations`), () => "Evaluation summary loaded.")}><FormField label="Tender ID"><input name="tenderId" required /></FormField><SubmitButton>Load summary</SubmitButton></form><form className={styles.formGrid} onSubmit={(event) => void runAction(event, (values) => apiRequest(`/bids/${String(values.get("bidId"))}/evaluations`, { method: "POST", body: JSON.stringify({ technicalScore: Number(values.get("technicalScore")), financialScore: Number(values.get("financialScore")), comments: values.get("comments") }) }), () => "Evaluation submitted.")}><FormField label="Bid ID"><input name="bidId" required /></FormField><FormField label="Technical score (0–100)"><input max="100" min="0" name="technicalScore" required type="number" /></FormField><FormField label="Financial score (0–100)"><input max="100" min="0" name="financialScore" required type="number" /></FormField><FormField label="Comments"><textarea maxLength={2000} name="comments" rows={3} /></FormField><SubmitButton>Submit evaluation</SubmitButton></form>{data !== null && <pre className={styles.jsonResult}>{JSON.stringify(data, null, 2)}</pre>}</Panel>;
+    }
+
+    if (section === "Awards") {
+      return <Panel title="Award tender" description="Choose the winning bid after evaluation is complete."><form className={styles.formGrid} onSubmit={(event) => void runAction(event, (values) => apiRequest(`/tenders/${String(values.get("tenderId"))}/award`, { method: "POST", body: JSON.stringify({ winningBidId: values.get("winningBidId"), awardNotes: values.get("awardNotes") }) }), () => "Award recorded.")}><FormField label="Tender ID"><input name="tenderId" required /></FormField><FormField label="Winning bid ID"><input name="winningBidId" required /></FormField><FormField label="Award notes"><textarea maxLength={2000} name="awardNotes" rows={3} /></FormField><SubmitButton>Confirm award</SubmitButton></form><form className={styles.inlineForm} onSubmit={(event) => void runAction(event, (values) => apiRequest(`/tenders/${String(values.get("tenderId"))}/award`), () => "Award details loaded.")}><FormField label="Awarded tender ID"><input name="tenderId" required /></FormField><SubmitButton>View award</SubmitButton></form>{data !== null && <pre className={styles.jsonResult}>{JSON.stringify(data, null, 2)}</pre>}</Panel>;
+    }
+
+    if (section === "Users") {
+      const users = (data as ListResponse<User> | null)?.users;
+      return (
+        <Panel title="User management" description="Admin-only account status controls.">
+          <Records
+            rows={users}
+            empty={loading ? "Loading users…" : "No users found."}
+            render={(item) => (
+              <article className={styles.record} key={item.id}>
+                <div><h3>{item.firstName} {item.lastName}</h3><p>{item.email} · {item.role}</p></div>
+                <div className={styles.recordMeta}>
+                  <span className={styles.status}>{item.status}</span>
+                  <select
+                    aria-label={`Set status for ${item.email}`}
+                    defaultValue={item.status}
+                    onChange={(event) => void updateUserStatus(item.id, event.target.value)}
+                  >
+                    <option>ACTIVE</option>
+                    <option>INACTIVE</option>
+                    <option>SUSPENDED</option>
+                  </select>
+                </div>
+              </article>
+            )}
+          />
+        </Panel>
+      );
+    }
+
+    if (section === "Audit logs") {
+      const logs = (data as ListResponse<Record<string, unknown>> | null)?.logs;
+      return (
+        <Panel title="Audit logs" description="Immutable platform events from the admin API.">
+          {logs?.length ? (
+            <div className={styles.recordList}>
+              {logs.map((log, index) => (
+                <article className={styles.record} key={String(log.id ?? index)}>
+                  <div>
+                    <h3>{String(log.action ?? "Event")} · {String(log.resource ?? "")}</h3>
+                    <p>{String(log.userEmail ?? log.userId ?? "System")} · {String(log.timestamp ?? "")}</p>
+                  </div>
+                  <span>{String(log.details ?? "")}</span>
+                </article>
+              ))}
+            </div>
+          ) : <EmptyState>{loading ? "Loading audit logs…" : "No audit entries found."}</EmptyState>}
+        </Panel>
+      );
+    }
+
+    if (section === "Recommendations") {
+      return <Panel title="Tender recommendations" description="AI recommendations for your vendor organization."><form className={styles.inlineForm} onSubmit={(event) => void runAction(event, (values) => apiRequest(`/recommendations/organizations/${String(values.get("organizationId"))}`), () => "Recommendations loaded.")}>{organizationIdField()}<SubmitButton>Get recommendations</SubmitButton></form>{data !== null && <pre className={styles.jsonResult}>{JSON.stringify(data, null, 2)}</pre>}</Panel>;
+    }
+
+    if (section === "Documents") {
+      return <Panel title="Document upload" description="Request a signed storage URL. Requires the storage configuration used by the API."><form className={styles.formGrid} onSubmit={(event) => void runAction(event, async (values) => {
+        const file = values.get("file");
+        if (!(file instanceof File) || file.size === 0) throw new Error("Choose a document to upload.");
+        const bucket = String(values.get("bucket"));
+        const signed = await apiRequest<{ uploadUrl: string; fileKey: string; documentId: string }>("/documents/upload-url", { method: "POST", body: JSON.stringify({ bucket, fileName: file.name, fileType: file.type || "application/octet-stream", fileSize: file.size, ...(bucket === "tender-documents" ? { tenderId: values.get("tenderId") } : { bidId: values.get("bidId") }), documentType: values.get("documentType") }) });
+        const uploaded = await fetch(signed.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type || "application/octet-stream" }, body: file });
+        if (!uploaded.ok) throw new Error(`Storage upload failed (${uploaded.status}). Check the API storage configuration.`);
+        return signed;
+      }, (result) => `Document uploaded. ID ${result.documentId}`)}><FormField label="Bucket"><select name="bucket"><option value="tender-documents">Tender documents</option><option value="bid-submissions">Bid submissions</option></select></FormField><FormField label="Tender ID"><input name="tenderId" /></FormField><FormField label="Bid ID"><input name="bidId" /></FormField><FormField label="Document type"><input name="documentType" /></FormField><FormField label="File"><input accept=".pdf,.doc,.docx,.png,.jpg" name="file" required type="file" /></FormField><SubmitButton>Upload document</SubmitButton></form><form className={styles.inlineForm} onSubmit={(event) => void runAction(event, async (values) => { const result = await apiRequest<{ downloadUrl: string; fileName: string }>(`/documents/${String(values.get("documentId"))}/download-url`); window.open(result.downloadUrl, "_blank", "noopener,noreferrer"); return result; }, (result) => `Download link opened for ${result.fileName}.`)}><FormField label="Document ID"><input name="documentId" required /></FormField><SubmitButton>Get download link</SubmitButton></form></Panel>;
+    }
+
+    if (section === "AI analyzer") {
+      return <Panel title="Tender document analyzer" description="Upload a PDF or DOCX for analysis by the configured AI service."><form className={styles.formGrid} onSubmit={(event) => void runAction(event, async (values) => { const file = values.get("file"); if (!(file instanceof File) || file.size === 0) throw new Error("Choose a PDF or DOCX file."); const form = new FormData(); form.set("file", file); return apiRequest<unknown>("/tender-analyzer/analyze", { method: "POST", body: form }); }, () => "Analysis completed.")}><FormField label="Tender document"><input accept=".pdf,.docx" name="file" required type="file" /></FormField><SubmitButton>Analyze document</SubmitButton></form>{data !== null && <pre className={styles.jsonResult}>{JSON.stringify(data, null, 2)}</pre>}</Panel>;
+    }
+
+    if (section === "Bid AI review") {
+      return <Panel title="AI bid review" description="Evaluate compliance and eligibility using the configured AI service."><form className={styles.formGrid} onSubmit={(event) => void runAction(event, (values) => apiRequest(`/bid-compliance/bids/${String(values.get("bidId"))}/check`, { method: "POST", body: JSON.stringify({ tenderRequirements: JSON.parse(String(values.get("requirements"))) as unknown, bidDocumentText: values.get("documentText") }) }), () => "Compliance check completed.")}><FormField label="Bid ID"><input name="bidId" required /></FormField><FormField label="Tender requirements (JSON array)"><textarea defaultValue={'[{"name":"Experience","description":"At least five years of relevant experience","mandatory":true}]'} name="requirements" required rows={4} /></FormField><FormField label="Bid document text"><textarea name="documentText" required rows={5} /></FormField><SubmitButton>Check compliance</SubmitButton></form><form className={styles.formGrid} onSubmit={(event) => void runAction(event, (values) => apiRequest(`/tender-eligibility/bids/${String(values.get("bidId"))}/assess`, { method: "POST", body: JSON.stringify({ eligibilityRequirements: JSON.parse(String(values.get("requirements"))) as unknown, bidderProfile: JSON.parse(String(values.get("profile"))) as unknown, bidDocumentText: values.get("documentText") }) }), () => "Eligibility assessment completed.")}><h3>Eligibility and risk</h3><FormField label="Bid ID"><input name="bidId" required /></FormField><FormField label="Eligibility requirements (JSON array)"><textarea defaultValue={'[{"name":"Registration","description":"Valid business registration","mandatory":true}]'} name="requirements" required rows={3} /></FormField><FormField label="Bidder profile (JSON object)"><textarea defaultValue="{}" name="profile" required rows={2} /></FormField><FormField label="Bid document text"><textarea name="documentText" required rows={4} /></FormField><SubmitButton>Assess eligibility</SubmitButton></form>{data !== null && <pre className={styles.jsonResult}>{JSON.stringify(data, null, 2)}</pre>}</Panel>;
+    }
+
+    return <Panel title={section}><EmptyState>This section is not available for your account role.</EmptyState></Panel>;
+  }
+
+  return (
+    <div className={styles.content}>
+      <div className={styles.toolbar}>
+        <div className={styles.userWelcome}>
+          <span className={styles.kicker}>{role.replace("BIDDER", "VENDOR")} WORKSPACE</span>
+          <h1>{section === "Overview" ? `Welcome, ${user.firstName}` : section}</h1>
+          <p>Manage your procurement activity from one place.</p>
+        </div>
+        <div className={styles.account}>
+          <span>{user.email}</span>
+          <button className={styles.secondaryButton} onClick={onLogout} type="button">Sign out</button>
+        </div>
+      </div>
+      {noticeBlock()}
+      {loading && <p aria-live="polite" className={styles.loading}>Loading from API…</p>}
+      {sectionContent()}
+    </div>
+  );
+}
