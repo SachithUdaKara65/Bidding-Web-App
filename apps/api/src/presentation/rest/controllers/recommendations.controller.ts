@@ -14,7 +14,7 @@ import { GetRecommendationsUseCase } from '../../../application/use-cases/recomm
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { CurrentUser } from '../decorators/current-user.decorator';
 
-@ApiTags('Recommendation')
+@ApiTags('AI Tender Recommendation')
 @ApiBearerAuth('JWT-auth')
 @Controller('recommendations')
 @UseGuards(JwtAuthGuard)

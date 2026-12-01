@@ -22,6 +22,9 @@ import { JwtTokenService } from './infrastructure/security/jwt-token.service';
 import {
   AI_RECOMMENDATION_SERVICE,
 } from './application/ports/ai-recommendation.port';
+import {
+  AI_TENDER_ANALYZER_SERVICE,
+} from './application/ports/ai-tender-analyzer.port';
 
 // Use Cases - Auth
 import { RegisterUserUseCase } from './application/use-cases/auth/register-user.use-case';
@@ -42,8 +45,9 @@ import { CancelTenderUseCase } from './application/use-cases/tenders/cancel-tend
 import { GetBuyerTendersUseCase } from './application/use-cases/tenders/get-buyer-tenders.use-case';
 import { GetTenderDetailsUseCase } from './application/use-cases/tenders/get-tender-details.use-case';
 
-// Use Cases - Recommendations
+// Use Cases - AI
 import { GetRecommendationsUseCase } from './application/use-cases/recommendations/get-recommendations.use-case';
+import { AnalyzeTenderUseCase } from './application/use-cases/tenders/analyze-tender.use-case';
 
 // Guards
 import { JwtAuthGuard } from './presentation/rest/guards/jwt-auth.guard';
@@ -55,9 +59,12 @@ import { AuthController } from './presentation/rest/controllers/auth.controller'
 import { OrganizationController } from './presentation/rest/controllers/organization.controller';
 import { TenderController } from './presentation/rest/controllers/tender.controller';
 import { RecommendationController } from './presentation/rest/controllers/recommendations.controller';
+import { TenderAnalyzerController } from './presentation/rest/controllers/tender-analyzer.controller';
 
 // AI Recommendation Adapter
 import { FastApiRecommendationAdapter } from './infrastructure/ai/fastapi-recommendation.adapter';
+// AI Tender Analyzer Adapter
+import { FastApiTenderAnalyzerAdapter } from './infrastructure/ai/fastapi-tenderAnalyzer.adapter';
 
 @Module({
   imports: [
@@ -76,6 +83,7 @@ import { FastApiRecommendationAdapter } from './infrastructure/ai/fastapi-recomm
     OrganizationController,
     TenderController,
     RecommendationController,
+    TenderAnalyzerController,
   ],
   providers: [
     PrismaService,
@@ -107,6 +115,10 @@ import { FastApiRecommendationAdapter } from './infrastructure/ai/fastapi-recomm
       provide: AI_RECOMMENDATION_SERVICE,
       useClass: FastApiRecommendationAdapter,
     },
+    {
+      provide: AI_TENDER_ANALYZER_SERVICE,
+      useClass: FastApiTenderAnalyzerAdapter,
+    },
     // Auth Use Cases
     RegisterUserUseCase,
     LoginUserUseCase,
@@ -125,6 +137,8 @@ import { FastApiRecommendationAdapter } from './infrastructure/ai/fastapi-recomm
     GetTenderDetailsUseCase,
     // Recommendation Use Cases
     GetRecommendationsUseCase,
+    // Tender Analyzer Use Cases
+    AnalyzeTenderUseCase,
     // Guards
     JwtAuthGuard,
     RolesGuard,
