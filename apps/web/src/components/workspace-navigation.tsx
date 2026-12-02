@@ -58,7 +58,6 @@ export default function WorkspaceNavigation({ role, activeSection, onSelect }: P
 
   return (
     <nav aria-label={`${label} workspace navigation`} className={styles.navigation}>
-      <p className={styles.sectionLabel}>Workspace</p>
       {workspaceSections[role].map((item) => (
         <button
           aria-current={activeSection === item.label ? "page" : undefined}

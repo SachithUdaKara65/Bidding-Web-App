@@ -97,7 +97,18 @@ export function clearSession() {
 function getErrorMessage(body: unknown, fallback: string) {
   if (typeof body === "string" && body) return body;
   if (body && typeof body === "object" && "message" in body) {
-    const message = (body as { message?: unknown }).message;
+    const details = body as { errors?: unknown; message?: unknown };
+    if (Array.isArray(details.errors)) {
+      const messages = details.errors.flatMap((detail) => {
+        if (!detail || typeof detail !== "object") return [];
+        const issue = detail as { field?: unknown; message?: unknown };
+        if (typeof issue.message !== "string") return [];
+        return [`${typeof issue.field === "string" ? `${issue.field}: ` : ""}${issue.message}`];
+      });
+      if (messages.length) return messages.join("; ");
+    }
+
+    const message = details.message;
     if (typeof message === "string") return message;
     if (Array.isArray(message)) return message.join(", ");
   }
