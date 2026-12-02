@@ -28,7 +28,7 @@ type Props = {
   section: string;
   role: UserRole;
   user: User;
-  onLogout: () => void;
+  onBack: () => void;
   onSelectSection: (section: string) => void;
 };
 
@@ -93,7 +93,7 @@ function TenderCard({ tender, action }: { tender: Tender; action?: ReactNode }) 
   );
 }
 
-export default function WorkspaceContent({ section, role, user, onLogout, onSelectSection }: Props) {
+export default function WorkspaceContent({ section, role, user, onBack, onSelectSection }: Props) {
   const [organizationId, setOrganizationId] = useState("");
   const [registrationNumber, setRegistrationNumber] = useState("");
   const [minimumSubmissionDeadline, setMinimumSubmissionDeadline] = useState("");
@@ -123,8 +123,6 @@ export default function WorkspaceContent({ section, role, user, onLogout, onSele
     try {
       if (section === "Overview" && role === "ADMIN") {
         setData(await apiRequest<Stats>("/admin/stats"));
-      } else if (section === "Overview" && role === "BUYER" && organizationId) {
-        setData(await apiRequest<ListResponse<Tender>>(`/tenders/my-tenders${queryString({ buyerOrgId: organizationId, limit: 50 })}`));
       } else if (section === "Overview" && role === "BIDDER") {
         setData(await apiRequest<Bid[]>("/bids/my-bids"));
       } else if (section === "Tenders" || section === "Browse tenders") {
@@ -150,7 +148,7 @@ export default function WorkspaceContent({ section, role, user, onLogout, onSele
   useEffect(() => {
     if (section === "Tenders" || section === "Browse tenders" || section === "My tenders" ||
         section === "My bids" || section === "Users" || section === "Audit logs" ||
-        section === "Organization" || section === "Overview") {
+        section === "Organization" || (section === "Overview" && role !== "BUYER")) {
       void loadData();
     }
   }, [loadData, section]);
@@ -207,11 +205,9 @@ export default function WorkspaceContent({ section, role, user, onLogout, onSele
 
   function sectionContent() {
     if (section === "Overview") {
+      if (role === "BUYER") return null;
       if (role === "ADMIN" && data && !Array.isArray(data)) {
         return <Panel title="Platform overview" description="Live statistics from the administration API."><MetricGrid values={data as Stats} /></Panel>;
-      }
-      if (role === "BUYER" && !organizationId) {
-        return <EmptyState variant="plain">Create or add your buyer organization in Organization to see its tenders here.</EmptyState>;
       }
       if (role === "BIDDER" && Array.isArray(data)) {
         const bids = data as Bid[];
@@ -227,18 +223,6 @@ export default function WorkspaceContent({ section, role, user, onLogout, onSele
                 ))}
               </div>
             ) : <EmptyState>You have not submitted any bids yet.</EmptyState>}
-          </Panel>
-        );
-      }
-      if (role === "BUYER" && data) {
-        const tenders = (data as ListResponse<Tender>).tenders;
-        return (
-          <Panel title="Your tenders" description={`${(data as ListResponse<Tender>).total ?? tenders?.length ?? 0} tenders`}>
-            {tenders?.length ? (
-              <div className={styles.recordList}>
-                {tenders.map((tender) => <TenderCard tender={tender} key={tender.id} />)}
-              </div>
-            ) : <EmptyState>No tenders yet. Create your first tender.</EmptyState>}
           </Panel>
         );
       }
@@ -346,6 +330,11 @@ export default function WorkspaceContent({ section, role, user, onLogout, onSele
             setOrganizationId(result.id);
             return result;
           }, (result) => `Organization saved. ID ${result.id} stored in this browser.`)}>
+            {!organizationId && (
+              <div className={styles.createTenderRequirement} role="status">
+                Create an organization before creating a tender. Your organization ID will be saved to this account.
+              </div>
+            )}
             {organization && <p className={styles.helpText}>Current organization: <strong>{organization.name}</strong> · {organization.type} · ID {organization.id} · Registration {organization.registrationNumber}</p>}
             {organizationIdField()}
             <FormField label="Organization name"><input defaultValue={organization?.name} minLength={2} name="name" required /></FormField>
@@ -524,17 +513,12 @@ export default function WorkspaceContent({ section, role, user, onLogout, onSele
   }
 
   return (
-    <div className={`${styles.content} ${section === "Overview" && role === "BUYER" && !organizationId ? styles.organizationPrompt : ""}`}>
+    <div className={`${styles.content} ${section === "Overview" ? styles.overviewWithHero : ""} ${section === "Overview" && role === "BUYER" && !organizationId ? styles.organizationPrompt : ""}`}>
       <WorkspacePageHeader
         eyebrow={role === "BUYER" && section === "Overview" ? "" : `${role.replace("BIDDER", "VENDOR")} WORKSPACE`}
         title={section === "Overview" ? `Welcome, ${user.firstName}` : section}
         description={role === "BUYER" && section === "Overview" ? "" : "Manage your procurement activity from one place."}
-        actions={
-          <>
-            <span>{user.email}</span>
-            <button className={styles.secondaryButton} onClick={onLogout} type="button">Sign out</button>
-          </>
-        }
+        actions={<button className={styles.secondaryButton} onClick={onBack} type="button">← Back</button>}
       />
       {noticeBlock()}
       {loading && !["Tenders", "Browse tenders", "My tenders", "My bids", "Users", "Audit logs"].includes(section) && (
@@ -543,7 +527,11 @@ export default function WorkspaceContent({ section, role, user, onLogout, onSele
       {sectionContent()}
       {role === "BUYER" && section === "Overview" && (
         <div className={styles.overviewActions}>
-          <button className={styles.overviewAction} onClick={() => onSelectSection("Create tender")} type="button">
+          <button
+            className={styles.overviewAction}
+            onClick={() => onSelectSection(organizationId ? "Create tender" : "Organization")}
+            type="button"
+          >
             <span>Create a tender</span>
             <span aria-hidden="true" className={styles.overviewActionArrow}>→</span>
           </button>

@@ -25,6 +25,8 @@ import { AUDIT_LOG_REPOSITORY } from './domain/repositories/audit-log.repository
 import { PrismaAuditLogRepository } from './infrastructure/database/repositories/prisma-audit-log.repository';
 import { ADMIN_REPOSITORY } from './domain/repositories/admin.repository.interface';
 import { PrismaAdminRepository } from './infrastructure/database/repositories/prisma-admin.repository';
+import { WORKFLOW_STATS_REPOSITORY } from './domain/repositories/workflow-stats.repository.interface';
+import { PrismaWorkflowStatsRepository } from './infrastructure/database/repositories/prisma-workflow-stats.repository';
 
 // Security Ports & Services
 import { PASSWORD_HASHER } from './application/ports/password-hasher.port';
@@ -87,6 +89,7 @@ import { GetPlatformStatsUseCase } from './application/use-cases/admin/get-platf
 import { GetAdminUsersUseCase } from './application/use-cases/admin/get-admin-users.use-case';
 import { UpdateUserStatusUseCase } from './application/use-cases/admin/update-user-status.use-case';
 import { GetAuditLogsUseCase } from './application/use-cases/admin/get-audit-logs.use-case';
+import { GetWorkflowCountsUseCase } from './application/use-cases/stats/get-workflow-counts.use-case';
 
 // Use Cases - AI
 import { GetRecommendationsUseCase } from './application/use-cases/recommendations/get-recommendations.use-case';
@@ -113,6 +116,7 @@ import { RecommendationController } from './presentation/rest/controllers/recomm
 import { TenderAnalyzerController } from './presentation/rest/controllers/tender-analyzer.controller';
 import { BidComplianceController } from './presentation/rest/controllers/BidComplianceController';
 import { TenderEligibilityController } from './presentation/rest/controllers/tender-eligibility.controller';
+import { WorkflowStatsController } from './presentation/rest/controllers/workflow-stats.controller';
 
 // AI Recommendation Adapter
 import { FastApiRecommendationAdapter } from './infrastructure/ai/fastapi-recommendation.adapter';
@@ -148,6 +152,7 @@ import { FastApiTenderEligibilityAdapter } from './infrastructure/ai/fastapi-ten
     TenderAnalyzerController,
     BidComplianceController,
     TenderEligibilityController,
+    WorkflowStatsController,
   ],
   providers: [
     PrismaService,
@@ -190,6 +195,10 @@ import { FastApiTenderEligibilityAdapter } from './infrastructure/ai/fastapi-ten
     {
       provide: ADMIN_REPOSITORY,
       useClass: PrismaAdminRepository,
+    },
+    {
+      provide: WORKFLOW_STATS_REPOSITORY,
+      useClass: PrismaWorkflowStatsRepository,
     },
     {
       provide: PASSWORD_HASHER,
@@ -257,6 +266,7 @@ import { FastApiTenderEligibilityAdapter } from './infrastructure/ai/fastapi-ten
     GetAdminUsersUseCase,
     UpdateUserStatusUseCase,
     GetAuditLogsUseCase,
+    GetWorkflowCountsUseCase,
     // Recommendation Use Cases
     GetRecommendationsUseCase,
     // Tender Analyzer Use Cases

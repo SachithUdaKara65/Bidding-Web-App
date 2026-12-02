@@ -4,6 +4,23 @@
   width: 100%;
 }
 
+.overviewWithHero {
+  margin-left: calc(50% - 50vw);
+  margin-top: -32px;
+  min-height: calc(100vh - 102px);
+  padding: clamp(32px, 5vh, 60px) clamp(24px, 6.3vw, 90px) 40px;
+  position: relative;
+  width: 100vw;
+}
+
+@media (max-width: 680px) {
+  .overviewWithHero {
+    margin-top: -22px;
+    min-height: calc(100vh - 120px);
+    padding: 28px 20px 36px;
+  }
+}
+
 .toolbar {
   align-items: center;
   display: flex;

@@ -84,6 +84,7 @@ em { color: #7d9e2d; font-family: Georgia, serif; font-weight: 400; }
 .platform-highlight-item:not(:nth-child(4n))::after { background: linear-gradient(180deg, #d97b42, #4058c9); content: ""; height: 78%; position: absolute; right: 0; top: 11%; width: 1px; }
 .platform-highlight-number { color: #f3f1ec; font-size: clamp(54px, 7vw, 96px); font-weight: 800; letter-spacing: -.07em; line-height: 1; margin: 0; }
 .platform-highlight-item h2 { color: #bdbdbd; font-size: clamp(14px, 1.5vw, 19px); font-weight: 400; margin: 12px 0 0; }
+.workflow-stats-error { color: #d3a39d; font-size: 12px; margin: -38px 0 30px; text-align: center; }
 .workflow-ticker { background: #000; border-bottom: 1px solid #ffffff35; border-radius: 0 0 30px 30px; border-top: 1px solid #ffffff35; overflow: hidden; padding: 19px 0; }
 .workflow-ticker-track { animation: workflow-marquee 34s linear infinite; display: flex; width: max-content; }
 .workflow-ticker:hover .workflow-ticker-track { animation-play-state: paused; }

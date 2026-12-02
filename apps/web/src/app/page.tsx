@@ -5,6 +5,12 @@ import { apiRequest, saveSession, type Session, type UserRole } from "@/lib/api"
 
 type Language = "en" | "si";
 type AuthMode = "login" | "register";
+type WorkflowCounts = {
+  tenders: number;
+  bids: number;
+  evaluations: number;
+  awards: number;
+};
 
 const heroImages = ["/hero-tender.png", "/hero-secure-bidding.png"];
 
@@ -14,11 +20,12 @@ const copy = {
     title: "Bid on what matters to you.",
     workflowLabel: "Tender workflow",
     workflowSteps: [
-      { number: "01", label: "Publish tenders" },
-      { number: "02", label: "Submit bids" },
-      { number: "03", label: "Evaluate offers" },
-      { number: "04", label: "Award contracts" },
+      { key: "tenders", label: "Publish tenders" },
+      { key: "bids", label: "Submit bids" },
+      { key: "evaluations", label: "Evaluate offers" },
+      { key: "awards", label: "Award contracts" },
     ],
+    workflowUnavailable: "Live workflow totals are temporarily unavailable.",
     capabilities: ["TENDER PUBLISHING", "SECURE BID SUBMISSION", "DOCUMENT MANAGEMENT", "BID EVALUATION", "AWARD DECISIONS", "AI ASSISTANCE"],
     intro: "Find vehicles, electronics, household essentials, lifestyle items, and land in one trusted marketplace. Discover it, bid on it, own it.",
     current: "Current bid", bids: "bids", ends: "Ends in", activity: "Recent activity", sold: "SOLD",
@@ -33,11 +40,12 @@ const copy = {
     title: "ඔබට වැදගත් දේ සඳහා ලංසු තබන්න.",
     workflowLabel: "ටෙන්ඩර් ක්‍රියාවලිය",
     workflowSteps: [
-      { number: "01", label: "ටෙන්ඩර් ප්‍රකාශ කරන්න" },
-      { number: "02", label: "ලංසු ඉදිරිපත් කරන්න" },
-      { number: "03", label: "යෝජනා ඇගයීම" },
-      { number: "04", label: "කොන්ත්‍රාත් ප්‍රදානය" },
+      { key: "tenders", label: "ටෙන්ඩර් ප්‍රකාශ කරන්න" },
+      { key: "bids", label: "ලංසු ඉදිරිපත් කරන්න" },
+      { key: "evaluations", label: "යෝජනා ඇගයීම" },
+      { key: "awards", label: "කොන්ත්‍රාත් ප්‍රදානය" },
     ],
+    workflowUnavailable: "සජීවී දත්ත තාවකාලිකව ලබාගත නොහැක.",
     capabilities: ["ටෙන්ඩර් ප්‍රකාශනය", "ආරක්ෂිත ලංසු", "ලේඛන කළමනාකරණය", "ලංසු ඇගයීම", "කොන්ත්‍රාත් ප්‍රදාන", "AI සහාය"],
     intro: "වාහන, ඉලෙක්ට්‍රොනික භාණ්ඩ, ගෘහ උපකරණ, ජීවන රටා භාණ්ඩ සහ ඉඩම් එකම විශ්වාසදායක වෙළඳපොළකින් සොයාගන්න. සොයන්න, ලංසු තබන්න, හිමිකරගන්න.",
     current: "වත්මන් ලංසුව", bids: "ලංසු", ends: "අවසන් වීමට", activity: "මෑත ක්‍රියාකාරකම්", sold: "විකුණන ලදී",
@@ -48,8 +56,6 @@ const copy = {
     login: "ඇතුළු වන්න", register: "ලියාපදිංචි වන්න", welcomeBack: "නැවත සාදරයෙන් පිළිගනිමු", createAccount: "ඔබේ ගිණුම සාදන්න", name: "සම්පූර්ණ නම", email: "විද්‍යුත් තැපෑල", password: "මුරපදය", continueLogin: "ඇතුළු වන්න", continueRegister: "ගිණුම සාදන්න", noAccount: "TenderLK වෙත අලුත්ද?", haveAccount: "දැනටමත් ගිණුමක් තිබේද?", close: "වසන්න",
   },
 } as const;
-
-const workflowTargets = copy.en.workflowSteps.map(({ number }) => Number(number));
 
 function ArrowIcon() {
   return <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" /></svg>;
@@ -79,7 +85,8 @@ export default function HomePage() {
   const [authError, setAuthError] = useState("");
   const [authSubmitting, setAuthSubmitting] = useState(false);
   const [activeHeroImage, setActiveHeroImage] = useState(0);
-  const [workflowCounts, setWorkflowCounts] = useState<number[]>(() => workflowTargets.map(() => 0));
+  const [workflowCounts, setWorkflowCounts] = useState<WorkflowCounts | null>(null);
+  const [workflowError, setWorkflowError] = useState("");
   const t = copy[language];
 
   useEffect(() => {
@@ -94,35 +101,38 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    const section = document.querySelector(".platform-highlights");
-    if (!section) return;
+    let active = true;
+    let requestInFlight = false;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
-      setWorkflowCounts(workflowTargets);
-      return;
+    async function refreshWorkflowCounts() {
+      if (requestInFlight || document.visibilityState !== "visible") return;
+      requestInFlight = true;
+      try {
+        const counts = await apiRequest<WorkflowCounts>("/stats/workflow");
+        if (active) {
+          setWorkflowCounts(counts);
+          setWorkflowError("");
+        }
+      } catch (error) {
+        if (active) {
+          const detail = error instanceof Error ? error.message : "";
+          setWorkflowError(detail ? `${t.workflowUnavailable} ${detail}` : t.workflowUnavailable);
+        }
+      } finally {
+        requestInFlight = false;
+      }
     }
 
-    let intervalId: number | undefined;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
+    void refreshWorkflowCounts();
+    const intervalId = window.setInterval(() => void refreshWorkflowCounts(), 15_000);
+    document.addEventListener("visibilitychange", refreshWorkflowCounts);
 
-      let current = 0;
-      intervalId = window.setInterval(() => {
-        current += 1;
-        setWorkflowCounts(workflowTargets.map((target) => Math.min(current, target)));
-        if (current >= Math.max(...workflowTargets) && intervalId !== undefined) {
-          window.clearInterval(intervalId);
-        }
-      }, 140);
-    }, { threshold: 0.35 });
-
-    observer.observe(section);
     return () => {
-      observer.disconnect();
-      if (intervalId !== undefined) window.clearInterval(intervalId);
+      active = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", refreshWorkflowCounts);
     };
-  }, []);
+  }, [t.workflowUnavailable]);
 
   const switchLanguage = () => {
     const next = language === "en" ? "si" : "en";
@@ -209,15 +219,16 @@ export default function HomePage() {
       </section>
       <section className="platform-highlights" aria-label={t.workflowLabel}>
         <div className="platform-highlight-grid">
-          {t.workflowSteps.map((step, index) => (
-            <article className="platform-highlight-item" key={step.number}>
+          {t.workflowSteps.map((step) => (
+            <article className="platform-highlight-item" key={step.key}>
               <p className="platform-highlight-number">
-                {workflowCounts[index] === 0 ? "0" : String(workflowCounts[index]).padStart(2, "0")}
+                {workflowCounts ? workflowCounts[step.key].toLocaleString() : "—"}
               </p>
               <h2>{step.label}</h2>
             </article>
           ))}
         </div>
+        {workflowError && <p className="workflow-stats-error" role="status">{workflowError}</p>}
         <div className="workflow-ticker" role="group" aria-label={t.capabilities.join(", ")}>
           <div className="workflow-ticker-track">
             {[false, true].map((duplicate) => (

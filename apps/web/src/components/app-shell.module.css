@@ -1116,3 +1116,219 @@
     white-space: nowrap;
   }
 }
+
+.header {
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  background: linear-gradient(105deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, .14) 68%, rgba(255, 255, 255, .05));
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .42);
+  border-radius: 0 0 24px 24px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .25), 0 8px 32px rgba(0, 0, 0, .24);
+  gap: 0;
+  margin: 0;
+  max-width: none;
+  padding: 0 clamp(18px, 4vw, 72px) 7px;
+  position: sticky;
+  top: 0;
+  width: 100%;
+}
+
+.headerTop {
+  gap: clamp(20px, 3vw, 42px);
+  min-height: 52px;
+}
+
+.headerTop .brand {
+  flex: 0 0 auto;
+}
+
+.brandMark,
+.brandDivider {
+  display: none;
+}
+
+.brandName {
+  font-size: 17px;
+}
+
+.brandContext {
+  color: rgba(243, 241, 236, .88);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.headerLink {
+  color: rgba(243, 241, 236, .9);
+  font-size: 13px;
+  margin: 0;
+}
+
+.headerActions {
+  gap: 14px;
+}
+
+.headerEmail {
+  color: rgba(243, 241, 236, .9);
+  font-size: 11px;
+  max-width: min(28vw, 260px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headerSignOut {
+  background: rgba(255, 255, 255, .92);
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 999px;
+  color: #365a40;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  min-height: 34px;
+  padding: 0 15px;
+  white-space: nowrap;
+}
+
+.navigation {
+  border-top: 1px solid rgba(255, 255, 255, .2);
+  flex-wrap: nowrap;
+  gap: clamp(14px, 2vw, 28px);
+  margin: 0;
+  overflow-x: auto;
+  padding: 5px 0 0;
+  scrollbar-width: thin;
+}
+
+.navSymbol {
+  display: none;
+}
+
+.navItem,
+.navItem:hover,
+.navItemActive,
+.navItemActive:hover {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: rgba(243, 241, 236, .82);
+  font-size: 12px;
+  gap: 0;
+  min-height: 34px;
+  padding: 0 2px;
+  transform: none;
+}
+
+.navItem:hover,
+.navItemActive,
+.navItemActive:hover {
+  color: #fff;
+}
+
+.navItemActive,
+.navItemActive:hover {
+  border-bottom-color: #fff;
+}
+
+@media (max-width: 680px) {
+  .header {
+    border-radius: 0 0 18px 18px;
+    padding: 0 14px 5px;
+    width: 100%;
+  }
+
+  .headerTop {
+    gap: 15px;
+    min-height: 48px;
+  }
+
+  .headerLink {
+    font-size: 12px;
+  }
+
+  .headerEmail {
+    font-size: 9px;
+    max-width: clamp(62px, 22vw, 138px);
+  }
+
+  .headerActions {
+    gap: 6px;
+    margin-left: 6px;
+  }
+
+  .headerSignOut {
+    font-size: 9px;
+    min-height: 28px;
+    padding: 0 9px;
+  }
+
+  .brandContext {
+    display: none;
+  }
+
+  .navigation {
+    gap: 18px;
+  }
+}
+
+.workspaceWithHero {
+  background: transparent;
+  isolation: isolate;
+  min-height: 100vh;
+  position: relative;
+}
+
+.workspaceWithHero::before,
+.workspaceWithHero::after {
+  animation: workspaceHeroFade 10s ease-in-out infinite;
+  background-position: center;
+  background-size: cover;
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+  z-index: -1;
+}
+
+.workspaceWithHero::before {
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, .86) 0%, rgba(0, 0, 0, .68) 32%, rgba(0, 0, 0, .3) 56%, transparent 78%),
+    url("/hero-tender.png");
+}
+
+.workspaceWithHero::after {
+  animation-delay: 5s;
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, .86) 0%, rgba(0, 0, 0, .68) 32%, rgba(0, 0, 0, .3) 56%, transparent 78%),
+    url("/hero-secure-bidding.png");
+}
+
+.workspaceWithHero .body {
+  background: transparent;
+}
+
+@keyframes workspaceHeroFade {
+  0%,
+  45%,
+  100% {
+    opacity: 1;
+  }
+
+  55%,
+  95% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspaceWithHero::after {
+    display: none;
+  }
+
+  .workspaceWithHero::before {
+    animation: none;
+  }
+}

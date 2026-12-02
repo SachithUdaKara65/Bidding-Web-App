@@ -12,6 +12,7 @@ export default function WorkspaceShell() {
   const router = useRouter();
   const [session, setCurrentSession] = useState<Session | null>(null);
   const [activeSection, setActiveSection] = useState("Overview");
+  const [sectionHistory, setSectionHistory] = useState<string[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -42,20 +43,40 @@ export default function WorkspaceShell() {
     }
   }
 
+  function selectSection(section: string) {
+    if (section === activeSection) return;
+    setSectionHistory((history) => [...history, activeSection]);
+    setActiveSection(section);
+  }
+
+  function goBack() {
+    const previousSection = sectionHistory[sectionHistory.length - 1];
+    if (previousSection) {
+      setSectionHistory((history) => history.slice(0, -1));
+      setActiveSection(previousSection);
+    } else if (activeSection !== "Overview") {
+      setActiveSection("Overview");
+    } else {
+      router.push("/");
+    }
+  }
+
   if (!session) {
     return <main className={styles.main}><WorkspaceLoadingState>Opening your workspace…</WorkspaceLoadingState></main>;
   }
 
   return (
-    <div className={styles.workspace}>
+    <div className={`${styles.workspace} ${activeSection === "Overview" ? styles.workspaceWithHero : ""}`}>
       <header className={styles.header}>
         <div className={styles.headerTop}>
           <a aria-label="TenderLK home" className={styles.brand} href="/">
-            <span className={styles.brandMark}>TL</span><span className={styles.brandName}>TenderLK</span>
-            <span className={styles.brandDivider} /><span className={styles.brandContext}>Workspace</span>
+            <span className={styles.brandName}>TenderLK</span>
           </a>
-          <a className={styles.headerLink} href="/tenders">Public tenders</a>
+          <a className={styles.headerLink} href="/tenders">Auctions</a>
+          <span className={styles.brandContext}>Workspace</span>
           <div className={styles.headerActions}>
+            <span className={styles.headerEmail}>{session.user.email}</span>
+            <button className={styles.headerSignOut} onClick={() => void logout()} type="button">Sign out</button>
             <span className={styles.demoBadge}>{roleName(session.user.role)}</span>
             <span aria-label={`${session.user.firstName} ${session.user.lastName}`} className={styles.avatar}>
               {session.user.firstName.slice(0, 1)}{session.user.lastName.slice(0, 1)}
@@ -64,7 +85,7 @@ export default function WorkspaceShell() {
         </div>
         <WorkspaceNavigation
           activeSection={activeSection}
-          onSelect={setActiveSection}
+          onSelect={selectSection}
           role={session.user.role}
         />
       </header>
@@ -73,8 +94,8 @@ export default function WorkspaceShell() {
           {error && <WorkspaceErrorState>{error}</WorkspaceErrorState>}
           <WorkspaceContent
             key={`${session.user.id}:${activeSection}`}
-            onLogout={() => void logout()}
-            onSelectSection={setActiveSection}
+            onBack={goBack}
+            onSelectSection={selectSection}
             role={session.user.role}
             section={activeSection}
             user={session.user}
