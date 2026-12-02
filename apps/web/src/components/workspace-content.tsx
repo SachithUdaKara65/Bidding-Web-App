@@ -12,6 +12,16 @@ import {
   type User,
   type UserRole,
 } from "@/lib/api";
+import {
+  WorkspaceEmptyState as EmptyState,
+  WorkspaceErrorState,
+  WorkspaceFormField as FormField,
+  WorkspaceLoadingState,
+  WorkspacePageHeader,
+  WorkspacePanel as Panel,
+  WorkspaceSubmitButton as SubmitButton,
+  WorkspaceTable,
+} from "@/components/workspace-ui";
 import styles from "./workspace-content.module.css";
 
 type Props = {
@@ -29,41 +39,20 @@ function messageFrom(error: unknown) {
   return error instanceof Error ? error.message : "Something went wrong. Please try again.";
 }
 
-function Panel({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
-  return (
-    <section className={styles.panel}>
-      <header className={styles.panelHeader}>
-        <div>
-          <h2>{title}</h2>
-          {description && <p>{description}</p>}
-        </div>
-      </header>
-      {children}
-    </section>
-  );
-}
-
-function FormField({ label, children }: { label: string; children: ReactNode }) {
-  return <label className={styles.field}>{label}{children}</label>;
-}
-
-function SubmitButton({ children = "Submit", disabled = false }: { children?: ReactNode; disabled?: boolean }) {
-  return <button className={styles.primaryButton} disabled={disabled} type="submit">{children}</button>;
-}
-
-function EmptyState({ children }: { children: ReactNode }) {
-  return <p className={styles.empty}>{children}</p>;
-}
-
 function Records<T>({
   rows,
   empty,
   render,
+  loading = false,
+  loadingMessage = "Loading…",
 }: {
   rows: T[] | undefined;
   empty: string;
   render: (row: T, index: number) => ReactNode;
+  loading?: boolean;
+  loadingMessage?: string;
 }) {
+  if (loading) return <WorkspaceLoadingState>{loadingMessage}</WorkspaceLoadingState>;
   if (!rows?.length) return <EmptyState>{empty}</EmptyState>;
   return <div className={styles.recordList}>{rows.map(render)}</div>;
 }
@@ -189,7 +178,8 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
 
   function noticeBlock() {
     if (!notice) return null;
-    return <p className={`${styles.notice} ${notice.kind === "error" ? styles.error : styles.success}`} role="status">{notice.text}</p>;
+    if (notice.kind === "error") return <WorkspaceErrorState>{notice.text}</WorkspaceErrorState>;
+    return <p className={`${styles.notice} ${styles.success}`} role="status">{notice.text}</p>;
   }
 
   function organizationIdField() {
@@ -206,7 +196,7 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
         return <Panel title="Platform overview" description="Live statistics from the administration API."><MetricGrid values={data as Stats} /></Panel>;
       }
       if (role === "BUYER" && !organizationId) {
-        return <EmptyState>Create or add your buyer organization in Organization to see its tenders here.</EmptyState>;
+        return <EmptyState variant="plain">Create or add your buyer organization in Organization to see its tenders here.</EmptyState>;
       }
       if (role === "BIDDER" && Array.isArray(data)) {
         const bids = data as Bid[];
@@ -251,7 +241,9 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
           ) : (
             <Records
               rows={rows}
-              empty={loading ? "Loading tenders…" : "No tenders found."}
+              empty="No tenders found."
+              loading={loading}
+              loadingMessage="Loading tenders…"
               render={(tender) => {
                 const action = role === "BIDDER" && tender.status === "OPEN_FOR_BIDDING"
                   ? <button className={styles.secondaryButton} onClick={() => setSelectedTender(tender)} type="button">Submit bid</button>
@@ -315,7 +307,9 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
         <Panel title="My bids" description="Bid details remain sealed until the buyer officially opens bids.">
           <Records
             rows={data as Bid[] | undefined}
-            empty={loading ? "Loading bids…" : "No bids submitted yet."}
+            empty="No bids submitted yet."
+            loading={loading}
+            loadingMessage="Loading bids…"
             render={(bid) => (
               <article className={styles.record} key={bid.id}>
                 <div>
@@ -390,14 +384,24 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
       const users = (data as ListResponse<User> | null)?.users;
       return (
         <Panel title="User management" description="Admin-only account status controls.">
-          <Records
-            rows={users}
-            empty={loading ? "Loading users…" : "No users found."}
-            render={(item) => (
-              <article className={styles.record} key={item.id}>
-                <div><h3>{item.firstName} {item.lastName}</h3><p>{item.email} · {item.role}</p></div>
-                <div className={styles.recordMeta}>
-                  <span className={styles.status}>{item.status}</span>
+          <WorkspaceTable
+            label="Users"
+            rows={users ?? []}
+            rowKey={(item) => item.id}
+            emptyMessage="No users found."
+            loading={loading}
+            columns={[
+              {
+                key: "user",
+                header: "User",
+                render: (item) => <><strong>{item.firstName} {item.lastName}</strong><span className={styles.tableMuted}>{item.email}</span></>,
+              },
+              { key: "role", header: "Role", render: (item) => item.role },
+              { key: "status", header: "Status", render: (item) => <span className={styles.status}>{item.status}</span> },
+              {
+                key: "actions",
+                header: "Update status",
+                render: (item) => (
                   <select
                     aria-label={`Set status for ${item.email}`}
                     defaultValue={item.status}
@@ -407,9 +411,9 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
                     <option>INACTIVE</option>
                     <option>SUSPENDED</option>
                   </select>
-                </div>
-              </article>
-            )}
+                ),
+              },
+            ]}
           />
         </Panel>
       );
@@ -419,19 +423,20 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
       const logs = (data as ListResponse<Record<string, unknown>> | null)?.logs;
       return (
         <Panel title="Audit logs" description="Immutable platform events from the admin API.">
-          {logs?.length ? (
-            <div className={styles.recordList}>
-              {logs.map((log, index) => (
-                <article className={styles.record} key={String(log.id ?? index)}>
-                  <div>
-                    <h3>{String(log.action ?? "Event")} · {String(log.resource ?? "")}</h3>
-                    <p>{String(log.userEmail ?? log.userId ?? "System")} · {String(log.timestamp ?? "")}</p>
-                  </div>
-                  <span>{String(log.details ?? "")}</span>
-                </article>
-              ))}
-            </div>
-          ) : <EmptyState>{loading ? "Loading audit logs…" : "No audit entries found."}</EmptyState>}
+          <WorkspaceTable
+            label="Audit logs"
+            rows={logs ?? []}
+            rowKey={(log) => String(log.id ?? `${log.action ?? "event"}-${log.timestamp ?? ""}`)}
+            emptyMessage="No audit entries found."
+            loading={loading}
+            columns={[
+              { key: "action", header: "Action", render: (log) => String(log.action ?? "Event") },
+              { key: "resource", header: "Resource", render: (log) => String(log.resource ?? "—") },
+              { key: "actor", header: "Actor", render: (log) => String(log.userEmail ?? log.userId ?? "System") },
+              { key: "time", header: "Time", render: (log) => String(log.timestamp ?? "—") },
+              { key: "details", header: "Details", render: (log) => String(log.details ?? "—") },
+            ]}
+          />
         </Panel>
       );
     }
@@ -464,20 +469,22 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
   }
 
   return (
-    <div className={styles.content}>
-      <div className={styles.toolbar}>
-        <div className={styles.userWelcome}>
-          <span className={styles.kicker}>{role.replace("BIDDER", "VENDOR")} WORKSPACE</span>
-          <h1>{section === "Overview" ? `Welcome, ${user.firstName}` : section}</h1>
-          <p>Manage your procurement activity from one place.</p>
-        </div>
-        <div className={styles.account}>
-          <span>{user.email}</span>
-          <button className={styles.secondaryButton} onClick={onLogout} type="button">Sign out</button>
-        </div>
-      </div>
+    <div className={`${styles.content} ${section === "Overview" && role === "BUYER" && !organizationId ? styles.organizationPrompt : ""}`}>
+      <WorkspacePageHeader
+        eyebrow={`${role.replace("BIDDER", "VENDOR")} WORKSPACE`}
+        title={section === "Overview" ? `Welcome, ${user.firstName}` : section}
+        description="Manage your procurement activity from one place."
+        actions={
+          <>
+            <span>{user.email}</span>
+            <button className={styles.secondaryButton} onClick={onLogout} type="button">Sign out</button>
+          </>
+        }
+      />
       {noticeBlock()}
-      {loading && <p aria-live="polite" className={styles.loading}>Loading from API…</p>}
+      {loading && !["Tenders", "Browse tenders", "My tenders", "My bids", "Users", "Audit logs"].includes(section) && (
+        <WorkspaceLoadingState>Loading from API…</WorkspaceLoadingState>
+      )}
       {sectionContent()}
     </div>
   );

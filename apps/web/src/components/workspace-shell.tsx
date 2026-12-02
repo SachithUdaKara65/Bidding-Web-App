@@ -1,55 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiRequest, clearSession, getSession, type Session, type User, type UserRole } from "@/lib/api";
+import { apiRequest, clearSession, getSession, type Session, type User } from "@/lib/api";
 import WorkspaceContent from "@/components/workspace-content";
+import WorkspaceNavigation, { roleName } from "@/components/workspace-navigation";
+import { WorkspaceErrorState, WorkspaceLoadingState } from "@/components/workspace-ui";
 import styles from "./app-shell.module.css";
-import contentStyles from "./workspace-content.module.css";
-
-type Section = { label: string; icon: string };
-
-const sections: Record<UserRole, Section[]> = {
-  BUYER: [
-    { label: "Overview", icon: "◫" },
-    { label: "My tenders", icon: "▤" },
-    { label: "Create tender", icon: "+" },
-    { label: "Bid opening", icon: "⌑" },
-    { label: "Evaluations", icon: "✓" },
-    { label: "Awards", icon: "★" },
-    { label: "Organization", icon: "⌂" },
-    { label: "Documents", icon: "▧" },
-    { label: "AI analyzer", icon: "✧" },
-    { label: "Bid AI review", icon: "◎" },
-  ],
-  BIDDER: [
-    { label: "Overview", icon: "◫" },
-    { label: "Browse tenders", icon: "⌕" },
-    { label: "My bids", icon: "▤" },
-    { label: "Recommendations", icon: "✧" },
-    { label: "Organization", icon: "⌂" },
-    { label: "Documents", icon: "▧" },
-    { label: "AI analyzer", icon: "✧" },
-    { label: "Bid AI review", icon: "◎" },
-  ],
-  ADMIN: [
-    { label: "Overview", icon: "◫" },
-    { label: "Users", icon: "♙" },
-    { label: "Audit logs", icon: "◷" },
-    { label: "Tenders", icon: "▤" },
-    { label: "Bid opening", icon: "⌑" },
-    { label: "Evaluations", icon: "✓" },
-    { label: "Awards", icon: "★" },
-    { label: "Organization", icon: "⌂" },
-    { label: "Documents", icon: "▧" },
-    { label: "AI analyzer", icon: "✧" },
-    { label: "Bid AI review", icon: "◎" },
-  ],
-};
-
-function roleName(role: UserRole) {
-  return role === "BIDDER" ? "Vendor" : role.charAt(0) + role.slice(1).toLowerCase();
-}
 
 export default function WorkspaceShell() {
   const router = useRouter();
@@ -77,7 +34,6 @@ export default function WorkspaceShell() {
   }, [router]);
 
   const role = session?.user.role;
-  const navigation = useMemo(() => role ? sections[role] : [], [role]);
 
   async function logout() {
     try {
@@ -90,7 +46,7 @@ export default function WorkspaceShell() {
   }
 
   if (!session) {
-    return <main className={contentStyles.content}><p className={contentStyles.loading}>Opening your workspace…</p></main>;
+    return <main className={styles.main}><WorkspaceLoadingState>Opening your workspace…</WorkspaceLoadingState></main>;
   }
 
   return (
@@ -119,28 +75,20 @@ export default function WorkspaceShell() {
               <span>{roleName(session.user.role)} account</span>
             </div>
           </div>
-          <nav aria-label={`${roleName(session.user.role)} navigation`} className={styles.navigation}>
-            <p className={styles.sectionLabel}>Workspace</p>
-            {navigation.map((item) => (
-              <button
-                aria-current={activeSection === item.label ? "page" : undefined}
-                className={`${styles.navItem} ${activeSection === item.label ? styles.navItemActive : ""}`}
-                key={item.label}
-                onClick={() => { setActiveSection(item.label); setMobileOpen(false); }}
-                type="button"
-              >
-                <span aria-hidden="true" className={styles.navSymbol}>{item.icon}</span>
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </nav>
+          {role && (
+            <WorkspaceNavigation
+              activeSection={activeSection}
+              onSelect={(section) => { setActiveSection(section); setMobileOpen(false); }}
+              role={role}
+            />
+          )}
           <div className={styles.sidebarFooter}>
             <span className={styles.helpMark}>?</span>
             <div><strong>Need a hand?</strong><span>API-connected workspace</span></div>
           </div>
         </aside>
         <main className={styles.main}>
-          {error && <p className={`${contentStyles.notice} ${contentStyles.error}`} role="alert">{error}</p>}
+          {error && <WorkspaceErrorState>{error}</WorkspaceErrorState>}
           <WorkspaceContent key={`${session.user.id}:${activeSection}`} onLogout={() => void logout()} role={session.user.role} section={activeSection} user={session.user} />
         </main>
       </div>
