@@ -15,9 +15,9 @@ export function WorkspacePageHeader({
   return (
     <header className={styles.toolbar}>
       <div className={styles.userWelcome}>
-        <span className={styles.kicker}>{eyebrow}</span>
+        {eyebrow && <span className={styles.kicker}>{eyebrow}</span>}
         <h1>{title}</h1>
-        <p>{description}</p>
+        {description && <p>{description}</p>}
       </div>
       {actions && <div className={styles.account}>{actions}</div>}
     </header>
@@ -28,13 +28,15 @@ export function WorkspacePanel({
   title,
   description,
   children,
+  className,
 }: {
   title: string;
   description?: string;
   children: ReactNode;
+  className?: string;
 }) {
   return (
-    <section className={styles.panel}>
+    <section className={`${styles.panel} ${className ?? ""}`}>
       <header className={styles.panelHeader}>
         <div>
           <h2>{title}</h2>

@@ -29,6 +29,7 @@ type Props = {
   role: UserRole;
   user: User;
   onLogout: () => void;
+  onSelectSection: (section: string) => void;
 };
 
 type ListResponse<T> = { total: number; tenders?: T[]; users?: T[]; logs?: T[] };
@@ -37,6 +38,10 @@ type Notice = { kind: "success" | "error"; text: string };
 
 function messageFrom(error: unknown) {
   return error instanceof Error ? error.message : "Something went wrong. Please try again.";
+}
+
+function formatLocalDateTime(date: Date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
 function Records<T>({
@@ -88,8 +93,12 @@ function TenderCard({ tender, action }: { tender: Tender; action?: ReactNode }) 
   );
 }
 
-export default function WorkspaceContent({ section, role, user, onLogout }: Props) {
+export default function WorkspaceContent({ section, role, user, onLogout, onSelectSection }: Props) {
   const [organizationId, setOrganizationId] = useState("");
+  const [registrationNumber, setRegistrationNumber] = useState("");
+  const [minimumSubmissionDeadline, setMinimumSubmissionDeadline] = useState("");
+  const [submissionDeadline, setSubmissionDeadline] = useState("");
+  const [openingDate, setOpeningDate] = useState("");
   const [data, setData] = useState<unknown>(null);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -99,6 +108,12 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
   const [selectedTender, setSelectedTender] = useState<Tender | null>(null);
 
   useEffect(() => setOrganizationId(getOrganizationId(user.id)), [user.id]);
+  useEffect(() => setMinimumSubmissionDeadline(formatLocalDateTime(new Date())), []);
+  useEffect(() => {
+    if (section === "Organization" && !organizationId && !registrationNumber) {
+      setRegistrationNumber(`ORG-${window.crypto.randomUUID().toUpperCase()}`);
+    }
+  }, [organizationId, registrationNumber, section]);
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   const loadData = useCallback(async () => {
@@ -185,7 +200,7 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
   function organizationIdField() {
     return (
       <FormField label="Organization ID">
-        <input defaultValue={organizationId} name="organizationId" placeholder="Optional: enter an existing organization UUID" required={Boolean(organizationId)} />
+        <input key={organizationId || "new"} defaultValue={organizationId} name="organizationId" placeholder="Optional: enter an existing organization UUID" required={Boolean(organizationId)} />
       </FormField>
     );
   }
@@ -263,16 +278,56 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
 
     if (section === "Create tender") {
       return (
-        <Panel title="Create a tender" description="Creates a draft; publish it after reviewing the details.">
-          <form className={styles.formGrid} onSubmit={(event) => void runAction(event, (values) => apiRequest<Tender>("/tenders", { method: "POST", body: JSON.stringify({ title: values.get("title"), description: values.get("description"), category: values.get("category"), estimatedBudget: values.get("estimatedBudget") ? Number(values.get("estimatedBudget")) : undefined, submissionDeadline: new Date(String(values.get("submissionDeadline"))).toISOString(), openingDate: new Date(String(values.get("openingDate"))).toISOString(), buyerOrgId: values.get("buyerOrgId") }) }), (tender) => `Draft created: ${tender.title}`)}>
+        <Panel className={styles.glassFormPanel} title="Create a tender" description="Creates a draft; publish it after reviewing the details.">
+          <form className={styles.formGrid} onSubmit={(event) => {
+            if (!organizationId) {
+              event.preventDefault();
+              return;
+            }
+            void runAction(event, (values) => {
+              const submission = new Date(String(values.get("submissionDeadline")));
+              const opening = new Date(String(values.get("openingDate")));
+              if (!Number.isFinite(submission.getTime()) || !Number.isFinite(opening.getTime())) {
+                throw new Error("Enter valid submission and opening dates.");
+              }
+              if (submission <= new Date()) {
+                throw new Error("Submission deadline must be in the future.");
+              }
+              if (opening < submission) {
+                throw new Error("Opening date must be on or after the submission deadline.");
+              }
+              return apiRequest<Tender>("/tenders", {
+                method: "POST",
+                body: JSON.stringify({
+                  title: values.get("title"),
+                  description: values.get("description"),
+                  category: "General",
+                  estimatedBudget: values.get("estimatedBudget") ? Number(values.get("estimatedBudget")) : undefined,
+                  submissionDeadline: submission.toISOString(),
+                  openingDate: opening.toISOString(),
+                  buyerOrgId: organizationId,
+                }),
+              });
+            }, (tender) => `Draft created: ${tender.title}`);
+          }}>
+            {!organizationId && (
+              <div className={styles.createTenderRequirement} role="status">
+                <span>Set up a buyer organization before creating a tender.</span>
+                <button className={styles.secondaryButton} onClick={() => onSelectSection("Organization")} type="button">
+                  Go to Organization
+                </button>
+              </div>
+            )}
             <FormField label="Tender title"><input minLength={5} name="title" required /></FormField>
-            <FormField label="Category"><input name="category" required /></FormField>
             <FormField label="Estimated budget"><input min="1" name="estimatedBudget" step="0.01" type="number" /></FormField>
-            <FormField label="Buyer organization ID"><input defaultValue={organizationId} name="buyerOrgId" required /></FormField>
-            <FormField label="Submission deadline"><input name="submissionDeadline" required type="datetime-local" /></FormField>
-            <FormField label="Opening date"><input name="openingDate" required type="datetime-local" /></FormField>
+            <FormField label="Submission deadline"><input min={minimumSubmissionDeadline} name="submissionDeadline" onChange={(event) => {
+              const value = event.target.value;
+              setSubmissionDeadline(value);
+              setOpeningDate((current) => current && current < value ? "" : current);
+            }} required type="datetime-local" value={submissionDeadline} /></FormField>
+            <FormField label="Opening date"><input min={submissionDeadline || minimumSubmissionDeadline} name="openingDate" onChange={(event) => setOpeningDate(event.target.value)} required type="datetime-local" value={openingDate} /></FormField>
             <FormField label="Description"><textarea minLength={20} name="description" required rows={5} /></FormField>
-            <SubmitButton>Create draft</SubmitButton>
+            <SubmitButton disabled={!organizationId}>Create draft</SubmitButton>
           </form>
         </Panel>
       );
@@ -281,7 +336,7 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
     if (section === "Organization") {
       const organization = data as Organization | null;
       return (
-        <Panel title="Organization profile" description="The API has no organization directory. Save the ID it returns to this browser after creation.">
+        <Panel className={styles.glassFormPanel} title="Organization profile" description="The API has no organization directory. Save the ID it returns to this browser after creation.">
           <form className={styles.formGrid} onSubmit={(event) => void runAction(event, async (values) => {
             const id = String(values.get("organizationId") || "");
             const result = id
@@ -291,12 +346,12 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
             setOrganizationId(result.id);
             return result;
           }, (result) => `Organization saved. ID ${result.id} stored in this browser.`)}>
-            {organization && <p className={styles.helpText}>Current organization: <strong>{organization.name}</strong> · {organization.type} · {organization.id}</p>}
+            {organization && <p className={styles.helpText}>Current organization: <strong>{organization.name}</strong> · {organization.type} · ID {organization.id} · Registration {organization.registrationNumber}</p>}
             {organizationIdField()}
             <FormField label="Organization name"><input defaultValue={organization?.name} minLength={2} name="name" required /></FormField>
-            {!organizationId && <><FormField label="Registration number"><input name="registrationNumber" required /></FormField><FormField label="Organization type"><select defaultValue={role === "BIDDER" ? "VENDOR" : "BUYER"} name="type"><option value="BUYER">Buyer</option><option value="VENDOR">Vendor</option></select></FormField><FormField label="Description"><textarea minLength={10} name="description" required rows={3} /></FormField></>}
+            {!organizationId && <><FormField label="Registration number"><input name="registrationNumber" onChange={(event) => setRegistrationNumber(event.target.value)} required value={registrationNumber} /></FormField><FormField label="Organization type"><select defaultValue={role === "BIDDER" ? "VENDOR" : "BUYER"} name="type"><option value="BUYER">Buyer</option><option value="VENDOR">Vendor</option></select></FormField><FormField label="Description"><textarea minLength={10} name="description" required rows={3} /></FormField></>}
             <FormField label="Address"><input defaultValue={organization?.address ?? ""} name="address" /></FormField>
-            <SubmitButton>{organizationId ? "Update organization" : "Create organization"}</SubmitButton>
+            <SubmitButton disabled={!organizationId && !registrationNumber}>{organizationId ? "Update organization" : "Create organization"}</SubmitButton>
           </form>
         </Panel>
       );
@@ -471,9 +526,9 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
   return (
     <div className={`${styles.content} ${section === "Overview" && role === "BUYER" && !organizationId ? styles.organizationPrompt : ""}`}>
       <WorkspacePageHeader
-        eyebrow={`${role.replace("BIDDER", "VENDOR")} WORKSPACE`}
+        eyebrow={role === "BUYER" && section === "Overview" ? "" : `${role.replace("BIDDER", "VENDOR")} WORKSPACE`}
         title={section === "Overview" ? `Welcome, ${user.firstName}` : section}
-        description="Manage your procurement activity from one place."
+        description={role === "BUYER" && section === "Overview" ? "" : "Manage your procurement activity from one place."}
         actions={
           <>
             <span>{user.email}</span>
@@ -486,6 +541,18 @@ export default function WorkspaceContent({ section, role, user, onLogout }: Prop
         <WorkspaceLoadingState>Loading from API…</WorkspaceLoadingState>
       )}
       {sectionContent()}
+      {role === "BUYER" && section === "Overview" && (
+        <div className={styles.overviewActions}>
+          <button className={styles.overviewAction} onClick={() => onSelectSection("Create tender")} type="button">
+            <span>Create a tender</span>
+            <span aria-hidden="true" className={styles.overviewActionArrow}>→</span>
+          </button>
+          <a className={styles.overviewAction} href="/tenders">
+            <span>Search tenders</span>
+            <span aria-hidden="true" className={styles.overviewActionArrow}>→</span>
+          </a>
+        </div>
+      )}
     </div>
   );
 }

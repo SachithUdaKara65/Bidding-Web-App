@@ -342,6 +342,62 @@
   white-space: nowrap;
 }
 
+.overviewActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 36px 10px 0;
+}
+
+.overviewAction {
+  align-items: center;
+  background: #fff;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 8px 26px rgba(255, 255, 255, .08);
+  color: #111;
+  display: flex;
+  flex: 0 1 205px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  justify-content: space-between;
+  min-height: 62px;
+  padding: 7px 8px 7px 20px;
+  text-decoration: none;
+  transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.overviewAction:hover {
+  background: #f0f0f0;
+  box-shadow: 0 11px 30px rgba(255, 255, 255, .12);
+  transform: translateY(-2px);
+}
+
+.overviewAction:focus-visible {
+  outline: 3px solid #9db4ff;
+  outline-offset: 4px;
+}
+
+.overviewActionArrow {
+  align-items: center;
+  background: #111;
+  border-radius: 50%;
+  color: #fff;
+  display: inline-flex;
+  flex: 0 0 46px;
+  font-size: 23px;
+  height: 46px;
+  justify-content: center;
+  line-height: 1;
+  transition: transform .18s ease;
+  width: 46px;
+}
+
+.overviewAction:hover .overviewActionArrow {
+  transform: translateX(2px);
+}
+
 .primaryButton {
   background: #254c38;
   color: #fff;
@@ -463,6 +519,25 @@
     width: 100%;
   }
 
+  .overviewActions {
+    gap: 12px;
+    margin: 28px 4px 0;
+  }
+
+  .overviewAction {
+    flex-basis: 190px;
+    font-size: 14px;
+    min-height: 56px;
+    padding-left: 17px;
+  }
+
+  .overviewActionArrow {
+    flex-basis: 40px;
+    font-size: 20px;
+    height: 40px;
+    width: 40px;
+  }
+
   .record {
     align-items: start;
     flex-direction: column;
@@ -556,11 +631,11 @@
   border-radius: 0;
   box-shadow: none;
   color: #fff;
-  font-family: "Arial Black", Arial, Helvetica, sans-serif;
-  font-size: clamp(18px, 2.2vw, 28px);
-  font-weight: 900;
-  letter-spacing: -.045em;
-  line-height: 1.12;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: normal;
   margin: 0 10px;
   padding: 0;
   text-shadow: 0 2px 18px rgba(0, 0, 0, .18);
@@ -799,7 +874,91 @@
 @media (prefers-reduced-motion: reduce) {
   .primaryButton,
   .secondaryButton,
+  .overviewAction,
+  .overviewActionArrow,
   .dataTable tbody tr {
     transition: none;
   }
+}
+
+.glassFormPanel {
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  background: rgba(255, 255, 255, .72);
+  border-color: rgba(255, 255, 255, .96);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .2), inset 0 1px rgba(255, 255, 255, .98);
+}
+
+.glassFormPanel .panelHeader {
+  border-color: rgba(0, 0, 0, .12);
+}
+
+.glassFormPanel .panelHeader h2,
+.glassFormPanel .field {
+  color: #111;
+}
+
+.glassFormPanel .panelHeader p {
+  color: #454545;
+}
+
+.glassFormPanel .helpText {
+  color: #111;
+}
+
+.glassFormPanel .helpText strong {
+  color: #111;
+}
+
+.glassFormPanel .field input,
+.glassFormPanel .field textarea,
+.glassFormPanel .field select {
+  background: #fff;
+  border-color: rgba(0, 0, 0, .18);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .06), inset 0 1px rgba(255, 255, 255, .98);
+  color: #111;
+}
+
+.glassFormPanel .field input::placeholder,
+.glassFormPanel .field textarea::placeholder {
+  color: #666;
+}
+
+.glassFormPanel .field input:focus,
+.glassFormPanel .field textarea:focus,
+.glassFormPanel .field select:focus {
+  border-color: #111;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, .12), inset 0 1px #fff;
+}
+
+.glassFormPanel .primaryButton {
+  background: #111;
+  border-color: rgba(0, 0, 0, .35);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .18), inset 0 1px rgba(255, 255, 255, .16);
+  color: #fff;
+}
+
+.glassFormPanel .primaryButton:hover:not(:disabled) {
+  background: #292929;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .23), inset 0 1px rgba(255, 255, 255, .18);
+}
+
+.createTenderRequirement {
+  align-items: center;
+  background: rgba(255, 255, 255, .68);
+  border: 1px solid rgba(0, 0, 0, .12);
+  border-radius: 12px;
+  color: #111;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  padding: 14px 16px;
+}
+
+.createTenderRequirement .secondaryButton {
+  background: #fff;
+  border-color: rgba(0, 0, 0, .18);
+  color: #111;
 }
