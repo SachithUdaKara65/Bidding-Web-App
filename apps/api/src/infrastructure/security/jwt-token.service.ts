@@ -10,7 +10,7 @@ export class JwtTokenService implements ITokenService {
   private readonly accessSecret: string;
   private readonly refreshSecret: string;
   private readonly accessExpiresInSeconds = 15 * 60; // 15 minutes
-  private readonly refreshExpiresInSeconds = 7 * 24 * 60 * 60; // 7 days
+  private readonly refreshExpiresInSeconds = 90 * 24 * 60 * 60; // 90 days
 
   constructor(
     private readonly jwtService: JwtService,

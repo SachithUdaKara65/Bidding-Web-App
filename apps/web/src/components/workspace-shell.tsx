@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiRequest, clearSession, getSession, type Session, type User } from "@/lib/api";
+import { apiRequest, clearSession, getSession, saveSession, type Session, type User } from "@/lib/api";
 import WorkspaceContent from "@/components/workspace-content";
 import WorkspaceNavigation, { roleName } from "@/components/workspace-navigation";
 import { WorkspaceErrorState, WorkspaceLoadingState } from "@/components/workspace-ui";
@@ -23,11 +23,20 @@ export default function WorkspaceShell() {
     setCurrentSession(stored);
     apiRequest<User>("/auth/me")
       .then((user) => {
-        const refreshed = { ...stored, user };
-        window.localStorage.setItem("bidly-session", JSON.stringify(refreshed));
+        const latest = getSession();
+        if (!latest) {
+          router.replace("/");
+          return;
+        }
+        const refreshed = { ...latest, user };
+        saveSession(refreshed);
         setCurrentSession(refreshed);
       })
       .catch((cause: unknown) => {
+        if (!getSession()) {
+          router.replace("/");
+          return;
+        }
         setError(cause instanceof Error ? cause.message : "Could not verify the current session.");
       });
   }, [router]);
