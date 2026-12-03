@@ -47,7 +47,7 @@ export class RefreshTokenUseCase {
     });
 
     const newTokenHash = this.tokenService.hashToken(tokens.refreshToken);
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const expiresAt = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000); // 90 days
 
     await this.refreshTokenRepository.create({
       tokenHash: newTokenHash,

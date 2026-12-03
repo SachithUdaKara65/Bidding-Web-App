@@ -115,25 +115,37 @@ function getErrorMessage(body: unknown, fallback: string) {
   return fallback;
 }
 
+let refreshInFlight: Promise<boolean> | null = null;
+
 async function refreshSession(): Promise<boolean> {
-  const current = getSession();
-  if (!current?.tokens.refreshToken) return false;
-  try {
-    const response = await fetch(`${API_BASE}/auth/refresh`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken: current.tokens.refreshToken }),
-    });
-    if (!response.ok) {
-      clearSession();
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = (async () => {
+    const current = getSession();
+    if (!current?.tokens.refreshToken) return false;
+    try {
+      const response = await fetch(`${API_BASE}/auth/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: current.tokens.refreshToken }),
+      });
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403) {
+          clearSession();
+        }
+        return false;
+      }
+      const tokens = (await response.json()) as Session["tokens"];
+      saveSession({ ...current, tokens });
+      return true;
+    } catch {
       return false;
     }
-    const tokens = (await response.json()) as Session["tokens"];
-    saveSession({ ...current, tokens });
-    return true;
-  } catch {
-    return false;
-  }
+  })().finally(() => {
+    refreshInFlight = null;
+  });
+
+  return refreshInFlight;
 }
 
 export async function apiRequest<T>(

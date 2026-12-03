@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { apiRequest, saveSession, type Session, type UserRole } from "@/lib/api";
+import { apiRequest, clearSession, getSession, saveSession, type Session, type User, type UserRole } from "@/lib/api";
 
 type Language = "en" | "si";
 type AuthMode = "login" | "register";
@@ -26,6 +26,7 @@ const copy = {
     language: "සිංහල", getStarted: "Get started", footerDescription: "A trusted marketplace for discovering, bidding, and owning what matters to you.", marketplace: "Marketplace",
     company: "Company", support: "Support", categories: "Categories", about: "About us", contact: "Contact us", help: "Help center",
     vehicles: "Vehicles", electronics: "Electronics", household: "Household", lifestyle: "Lifestyle", land: "Land", rights: "All rights reserved.",
+    dashboard: "Go to dashboard", signOut: "Sign out",
     login: "Log in", register: "Register", welcomeBack: "Welcome back", createAccount: "Create your account", name: "Full name", email: "Email address", password: "Password", continueLogin: "Log in", continueRegister: "Create account", noAccount: "New to TenderLK?", haveAccount: "Already have an account?", close: "Close",
   },
   si: {
@@ -45,6 +46,7 @@ const copy = {
     language: "English", getStarted: "ආරම්භ කරන්න", footerDescription: "ඔබට වැදගත් දේ සොයාගැනීමට, ලංසු තැබීමට සහ හිමිකරගැනීමට විශ්වාසදායක වෙළඳපොළක්.", marketplace: "වෙළඳපොළ",
     company: "සමාගම", support: "සහාය", categories: "කාණ්ඩ", about: "අප ගැන", contact: "අප හා සම්බන්ධ වන්න", help: "උදවු මධ්‍යස්ථානය",
     vehicles: "වාහන", electronics: "ඉලෙක්ට්‍රොනික", household: "ගෘහ භාණ්ඩ", lifestyle: "ජීවන රටාව", land: "ඉඩම්", rights: "සියලුම හිමිකම් ඇවිරිණි.",
+    dashboard: "පුවරුවට යන්න", signOut: "පිටවන්න",
     login: "ඇතුළු වන්න", register: "ලියාපදිංචි වන්න", welcomeBack: "නැවත සාදරයෙන් පිළිගනිමු", createAccount: "ඔබේ ගිණුම සාදන්න", name: "සම්පූර්ණ නම", email: "විද්‍යුත් තැපෑල", password: "මුරපදය", continueLogin: "ඇතුළු වන්න", continueRegister: "ගිණුම සාදන්න", noAccount: "TenderLK වෙත අලුත්ද?", haveAccount: "දැනටමත් ගිණුමක් තිබේද?", close: "වසන්න",
   },
 } as const;
@@ -75,6 +77,7 @@ function CarIllustration() {
 
 export default function HomePage() {
   const [language, setLanguage] = useState<Language>("en");
+  const [session, setSession] = useState<Session | null>(null);
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
   const [authError, setAuthError] = useState("");
   const [authSubmitting, setAuthSubmitting] = useState(false);
@@ -85,6 +88,25 @@ export default function HomePage() {
   useEffect(() => {
     const saved = window.localStorage.getItem("bidly-language");
     if (saved === "en" || saved === "si") setLanguage(saved);
+
+    const existing = getSession();
+    if (existing) {
+      setSession(existing);
+      apiRequest<User>("/auth/me")
+        .then((user) => {
+          const latest = getSession();
+          if (!latest) {
+            setSession(null);
+            return;
+          }
+          const updated = { ...latest, user };
+          saveSession(updated);
+          setSession(updated);
+        })
+        .catch(() => {
+          if (!getSession()) setSession(null);
+        });
+    }
 
     const intervalId = window.setInterval(() => {
       setActiveHeroImage((current) => (current + 1) % heroImages.length);
@@ -130,6 +152,21 @@ export default function HomePage() {
     window.localStorage.setItem("bidly-language", next);
   };
 
+  async function handleSignOut() {
+    await apiRequest<{ message: string }>("/auth/logout", { method: "POST" }).catch(() => undefined);
+    clearSession();
+    setSession(null);
+  }
+
+  function openAuthenticatedOr(mode: AuthMode) {
+    if (session) {
+      window.location.assign("/dashboard");
+      return;
+    }
+    setAuthError("");
+    setAuthMode(mode);
+  }
+
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAuthError("");
@@ -169,7 +206,14 @@ export default function HomePage() {
               <a href="/dashboard">Workspace</a>
             </div>
             <div className="auction-utility-actions">
-              <button type="button" onClick={() => { setAuthError(""); setAuthMode("login"); }}>{t.signIn}</button>
+              {session ? (
+                <>
+                  <a href="/dashboard">{t.dashboard}</a>
+                  <button type="button" onClick={() => void handleSignOut()}>{t.signOut}</button>
+                </>
+              ) : (
+                <button type="button" onClick={() => { setAuthError(""); setAuthMode("login"); }}>{t.signIn}</button>
+              )}
               <button className="auction-language" type="button" onClick={switchLanguage}>EN / සිං</button>
             </div>
           </div>
@@ -178,16 +222,18 @@ export default function HomePage() {
           <a className="auction-logo" href="/">TenderLK</a>
           <div className="auction-nav-links">
             <a href="/tenders">{t.auctions}</a>
-            <button type="button" onClick={() => { setAuthError(""); setAuthMode("register"); }}>{t.sell}</button>
-            <button className="auction-nav-cta" type="button" onClick={() => { setAuthError(""); setAuthMode("register"); }}>{t.getStarted} <ArrowIcon /></button>
+            <button type="button" onClick={() => openAuthenticatedOr("register")}>{t.sell}</button>
+            <button className="auction-nav-cta" type="button" onClick={() => openAuthenticatedOr("register")}>
+              {session ? t.dashboard : t.getStarted} <ArrowIcon />
+            </button>
           </div>
         </nav>
         <div className="auction-copy container">
           <div className="auction-headline">
             <p className="auction-kicker">{t.kicker}</p>
             <h1>{t.title}</h1>
-            <button className="auction-hero-cta" type="button" onClick={() => { setAuthError(""); setAuthMode("register"); }}>
-              {t.getStarted}
+            <button className="auction-hero-cta" type="button" onClick={() => openAuthenticatedOr("register")}>
+              {session ? t.dashboard : t.getStarted}
               <ArrowIcon />
             </button>
           </div>
@@ -240,8 +286,8 @@ export default function HomePage() {
             <p>{t.footerDescription}</p>
           </div>
           <div className="footer-column"><h3>{t.marketplace}</h3><a href="#vehicles">{t.vehicles}</a><a href="#electronics">{t.electronics}</a><a href="#household">{t.household}</a><a href="#lifestyle">{t.lifestyle}</a><a href="#land">{t.land}</a></div>
-          <div className="footer-column"><h3>{t.company}</h3><a href="#about">{t.about}</a><a href="#contact">{t.contact}</a><button type="button" onClick={() => { setAuthError(""); setAuthMode("register"); }}>{t.sell}</button></div>
-          <div className="footer-column"><h3>{t.support}</h3><a href="#help">{t.help}</a><a href="#contact">{t.contact}</a><button type="button" onClick={() => { setAuthError(""); setAuthMode("login"); }}>{t.signIn}</button></div>
+          <div className="footer-column"><h3>{t.company}</h3><a href="#about">{t.about}</a><a href="#contact">{t.contact}</a><button type="button" onClick={() => openAuthenticatedOr("register")}>{t.sell}</button></div>
+          <div className="footer-column"><h3>{t.support}</h3><a href="#help">{t.help}</a><a href="#contact">{t.contact}</a>{session ? <button type="button" onClick={() => void handleSignOut()}>{t.signOut}</button> : <button type="button" onClick={() => { setAuthError(""); setAuthMode("login"); }}>{t.signIn}</button>}</div>
         </div>
         <div className="container footer-bottom"><span>© 2026 TenderLK. {t.rights}</span><span>English · සිංහල</span></div>
       </footer>
