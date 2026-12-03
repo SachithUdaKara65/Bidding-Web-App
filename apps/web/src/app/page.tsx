@@ -5,6 +5,12 @@ import { apiRequest, clearSession, getSession, saveSession, type Session, type U
 
 type Language = "en" | "si";
 type AuthMode = "login" | "register";
+type WorkflowStats = {
+  totalTenders: number;
+  totalBids: number;
+  evaluatedOffers: number;
+  awardedContracts: number;
+};
 
 const heroImages = ["/hero-tender.png", "/hero-secure-bidding.png"];
 
@@ -51,8 +57,6 @@ const copy = {
   },
 } as const;
 
-const workflowTargets = copy.en.workflowSteps.map(({ number }) => Number(number));
-
 function ArrowIcon() {
   return <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10h11M10.5 5.5 15 10l-4.5 4.5" /></svg>;
 }
@@ -82,7 +86,9 @@ export default function HomePage() {
   const [authError, setAuthError] = useState("");
   const [authSubmitting, setAuthSubmitting] = useState(false);
   const [activeHeroImage, setActiveHeroImage] = useState(0);
-  const [workflowCounts, setWorkflowCounts] = useState<number[]>(() => workflowTargets.map(() => 0));
+  const [workflowTargets, setWorkflowTargets] = useState<number[] | null>(null);
+  const [workflowCounts, setWorkflowCounts] = useState<number[]>([0, 0, 0, 0]);
+  const [workflowError, setWorkflowError] = useState("");
   const t = copy[language];
 
   useEffect(() => {
@@ -108,6 +114,24 @@ export default function HomePage() {
         });
     }
 
+    apiRequest<WorkflowStats>("/stats/workflow")
+      .then((stats) => {
+        setWorkflowError("");
+        setWorkflowTargets([
+          stats.totalTenders,
+          stats.totalBids,
+          stats.evaluatedOffers,
+          stats.awardedContracts,
+        ]);
+      })
+      .catch((error: unknown) => {
+        setWorkflowError(
+          error instanceof Error
+            ? `Live workflow totals are temporarily unavailable. ${error.message}`
+            : "Live workflow totals are temporarily unavailable.",
+        );
+      });
+
     const intervalId = window.setInterval(() => {
       setActiveHeroImage((current) => (current + 1) % heroImages.length);
     }, 5000);
@@ -116,6 +140,8 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
+    if (!workflowTargets) return;
+
     const section = document.querySelector(".platform-highlights");
     if (!section) return;
 
@@ -125,18 +151,35 @@ export default function HomePage() {
     }
 
     let intervalId: number | undefined;
+    const animateCounts = () => {
+      const maxTarget = Math.max(...workflowTargets, 0);
+      if (maxTarget === 0) {
+        setWorkflowCounts([0, 0, 0, 0]);
+        return;
+      }
+      const step = Math.max(1, Math.ceil(maxTarget / 12));
+      let current = 0;
+      intervalId = window.setInterval(() => {
+        current = Math.min(maxTarget, current + step);
+        setWorkflowCounts(workflowTargets.map((target) => Math.min(current, target)));
+        if (current >= maxTarget && intervalId !== undefined) {
+          window.clearInterval(intervalId);
+        }
+      }, 80);
+    };
+
+    const rect = section.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      animateCounts();
+      return () => {
+        if (intervalId !== undefined) window.clearInterval(intervalId);
+      };
+    }
+
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-
-      let current = 0;
-      intervalId = window.setInterval(() => {
-        current += 1;
-        setWorkflowCounts(workflowTargets.map((target) => Math.min(current, target)));
-        if (current >= Math.max(...workflowTargets) && intervalId !== undefined) {
-          window.clearInterval(intervalId);
-        }
-      }, 140);
+      animateCounts();
     }, { threshold: 0.35 });
 
     observer.observe(section);
@@ -144,7 +187,7 @@ export default function HomePage() {
       observer.disconnect();
       if (intervalId !== undefined) window.clearInterval(intervalId);
     };
-  }, []);
+  }, [workflowTargets]);
 
   const switchLanguage = () => {
     const next = language === "en" ? "si" : "en";
@@ -258,12 +301,19 @@ export default function HomePage() {
           {t.workflowSteps.map((step, index) => (
             <article className="platform-highlight-item" key={step.number}>
               <p className="platform-highlight-number">
-                {workflowCounts[index] === 0 ? "0" : String(workflowCounts[index]).padStart(2, "0")}
+                {workflowTargets
+                  ? String(workflowCounts[index]).padStart(2, "0")
+                  : "—"}
               </p>
               <h2>{step.label}</h2>
             </article>
           ))}
         </div>
+        {workflowError && (
+          <p className="auth-error" role="status" style={{ textAlign: "center", marginTop: "1rem" }}>
+            {workflowError}
+          </p>
+        )}
         <div className="workflow-ticker" role="group" aria-label={t.capabilities.join(", ")}>
           <div className="workflow-ticker-track">
             {[false, true].map((duplicate) => (

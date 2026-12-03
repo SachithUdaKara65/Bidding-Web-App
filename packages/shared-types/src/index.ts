@@ -349,6 +349,13 @@ export interface PlatformStatsDto {
   totalAwardedValue: number;
 }
 
+export interface WorkflowStatsDto {
+  totalTenders: number;
+  totalBids: number;
+  evaluatedOffers: number;
+  awardedContracts: number;
+}
+
 export interface AdminUserListQueryDto {
   role?: UserRole;
   status?: UserStatus;

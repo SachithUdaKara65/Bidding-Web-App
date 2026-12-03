@@ -87,6 +87,7 @@ import { GetPlatformStatsUseCase } from './application/use-cases/admin/get-platf
 import { GetAdminUsersUseCase } from './application/use-cases/admin/get-admin-users.use-case';
 import { UpdateUserStatusUseCase } from './application/use-cases/admin/update-user-status.use-case';
 import { GetAuditLogsUseCase } from './application/use-cases/admin/get-audit-logs.use-case';
+import { GetWorkflowStatsUseCase } from './application/use-cases/stats/get-workflow-stats.use-case';
 
 // Use Cases - AI
 import { GetRecommendationsUseCase } from './application/use-cases/recommendations/get-recommendations.use-case';
@@ -109,6 +110,7 @@ import { EvaluationController } from './presentation/rest/controllers/evaluation
 import { AwardController } from './presentation/rest/controllers/award.controller';
 import { DocumentController } from './presentation/rest/controllers/document.controller';
 import { AdminController } from './presentation/rest/controllers/admin.controller';
+import { StatsController } from './presentation/rest/controllers/stats.controller';
 import { RecommendationController } from './presentation/rest/controllers/recommendations.controller';
 import { TenderAnalyzerController } from './presentation/rest/controllers/tender-analyzer.controller';
 import { BidComplianceController } from './presentation/rest/controllers/BidComplianceController';
@@ -144,6 +146,7 @@ import { FastApiTenderEligibilityAdapter } from './infrastructure/ai/fastapi-ten
     AwardController,
     DocumentController,
     AdminController,
+    StatsController,
     RecommendationController,
     TenderAnalyzerController,
     BidComplianceController,
@@ -257,6 +260,7 @@ import { FastApiTenderEligibilityAdapter } from './infrastructure/ai/fastapi-ten
     GetAdminUsersUseCase,
     UpdateUserStatusUseCase,
     GetAuditLogsUseCase,
+    GetWorkflowStatsUseCase,
     // Recommendation Use Cases
     GetRecommendationsUseCase,
     // Tender Analyzer Use Cases
