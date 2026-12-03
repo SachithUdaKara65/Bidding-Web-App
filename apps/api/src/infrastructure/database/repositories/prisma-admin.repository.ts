@@ -5,6 +5,7 @@ import {
 import { PrismaService } from '../prisma.service';
 import {
   PlatformStatsDto,
+  WorkflowStatsDto,
   AdminUserListQueryDto,
   UserDto,
   UserStatus,
@@ -48,6 +49,20 @@ export class PrismaAdminRepository implements IAdminRepository {
       totalBuyers,
       totalBidders,
       totalAwardedValue,
+    };
+  }
+
+  async getWorkflowStats(): Promise<WorkflowStatsDto> {
+    const totalTenders = await this.prisma.tender.count();
+    const totalBids = await this.prisma.bid.count();
+    const evaluatedOffers = await this.prisma.bidEvaluation.count();
+    const awardedContracts = await this.prisma.tenderAward.count();
+
+    return {
+      totalTenders,
+      totalBids,
+      evaluatedOffers,
+      awardedContracts,
     };
   }
 
