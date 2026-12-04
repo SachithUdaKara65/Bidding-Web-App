@@ -33,6 +33,22 @@
   font-weight: 700;
 }
 
+.header nav .backToWorkspace {
+  background: #254c38;
+  border-radius: 999px;
+  color: #fff;
+  padding: 10px 16px;
+}
+
+.header nav .backToWorkspace:hover {
+  background: #326149;
+}
+
+.header nav .backToWorkspace:focus-visible {
+  outline: 3px solid #76c96e;
+  outline-offset: 3px;
+}
+
 .hero {
   background: linear-gradient(120deg, #193b2d, #486b46);
   color: white;
@@ -299,4 +315,47 @@
   .dialog {
     padding: 24px 19px;
   }
+}
+
+.filters {
+  background: #070b08;
+  border-color: #1d2b1f;
+  border-radius: 14px;
+}
+
+.filters label {
+  color: #b8f1c4;
+}
+
+.filters input {
+  background: #0c110d;
+  border-color: #202a21;
+  border-radius: 10px;
+  color: #f2f5f2;
+  color-scheme: dark;
+  font-size: 13px;
+  min-height: 44px;
+  padding: 10px 13px;
+}
+
+.filters input::placeholder {
+  color: #77837a;
+}
+
+.filters input:focus {
+  border-color: #76c96e;
+  box-shadow: 0 0 0 3px rgba(118, 201, 110, .14);
+}
+
+.filters button {
+  background: linear-gradient(100deg, #b4ef5b, #70c96b);
+  border: 0;
+  border-radius: 11px;
+  color: #071009;
+  font-size: 12px;
+  min-height: 44px;
+}
+
+.filters button:hover {
+  background: linear-gradient(100deg, #c0f66b, #7bd676);
 }

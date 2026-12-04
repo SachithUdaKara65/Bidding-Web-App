@@ -134,3 +134,80 @@ em { color: #7d9e2d; font-family: Georgia, serif; font-weight: 400; }
   .auction-nav { margin-top: 48px; }
 }
 .auction-logo, .auction-utility-links .auction-utility-brand { font-family: "Segoe UI", system-ui, sans-serif; font-weight: 900; letter-spacing: -0.04em; }
+
+.auth-modal {
+  background: linear-gradient(145deg, #102016, #070b08);
+  border-color: #355c3a;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .55), 0 0 48px rgba(106, 207, 101, .12);
+}
+
+.auth-modal .auth-tabs {
+  border-color: #28412c;
+}
+
+.auth-modal .auth-tabs button {
+  color: #a9b8ac;
+}
+
+.auth-modal .auth-tabs button.active {
+  border-color: #83df68;
+  color: #f3f6f2;
+}
+
+.auth-modal .auction-kicker {
+  color: #83df68;
+}
+
+.auth-modal h2 {
+  color: #f3f6f2;
+}
+
+.auth-modal label {
+  color: #b8f1c4;
+}
+
+.auth-modal input,
+.auth-modal select {
+  background: #0c110d;
+  border-color: #202a21;
+  border-radius: 10px;
+  color: #f2f5f2;
+  color-scheme: dark;
+  font-size: 13px;
+  min-height: 44px;
+  padding: 10px 13px;
+}
+
+.auth-modal select option {
+  background: #0c110d;
+  color: #f2f5f2;
+}
+
+.auth-modal input:focus,
+.auth-modal select:focus {
+  border-color: #76c96e;
+  box-shadow: 0 0 0 3px rgba(118, 201, 110, .14);
+}
+
+.auth-modal .auth-submit {
+  background: linear-gradient(100deg, #b4ef5b, #70c96b);
+  border-radius: 11px;
+  color: #071009;
+  min-height: 46px;
+}
+
+.auth-modal .auth-submit:hover {
+  background: linear-gradient(100deg, #c0f66b, #7bd676);
+}
+
+.auth-modal .auth-switch {
+  color: #a9b8ac;
+}
+
+.auth-modal .auth-switch button {
+  color: #83df68;
+}
+
+.auth-modal .auth-close {
+  color: #b8c5ba;
+}

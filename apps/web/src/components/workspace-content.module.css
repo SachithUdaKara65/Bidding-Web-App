@@ -438,6 +438,17 @@
   background: #e3ecd8;
 }
 
+.secondaryButton.createTenderBackButton {
+  background: #fff;
+  border-color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+  color: #050805;
+}
+
+.secondaryButton.createTenderBackButton:hover {
+  background: #fff;
+}
+
 .notice {
   border-radius: 5px;
   font-size: 11px;
@@ -456,10 +467,154 @@
   color: #557540;
 }
 
+.draftSuccessOverlay {
+  align-items: center;
+  background: rgba(0, 0, 0, .76);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 24px;
+  position: fixed;
+  z-index: 2000;
+}
+
+.draftSuccessCard {
+  align-items: center;
+  animation: draftSuccessEnter 420ms cubic-bezier(.2, .8, .2, 1) both;
+  background: linear-gradient(145deg, #102016, #070b08);
+  border: 1px solid #355c3a;
+  border-radius: 22px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .55), 0 0 48px rgba(106, 207, 101, .12);
+  color: #f3f6f2;
+  display: flex;
+  flex-direction: column;
+  max-width: 440px;
+  padding: 36px 32px;
+  text-align: center;
+  width: 100%;
+}
+
+.draftSuccessIcon {
+  height: 104px;
+  margin-bottom: 18px;
+  overflow: visible;
+  width: 104px;
+}
+
+.draftSuccessCircle {
+  animation: draftSuccessPop 520ms cubic-bezier(.18, .8, .25, 1.2) both;
+  fill: #142a18;
+  stroke: #74db70;
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.draftSuccessCheck {
+  animation: draftSuccessDraw 420ms 180ms ease-out both;
+  fill: none;
+  stroke: #b4ef5b;
+  stroke-dasharray: 70;
+  stroke-dashoffset: 70;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 7;
+}
+
+.draftSuccessCard h2 {
+  font-size: 24px;
+  letter-spacing: -.5px;
+  margin: 0 0 10px;
+}
+
+.draftSuccessCard p {
+  color: #a9b8ac;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+  overflow-wrap: anywhere;
+}
+
+.draftSuccessCard p strong {
+  color: #e6f4e8;
+}
+
+.draftSuccessContinue {
+  background: linear-gradient(100deg, #b4ef5b, #70c96b);
+  border: 0;
+  border-radius: 11px;
+  color: #071009;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  min-height: 46px;
+  width: 100%;
+}
+
+.draftSuccessContinue:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+@keyframes draftSuccessEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes draftSuccessPop {
+  from {
+    opacity: 0;
+    transform: scale(.35);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes draftSuccessDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 .loading {
   color: #819087;
   font-size: 10px;
   margin: 0 0 12px;
+}
+
+.loadingPage {
+  align-items: center;
+  color: #647568;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  gap: 16px;
+  justify-content: center;
+  min-height: calc(100vh - 100px);
+}
+
+.loadingSpinner {
+  animation: workspaceLoadingSpin 900ms linear infinite;
+  border: 3px solid #dfe8df;
+  border-radius: 50%;
+  border-top-color: #789451;
+  height: 38px;
+  width: 38px;
+}
+
+@keyframes workspaceLoadingSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .jsonResult {
@@ -889,6 +1044,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .loadingSpinner {
+    animation: none;
+  }
+
+  .draftSuccessCard,
+  .draftSuccessCircle,
+  .draftSuccessCheck {
+    animation: none;
+  }
+
+  .draftSuccessCheck {
+    stroke-dashoffset: 0;
+  }
+
   .primaryButton,
   .secondaryButton,
   .overviewAction,
@@ -978,4 +1147,521 @@
   background: #fff;
   border-color: rgba(0, 0, 0, .18);
   color: #111;
+}
+
+.createTenderLayout {
+  background: #050805;
+  border: 1px solid #1d2b1f;
+  border-radius: 20px;
+  box-shadow: 0 24px 70px rgba(4, 17, 7, .28);
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  margin: 0 auto 24px;
+  max-width: 1020px;
+  min-height: 500px;
+  overflow: hidden;
+}
+
+.createTenderAside {
+  background:
+    radial-gradient(ellipse at 5% 90%, rgba(76, 158, 66, .22), transparent 42%),
+    radial-gradient(ellipse at 100% 10%, rgba(91, 126, 54, .2), transparent 46%),
+    linear-gradient(145deg, #0d2112 0%, #07130b 58%, #050a06 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100%;
+  overflow: hidden;
+  padding: clamp(24px, 3vw, 40px);
+  position: relative;
+}
+
+.createTenderAside::before,
+.createTenderAside::after {
+  border: 1px solid rgba(143, 207, 123, .22);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  position: absolute;
+}
+
+.createTenderAside::before {
+  height: 420px;
+  right: -230px;
+  top: 22%;
+  width: 420px;
+}
+
+.createTenderAside::after {
+  height: 320px;
+  right: -180px;
+  top: 31%;
+  width: 320px;
+}
+
+.createTenderBrand,
+.createTenderPitch,
+.createTenderSteps {
+  position: relative;
+  z-index: 1;
+}
+
+.createTenderBrand {
+  align-items: center;
+  display: flex;
+  font-size: 15px;
+  font-weight: 800;
+  gap: 10px;
+  letter-spacing: -.3px;
+}
+
+.createTenderBrandMark {
+  align-items: center;
+  background: linear-gradient(135deg, #b4f363, #63c86f);
+  border: 1px solid rgba(182, 246, 117, .55);
+  border-radius: 10px;
+  color: #09200d;
+  display: inline-flex;
+  font-size: 16px;
+  height: 34px;
+  justify-content: center;
+  width: 34px;
+}
+
+.createTenderPitch {
+  margin: 22px 0;
+  max-width: 430px;
+}
+
+.createTenderEyebrow,
+.createTenderFormTopline > span:first-child {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.createTenderEyebrow {
+  color: #83e38c;
+}
+
+.createTenderAccent {
+  color: #83df68;
+}
+
+.createTenderPitch h2 {
+  color: #f3f6f2;
+  font-size: clamp(29px, 3vw, 42px);
+  font-weight: 800;
+  letter-spacing: -1.7px;
+  line-height: 1.08;
+  margin: 12px 0 10px;
+  max-width: 390px;
+}
+
+.createTenderPitch p {
+  color: #b8d2bd;
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 0;
+  max-width: 350px;
+}
+
+.createTenderFormSide {
+  align-self: center;
+  background: #050805;
+  min-width: 0;
+  padding: clamp(22px, 2.5vw, 32px);
+}
+
+.createTenderFormTopline {
+  align-items: center;
+  color: #8c9a8f;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.createTenderFormTopline > span:first-child {
+  color: #8c9a8f;
+}
+
+.createTenderDraftBadge {
+  background: #102114;
+  border: 1px solid #27452c;
+  border-radius: 20px;
+  color: #8be393;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  padding: 7px 10px;
+}
+
+.createTenderFormHeader {
+  margin-bottom: 14px;
+}
+
+.createTenderFormHeader h2 {
+  color: #f4f6f3;
+  font-size: clamp(30px, 3.4vw, 42px);
+  font-weight: 750;
+  letter-spacing: -1.5px;
+  line-height: 1.15;
+  margin: 0 0 9px;
+}
+
+.createTenderFormHeader p,
+.createTenderFootnote {
+  color: #8d9990;
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.createTenderForm {
+  gap: 12px;
+  padding: 0;
+}
+
+.createTenderForm .field {
+  color: #b8f1c4;
+  font-size: 11px;
+  gap: 5px;
+}
+
+.createTenderForm > .field:first-of-type,
+.createTenderForm > .field:last-of-type,
+.createTenderForm > button,
+.createTenderForm > .createTenderRequirement {
+  grid-column: 1 / -1;
+}
+
+.createTenderForm .field input,
+.createTenderForm .field textarea {
+  background: #0c110d;
+  border: 1px solid #202a21;
+  border-radius: 14px;
+  box-shadow: none;
+  color: #f2f5f2;
+  font-size: 13px;
+  min-height: 44px;
+  padding: 10px 13px;
+}
+
+.createTenderForm .field input[type="date"] {
+  color-scheme: dark;
+  padding-right: 55px;
+}
+
+.createTenderForm .field input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.dateTimeInputWrap {
+  position: relative;
+  width: 100%;
+}
+
+.dateTimePickerButton {
+  align-items: center;
+  background: #142319;
+  border: 1px solid #35533a;
+  border-radius: 9px;
+  color: #a6f0a3;
+  cursor: pointer;
+  display: flex;
+  height: 36px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+}
+
+.dateTimePickerButton:hover {
+  background: #1b3321;
+}
+
+.dateTimePickerButton:focus-visible {
+  outline: 2px solid #a6f0a3;
+  outline-offset: 2px;
+}
+
+.dateTimePickerButton svg {
+  height: 19px;
+  width: 19px;
+}
+
+.createTenderForm .field textarea {
+  min-height: 96px;
+}
+
+.createTenderForm .field input::placeholder,
+.createTenderForm .field textarea::placeholder {
+  color: #657067;
+}
+
+.createTenderForm .field input:focus,
+.createTenderForm .field textarea:focus {
+  border-color: #76c96e;
+  box-shadow: 0 0 0 3px rgba(118, 201, 110, .14);
+}
+
+.createTenderForm > button {
+  background: linear-gradient(100deg, #b4ef5b, #70c96b);
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(92, 178, 78, .18);
+  color: #071009;
+  font-size: 13px;
+  font-weight: 800;
+  min-height: 48px;
+}
+
+.createTenderForm > button:hover:not(:disabled) {
+  background: linear-gradient(100deg, #c0f66b, #7bd676);
+}
+
+.createTenderForm .createTenderRequirement {
+  background: #101b12;
+  border: 1px solid #263d2a;
+  border-radius: 12px;
+  color: #bbd5bf;
+  font-size: 10px;
+  line-height: 1.6;
+  padding: 12px 14px;
+}
+
+.createTenderForm .createTenderRequirement .secondaryButton {
+  background: #142319;
+  border: 1px solid #35533a;
+  border-radius: 9px;
+  color: #9de8a3;
+}
+
+.createTenderFootnote {
+  color: #849186;
+  font-size: 10px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+@media (max-width: 850px) {
+  .createTenderLayout {
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  }
+
+  .createTenderAside {
+    padding: 24px;
+  }
+
+  .createTenderFormSide {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 700px) {
+  .createTenderLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .createTenderAside {
+    min-height: 250px;
+    padding: 22px 20px;
+  }
+
+  .createTenderPitch {
+    margin: 30px 0;
+  }
+
+  .createTenderPitch h2 {
+    font-size: 31px;
+    max-width: 320px;
+  }
+
+  .createTenderFormSide {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .createTenderForm {
+    grid-template-columns: 1fr;
+  }
+
+  .createTenderForm > * {
+    grid-column: 1 / -1;
+  }
+}
+
+.panel:has(> .formGrid),
+.panel:has(> .inlineForm) {
+  background: #070b08;
+  border-color: #1d2b1f;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .28);
+}
+
+.panel:has(> form) .panelHeader {
+  border-color: #1d2b1f;
+}
+
+.panel:has(> form) .panelHeader h2 {
+  color: #f3f6f2;
+}
+
+.panel:has(> form) .panelHeader p {
+  color: #9baa9d;
+}
+
+.formGrid:not(.createTenderForm),
+.inlineForm {
+  background: #070b08;
+  border: 1px solid #1d2b1f;
+  border-radius: 14px;
+  color: #f3f6f2;
+}
+
+.formGrid:not(.createTenderForm) .field,
+.inlineForm .field,
+.modal .field {
+  color: #b8f1c4;
+}
+
+.formGrid:not(.createTenderForm) .field input,
+.formGrid:not(.createTenderForm) .field textarea,
+.formGrid:not(.createTenderForm) .field select,
+.inlineForm .field input,
+.inlineForm .field textarea,
+.inlineForm .field select,
+.modal .field input,
+.modal .field textarea,
+.modal .field select {
+  background: #0c110d;
+  border: 1px solid #202a21;
+  border-radius: 10px;
+  box-shadow: none;
+  color: #f2f5f2;
+  color-scheme: dark;
+  font-size: 13px;
+  min-height: 44px;
+  padding: 10px 13px;
+}
+
+.formGrid:not(.createTenderForm) .field textarea,
+.inlineForm .field textarea,
+.modal .field textarea {
+  min-height: 96px;
+}
+
+.formGrid:not(.createTenderForm) .field input::placeholder,
+.formGrid:not(.createTenderForm) .field textarea::placeholder,
+.inlineForm .field input::placeholder,
+.inlineForm .field textarea::placeholder,
+.modal .field input::placeholder,
+.modal .field textarea::placeholder {
+  color: #77837a;
+}
+
+.formGrid:not(.createTenderForm) .field input:focus,
+.formGrid:not(.createTenderForm) .field textarea:focus,
+.formGrid:not(.createTenderForm) .field select:focus,
+.inlineForm .field input:focus,
+.inlineForm .field textarea:focus,
+.inlineForm .field select:focus,
+.modal .field input:focus,
+.modal .field textarea:focus,
+.modal .field select:focus {
+  border-color: #76c96e;
+  box-shadow: 0 0 0 3px rgba(118, 201, 110, .14);
+}
+
+.formGrid:not(.createTenderForm) h3 {
+  color: #b8f1c4;
+}
+
+.formGrid:not(.createTenderForm) .helpText {
+  color: #a9b8ac;
+}
+
+.formGrid:not(.createTenderForm) .helpText strong {
+  color: #e6f4e8;
+}
+
+.formGrid:not(.createTenderForm) .createTenderRequirement {
+  background: #101b12;
+  border-color: #263d2a;
+  color: #bbd5bf;
+}
+
+.formGrid:not(.createTenderForm) .primaryButton,
+.inlineForm .primaryButton,
+.modal .primaryButton {
+  background: linear-gradient(100deg, #b4ef5b, #70c96b);
+  border-color: #9bde71;
+  border-radius: 11px;
+  box-shadow: 0 8px 22px rgba(92, 178, 78, .18);
+  color: #071009;
+  font-size: 12px;
+  min-height: 44px;
+}
+
+.formGrid:not(.createTenderForm) .primaryButton:hover:not(:disabled),
+.inlineForm .primaryButton:hover:not(:disabled),
+.modal .primaryButton:hover:not(:disabled) {
+  background: linear-gradient(100deg, #c0f66b, #7bd676);
+}
+
+.formGrid:not(.createTenderForm) .secondaryButton,
+.inlineForm .secondaryButton,
+.modal .secondaryButton {
+  background: #142319;
+  border-color: #35533a;
+  color: #a6e8aa;
+}
+
+.modal {
+  background: #070b08;
+  border: 1px solid #1d2b1f;
+  color: #f3f6f2;
+}
+
+.modal h2 {
+  color: #f3f6f2;
+}
+
+.modal > p {
+  color: #9baa9d;
+}
+
+.modal .closeButton {
+  color: #b8c5ba;
+}
+
+.glassFormPanel .field,
+.glassFormPanel .panelHeader h2 {
+  color: #f3f6f2;
+}
+
+.glassFormPanel .panelHeader p {
+  color: #9baa9d;
+}
+
+.glassFormPanel .field input,
+.glassFormPanel .field textarea,
+.glassFormPanel .field select {
+  background: #0c110d;
+  border-color: #202a21;
+  box-shadow: none;
+  color: #f2f5f2;
+}
+
+.glassFormPanel .primaryButton {
+  background: linear-gradient(100deg, #b4ef5b, #70c96b);
+  border-color: #9bde71;
+  color: #071009;
+}
+
+.glassFormPanel .primaryButton:hover:not(:disabled) {
+  background: linear-gradient(100deg, #c0f66b, #7bd676);
 }

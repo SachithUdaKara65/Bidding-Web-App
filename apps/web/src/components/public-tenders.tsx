@@ -47,7 +47,7 @@ export default function PublicTenders() {
     <main className={styles.page}>
       <header className={styles.header}>
         <a className={styles.brand} href="/">TenderLK</a>
-        <nav><a href="/">Home</a><a href="/dashboard">Workspace</a></nav>
+        <nav><a href="/">Home</a><a className={styles.backToWorkspace} href="/dashboard">← Back to workspace</a></nav>
       </header>
       <section className={styles.hero}>
         <p>PUBLIC OPPORTUNITIES</p>

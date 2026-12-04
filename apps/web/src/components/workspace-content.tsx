@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import {
   apiRequest,
   getOrganizationId,
@@ -40,8 +40,49 @@ function messageFrom(error: unknown) {
   return error instanceof Error ? error.message : "Something went wrong. Please try again.";
 }
 
-function formatLocalDateTime(date: Date) {
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+function formatLocalDate(date: Date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
+function localEndOfDay(date: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(year, month - 1, day, 23, 59, 59, 999);
+}
+
+function DateInput({
+  calendarLabel,
+  ...inputProps
+}: { calendarLabel: string } & Omit<ComponentProps<"input">, "type">) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function openPicker() {
+    const input = inputRef.current;
+    if (!input) return;
+    if (typeof input.showPicker === "function") {
+      input.showPicker();
+    } else {
+      input.focus();
+      input.click();
+    }
+  }
+
+  return (
+    <div className={styles.dateTimeInputWrap}>
+      <input {...inputProps} ref={inputRef} type="date" />
+      <button
+        aria-label={`Choose ${calendarLabel}`}
+        className={styles.dateTimePickerButton}
+        onClick={openPicker}
+        type="button"
+      >
+        <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+          <rect height="17" rx="2" stroke="currentColor" strokeWidth="1.8" width="18" x="3" y="4.5" />
+          <path d="M8 2.5v4M16 2.5v4M3 9h18" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+          <path d="M7 12.5h2v2H7zM11 12.5h2v2h-2zM15 12.5h2v2h-2z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  );
 }
 
 function Records<T>({
@@ -102,13 +143,14 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
   const [data, setData] = useState<unknown>(null);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [draftSuccessTitle, setDraftSuccessTitle] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [selectedTender, setSelectedTender] = useState<Tender | null>(null);
 
   useEffect(() => setOrganizationId(getOrganizationId(user.id)), [user.id]);
-  useEffect(() => setMinimumSubmissionDeadline(formatLocalDateTime(new Date())), []);
+  useEffect(() => setMinimumSubmissionDeadline(formatLocalDate(new Date())), []);
   useEffect(() => {
     if (section === "Organization" && !organizationId && !registrationNumber) {
       setRegistrationNumber(`ORG-${window.crypto.randomUUID().toUpperCase()}`);
@@ -153,13 +195,20 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
     }
   }, [loadData, section]);
 
-  async function runAction<T>(event: FormEvent<HTMLFormElement>, action: (values: FormData) => Promise<T>, success: (value: T) => string) {
+  async function runAction<T>(
+    event: FormEvent<HTMLFormElement>,
+    action: (values: FormData) => Promise<T>,
+    success: (value: T) => string,
+    onSuccess?: (value: T) => void,
+    showSuccessNotice = true,
+  ) {
     event.preventDefault();
     setNotice(null);
     try {
       const result = await action(new FormData(event.currentTarget));
       setData(result);
-      setNotice({ kind: "success", text: success(result) });
+      if (showSuccessNotice) setNotice({ kind: "success", text: success(result) });
+      onSuccess?.(result);
       reload();
     } catch (error) {
       setNotice({ kind: "error", text: messageFrom(error) });
@@ -262,58 +311,81 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
 
     if (section === "Create tender") {
       return (
-        <Panel className={styles.glassFormPanel} title="Create a tender" description="Creates a draft; publish it after reviewing the details.">
-          <form className={styles.formGrid} onSubmit={(event) => {
-            if (!organizationId) {
-              event.preventDefault();
-              return;
-            }
-            void runAction(event, (values) => {
-              const submission = new Date(String(values.get("submissionDeadline")));
-              const opening = new Date(String(values.get("openingDate")));
-              if (!Number.isFinite(submission.getTime()) || !Number.isFinite(opening.getTime())) {
-                throw new Error("Enter valid submission and opening dates.");
+        <section aria-labelledby="create-tender-title" className={styles.createTenderLayout}>
+          <aside className={styles.createTenderAside}>
+            <div className={styles.createTenderBrand}>
+              <span aria-hidden="true" className={styles.createTenderBrandMark}>T</span>
+              <span>TenderLK</span>
+            </div>
+            <div className={styles.createTenderPitch}>
+              <span className={styles.createTenderEyebrow}>PROCUREMENT WORKSPACE</span>
+              <h2>Bring the right opportunity to<span className={styles.createTenderAccent}> market.</span></h2>
+              <p>Set clear expectations, invite stronger bids, and move your procurement forward with confidence.</p>
+            </div>
+            <span aria-hidden="true" className={styles.createTenderOrb} />
+          </aside>
+          <div className={styles.createTenderFormSide}>
+            <div className={styles.createTenderFormTopline}>
+              <span>NEW OPPORTUNITY</span>
+              <span className={styles.createTenderDraftBadge}>DRAFT</span>
+            </div>
+            <header className={styles.createTenderFormHeader}>
+              <h2 id="create-tender-title">Create a tender</h2>
+              <p>Add the key details now. You can review and publish the draft later.</p>
+            </header>
+            <form className={`${styles.formGrid} ${styles.createTenderForm}`} onSubmit={(event) => {
+              if (!organizationId) {
+                event.preventDefault();
+                return;
               }
-              if (submission <= new Date()) {
-                throw new Error("Submission deadline must be in the future.");
-              }
-              if (opening < submission) {
-                throw new Error("Opening date must be on or after the submission deadline.");
-              }
-              return apiRequest<Tender>("/tenders", {
-                method: "POST",
-                body: JSON.stringify({
-                  title: values.get("title"),
-                  description: values.get("description"),
-                  category: "General",
-                  estimatedBudget: values.get("estimatedBudget") ? Number(values.get("estimatedBudget")) : undefined,
-                  submissionDeadline: submission.toISOString(),
-                  openingDate: opening.toISOString(),
-                  buyerOrgId: organizationId,
-                }),
-              });
-            }, (tender) => `Draft created: ${tender.title}`);
-          }}>
-            {!organizationId && (
-              <div className={styles.createTenderRequirement} role="status">
-                <span>Set up a buyer organization before creating a tender.</span>
-                <button className={styles.secondaryButton} onClick={() => onSelectSection("Organization")} type="button">
-                  Go to Organization
-                </button>
-              </div>
-            )}
-            <FormField label="Tender title"><input minLength={5} name="title" required /></FormField>
-            <FormField label="Estimated budget"><input min="1" name="estimatedBudget" step="0.01" type="number" /></FormField>
-            <FormField label="Submission deadline"><input min={minimumSubmissionDeadline} name="submissionDeadline" onChange={(event) => {
-              const value = event.target.value;
-              setSubmissionDeadline(value);
-              setOpeningDate((current) => current && current < value ? "" : current);
-            }} required type="datetime-local" value={submissionDeadline} /></FormField>
-            <FormField label="Opening date"><input min={submissionDeadline || minimumSubmissionDeadline} name="openingDate" onChange={(event) => setOpeningDate(event.target.value)} required type="datetime-local" value={openingDate} /></FormField>
-            <FormField label="Description"><textarea minLength={20} name="description" required rows={5} /></FormField>
-            <SubmitButton disabled={!organizationId}>Create draft</SubmitButton>
-          </form>
-        </Panel>
+              void runAction(event, (values) => {
+                const submission = localEndOfDay(String(values.get("submissionDeadline")));
+                const opening = localEndOfDay(String(values.get("openingDate")));
+                if (!Number.isFinite(submission.getTime()) || !Number.isFinite(opening.getTime())) {
+                  throw new Error("Enter valid submission and opening dates.");
+                }
+                if (submission <= new Date()) {
+                  throw new Error("Submission deadline must be in the future.");
+                }
+                if (opening < submission) {
+                  throw new Error("openingDate: Bid opening date must be on or after the submission deadline.");
+                }
+                return apiRequest<Tender>("/tenders", {
+                  method: "POST",
+                  body: JSON.stringify({
+                    title: values.get("title"),
+                    description: values.get("description"),
+                    category: "General",
+                    estimatedBudget: values.get("estimatedBudget") ? Number(values.get("estimatedBudget")) : undefined,
+                    submissionDeadline: submission.toISOString(),
+                    openingDate: opening.toISOString(),
+                    buyerOrgId: organizationId,
+                  }),
+                });
+              }, (tender) => `Draft created: ${tender.title}`, (tender) => setDraftSuccessTitle(tender.title), false);
+            }}>
+              {!organizationId && (
+                <div className={styles.createTenderRequirement} role="status">
+                  <span>Set up a buyer organization before creating a tender.</span>
+                  <button className={styles.secondaryButton} onClick={() => onSelectSection("Organization")} type="button">
+                    Go to Organization
+                  </button>
+                </div>
+              )}
+              <FormField label="Tender title"><input minLength={5} name="title" placeholder="e.g. Office supplies for 2027" required /></FormField>
+              <FormField label="Estimated budget"><input min="1" name="estimatedBudget" placeholder="Optional" step="0.01" type="number" /></FormField>
+              <FormField label="Submission deadline"><DateInput calendarLabel="submission deadline date" min={minimumSubmissionDeadline} name="submissionDeadline" onChange={(event) => {
+                const value = event.target.value;
+                setSubmissionDeadline(value);
+                setOpeningDate((current) => current && value && current < value ? "" : current);
+              }} required value={submissionDeadline} /></FormField>
+              <FormField label="Bid opening date"><DateInput calendarLabel="bid opening date" min={submissionDeadline || minimumSubmissionDeadline} name="openingDate" onChange={(event) => setOpeningDate(event.target.value)} required value={openingDate} /></FormField>
+              <FormField label="Description"><textarea minLength={20} name="description" placeholder="Describe the scope, requirements, and important details for bidders." required rows={4} /></FormField>
+              <SubmitButton disabled={!organizationId}>Create draft</SubmitButton>
+            </form>
+            <p className={styles.createTenderFootnote}>Your tender is saved as a draft and won’t be visible to bidders until published.</p>
+          </div>
+        </section>
       );
     }
 
@@ -518,9 +590,24 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
         eyebrow={role === "BUYER" && section === "Overview" ? "" : `${role.replace("BIDDER", "VENDOR")} WORKSPACE`}
         title={section === "Overview" ? `Welcome, ${user.firstName}` : section}
         description={role === "BUYER" && section === "Overview" ? "" : "Manage your procurement activity from one place."}
-        actions={<button className={styles.secondaryButton} onClick={onBack} type="button">← Back</button>}
+        actions={<button className={`${styles.secondaryButton} ${section === "Create tender" ? styles.createTenderBackButton : ""}`} onClick={onBack} type="button">← Back</button>}
       />
       {noticeBlock()}
+      {draftSuccessTitle && (
+        <div aria-live="polite" className={styles.draftSuccessOverlay} role="status">
+          <section aria-labelledby="draft-success-title" className={styles.draftSuccessCard}>
+            <svg aria-hidden="true" className={styles.draftSuccessIcon} viewBox="0 0 96 96">
+              <circle className={styles.draftSuccessCircle} cx="48" cy="48" r="42" />
+              <path className={styles.draftSuccessCheck} d="M27 49l14 14 29-31" />
+            </svg>
+            <h2 id="draft-success-title">Draft created successfully</h2>
+            <p><strong>{draftSuccessTitle}</strong> is ready for review.</p>
+            <button className={styles.draftSuccessContinue} onClick={() => setDraftSuccessTitle(null)} type="button">
+              Continue
+            </button>
+          </section>
+        </div>
+      )}
       {loading && !["Tenders", "Browse tenders", "My tenders", "My bids", "Users", "Audit logs"].includes(section) && (
         <WorkspaceLoadingState>Loading from API…</WorkspaceLoadingState>
       )}

@@ -62,7 +62,7 @@ export default function WorkspaceShell() {
   }
 
   if (!session) {
-    return <main className={styles.main}><WorkspaceLoadingState>Opening your workspace…</WorkspaceLoadingState></main>;
+    return <main className={styles.main}><WorkspaceLoadingState variant="page">Opening your workspace…</WorkspaceLoadingState></main>;
   }
 
   return (

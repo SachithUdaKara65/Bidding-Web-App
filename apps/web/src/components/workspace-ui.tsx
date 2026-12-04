@@ -72,7 +72,22 @@ export function WorkspaceEmptyState({
   return <p className={`${styles.empty} ${variant === "plain" ? styles.emptyPlain : ""}`}>{children}</p>;
 }
 
-export function WorkspaceLoadingState({ children = "Loading…" }: { children?: ReactNode }) {
+export function WorkspaceLoadingState({
+  children = "Loading…",
+  variant = "inline",
+}: {
+  children?: ReactNode;
+  variant?: "inline" | "page";
+}) {
+  if (variant === "page") {
+    return (
+      <div aria-live="polite" className={styles.loadingPage} role="status">
+        <span aria-hidden="true" className={styles.loadingSpinner} />
+        <span>{children}</span>
+      </div>
+    );
+  }
+
   return <p aria-live="polite" className={styles.loading} role="status">{children}</p>;
 }
 
