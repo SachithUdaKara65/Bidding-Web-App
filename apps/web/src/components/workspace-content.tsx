@@ -116,6 +116,50 @@ function MetricGrid({ values }: { values: Record<string, number> }) {
   );
 }
 
+function WorkflowFormLayout({
+  id,
+  eyebrow,
+  title,
+  description,
+  pitch,
+  children,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  pitch: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className={styles.workflowFormLayout}>
+      <aside className={styles.workflowFormAside}>
+        <div className={styles.workflowFormBrand}>
+          <span aria-hidden="true" className={styles.workflowFormBrandMark}>T</span>
+          <span>TenderLK</span>
+        </div>
+        <div className={styles.workflowFormPitch}>
+          <span className={styles.workflowFormEyebrow}>PROCUREMENT WORKSPACE</span>
+          <h2>{pitch}</h2>
+          <p>Keep procurement decisions clear, secure, and moving forward.</p>
+        </div>
+        <span aria-hidden="true" className={styles.workflowFormOrb} />
+      </aside>
+      <div className={styles.workflowFormMain}>
+        <div className={styles.workflowFormTopline}>
+          <span>{eyebrow}</span>
+          <span className={styles.workflowFormBadge}>SECURE</span>
+        </div>
+        <header className={styles.workflowFormHeader}>
+          <h2 id={id}>{title}</h2>
+          <p>{description}</p>
+        </header>
+        <div className={styles.workflowFormContent}>{children}</div>
+      </div>
+    </section>
+  );
+}
+
 function TenderCard({ tender, action }: { tender: Tender; action?: ReactNode }) {
   return (
     <article className={styles.record} key={tender.id}>
@@ -449,7 +493,13 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
 
     if (section === "Bid opening") {
       return (
-        <Panel title="Open and review bids" description="Only open bids after the submission deadline.">
+        <WorkflowFormLayout
+          description="Only open bids after the submission deadline."
+          eyebrow="BID MANAGEMENT"
+          id="bid-opening-title"
+          pitch="Keep every bid secure until opening."
+          title="Open and review bids"
+        >
           <form
             className={styles.inlineForm}
             onSubmit={(event) => void runAction(
@@ -484,12 +534,33 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
               )}
             />
           )}
-        </Panel>
+        </WorkflowFormLayout>
       );
     }
 
     if (section === "Evaluations") {
-      return <Panel title="Bid evaluations" description="Evaluation scores use the API's 60% technical and 40% financial weighting."><form className={styles.inlineForm} onSubmit={(event) => void runAction(event, (values) => apiRequest<unknown>(`/tenders/${String(values.get("tenderId"))}/evaluations`), () => "Evaluation summary loaded.")}><FormField label="Tender ID"><input name="tenderId" required /></FormField><SubmitButton>Load summary</SubmitButton></form><form className={styles.formGrid} onSubmit={(event) => void runAction(event, (values) => apiRequest(`/bids/${String(values.get("bidId"))}/evaluations`, { method: "POST", body: JSON.stringify({ technicalScore: Number(values.get("technicalScore")), financialScore: Number(values.get("financialScore")), comments: values.get("comments") }) }), () => "Evaluation submitted.")}><FormField label="Bid ID"><input name="bidId" required /></FormField><FormField label="Technical score (0–100)"><input max="100" min="0" name="technicalScore" required type="number" /></FormField><FormField label="Financial score (0–100)"><input max="100" min="0" name="financialScore" required type="number" /></FormField><FormField label="Comments"><textarea maxLength={2000} name="comments" rows={3} /></FormField><SubmitButton>Submit evaluation</SubmitButton></form>{data !== null && <pre className={styles.jsonResult}>{JSON.stringify(data, null, 2)}</pre>}</Panel>;
+      return (
+        <WorkflowFormLayout
+          description="Scores use the API's 60% technical and 40% financial weighting."
+          eyebrow="BID EVALUATION"
+          id="bid-evaluation-title"
+          pitch="Evaluate every proposal with confidence."
+          title="Bid evaluations"
+        >
+          <form className={styles.inlineForm} onSubmit={(event) => void runAction(event, (values) => apiRequest<unknown>(`/tenders/${String(values.get("tenderId"))}/evaluations`), () => "Evaluation summary loaded.")}>
+            <FormField label="Tender ID"><input name="tenderId" required /></FormField>
+            <SubmitButton>Load summary</SubmitButton>
+          </form>
+          <form className={styles.formGrid} onSubmit={(event) => void runAction(event, (values) => apiRequest(`/bids/${String(values.get("bidId"))}/evaluations`, { method: "POST", body: JSON.stringify({ technicalScore: Number(values.get("technicalScore")), financialScore: Number(values.get("financialScore")), comments: values.get("comments") }) }), () => "Evaluation submitted.")}>
+            <FormField label="Bid ID"><input name="bidId" required /></FormField>
+            <FormField label="Technical score (0–100)"><input max="100" min="0" name="technicalScore" required type="number" /></FormField>
+            <FormField label="Financial score (0–100)"><input max="100" min="0" name="financialScore" required type="number" /></FormField>
+            <FormField label="Comments"><textarea maxLength={2000} name="comments" rows={3} /></FormField>
+            <SubmitButton>Submit evaluation</SubmitButton>
+          </form>
+          {data !== null && <pre className={styles.jsonResult}>{JSON.stringify(data, null, 2)}</pre>}
+        </WorkflowFormLayout>
+      );
     }
 
     if (section === "Awards") {
