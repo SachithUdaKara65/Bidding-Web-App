@@ -1665,3 +1665,260 @@
 .glassFormPanel .primaryButton:hover:not(:disabled) {
   background: linear-gradient(100deg, #c0f66b, #7bd676);
 }
+
+.workflowFormLayout {
+  background: #050805;
+  border: 1px solid #1d2b1f;
+  border-radius: 20px;
+  box-shadow: 0 24px 70px rgba(4, 17, 7, .28);
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  margin: 0 auto 24px;
+  max-width: 1020px;
+  min-height: 500px;
+  overflow: hidden;
+}
+
+.workflowFormAside {
+  background:
+    radial-gradient(ellipse at 5% 90%, rgba(76, 158, 66, .22), transparent 42%),
+    radial-gradient(ellipse at 100% 10%, rgba(91, 126, 54, .2), transparent 46%),
+    linear-gradient(145deg, #0d2112 0%, #07130b 58%, #050a06 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100%;
+  overflow: hidden;
+  padding: clamp(24px, 3vw, 40px);
+  position: relative;
+}
+
+.workflowFormAside::before,
+.workflowFormAside::after {
+  border: 1px solid rgba(143, 207, 123, .22);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  position: absolute;
+}
+
+.workflowFormAside::before {
+  height: 420px;
+  right: -230px;
+  top: 22%;
+  width: 420px;
+}
+
+.workflowFormAside::after {
+  height: 320px;
+  right: -180px;
+  top: 31%;
+  width: 320px;
+}
+
+.workflowFormBrand,
+.workflowFormPitch {
+  position: relative;
+  z-index: 1;
+}
+
+.workflowFormBrand {
+  align-items: center;
+  display: flex;
+  font-size: 15px;
+  font-weight: 800;
+  gap: 10px;
+  letter-spacing: -.3px;
+}
+
+.workflowFormBrandMark {
+  align-items: center;
+  background: linear-gradient(135deg, #b4f363, #63c86f);
+  border: 1px solid rgba(182, 246, 117, .55);
+  border-radius: 10px;
+  color: #09200d;
+  display: inline-flex;
+  font-size: 16px;
+  height: 34px;
+  justify-content: center;
+  width: 34px;
+}
+
+.workflowFormPitch {
+  margin: 22px 0;
+  max-width: 430px;
+}
+
+.workflowFormEyebrow,
+.workflowFormTopline > span:first-child {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.workflowFormEyebrow {
+  color: #83e38c;
+}
+
+.workflowFormPitch h2 {
+  color: #f3f6f2;
+  font-size: clamp(29px, 3vw, 42px);
+  font-weight: 800;
+  letter-spacing: -1.7px;
+  line-height: 1.08;
+  margin: 12px 0 10px;
+  max-width: 390px;
+}
+
+.workflowFormPitch p {
+  color: #b8d2bd;
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 0;
+  max-width: 350px;
+}
+
+.workflowFormOrb {
+  display: none;
+}
+
+.workflowFormMain {
+  align-self: center;
+  background: #050805;
+  min-width: 0;
+  padding: clamp(22px, 2.5vw, 32px);
+}
+
+.workflowFormTopline {
+  align-items: center;
+  color: #8c9a8f;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.workflowFormTopline > span:first-child {
+  color: #8c9a8f;
+}
+
+.workflowFormBadge {
+  background: #102114;
+  border: 1px solid #27452c;
+  border-radius: 20px;
+  color: #8be393;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  padding: 7px 10px;
+}
+
+.workflowFormHeader {
+  margin-bottom: 18px;
+}
+
+.workflowFormHeader h2 {
+  color: #f4f6f3;
+  font-size: clamp(30px, 3.4vw, 42px);
+  font-weight: 750;
+  letter-spacing: -1.5px;
+  line-height: 1.15;
+  margin: 0 0 9px;
+}
+
+.workflowFormHeader p {
+  color: #8d9990;
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.workflowFormContent > .inlineForm,
+.workflowFormContent > .formGrid {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+
+.workflowFormContent > .inlineForm {
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workflowFormContent > form + form {
+  border-top: 1px solid #1d2b1f;
+  margin-top: 18px;
+  padding-top: 18px;
+}
+
+.workflowFormContent .inlineForm .primaryButton {
+  width: 100%;
+}
+
+.workflowFormContent .recordList {
+  padding: 0;
+}
+
+.workflowFormContent .record {
+  border-color: #1d2b1f;
+}
+
+.workflowFormContent .record h3 {
+  color: #b8f1c4;
+}
+
+.workflowFormContent .record p,
+.workflowFormContent .recordMeta {
+  color: #9baa9d;
+}
+
+.workflowFormContent .jsonResult {
+  background: #0c110d;
+  border: 1px solid #1d2b1f;
+  border-radius: 12px;
+  color: #c9d8cb;
+  margin-top: 18px;
+  padding: 16px;
+}
+
+@media (max-width: 850px) {
+  .workflowFormLayout {
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  }
+
+  .workflowFormAside,
+  .workflowFormMain {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 700px) {
+  .workflowFormLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .workflowFormAside {
+    min-height: 250px;
+    padding: 22px 20px;
+  }
+
+  .workflowFormPitch {
+    margin: 30px 0;
+  }
+
+  .workflowFormPitch h2 {
+    font-size: 31px;
+    max-width: 320px;
+  }
+
+  .workflowFormMain {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .workflowFormContent > .formGrid {
+    grid-template-columns: 1fr;
+  }
+}
