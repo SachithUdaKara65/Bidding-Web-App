@@ -1922,3 +1922,17 @@
     grid-template-columns: 1fr;
   }
 }
+
+.overviewWithHero .toolbar .account {
+  transform: translateY(-20px);
+}
+
+.overviewWithHero .toolbar .account .secondaryButton {
+  background: #fff;
+  border-color: #fff;
+  color: #31553d;
+}
+
+.overviewWithHero .toolbar .account .secondaryButton:hover {
+  background: #fff;
+}
