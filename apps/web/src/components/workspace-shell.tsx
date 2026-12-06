@@ -72,8 +72,8 @@ export default function WorkspaceShell() {
           <a aria-label="TenderLK home" className={styles.brand} href="/">
             <span className={styles.brandName}>TenderLK</span>
           </a>
-          <a className={styles.headerLink} href="/tenders">Auctions</a>
-          <span className={styles.brandContext}>Workspace</span>
+          {activeSection !== "Overview" && <a className={styles.headerLink} href="/tenders">Auctions</a>}
+          {activeSection !== "Overview" && <span className={styles.brandContext}>Workspace</span>}
           <div className={styles.headerActions}>
             <span className={styles.headerEmail}>{session.user.email}</span>
             <button className={styles.headerSignOut} onClick={() => void logout()} type="button">Sign out</button>

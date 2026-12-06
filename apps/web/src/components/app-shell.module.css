@@ -1289,9 +1289,9 @@
   animation-duration: 10s;
   animation-iteration-count: infinite;
   animation-timing-function: steps(1, end);
-  background-position: center;
+  background-position: calc(100% - 100px) center;
   background-repeat: no-repeat;
-  background-size: contain;
+  background-size: 70% auto;
   content: "";
   inset: 0;
   opacity: 0;
