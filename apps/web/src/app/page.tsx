@@ -92,6 +92,7 @@ export default function HomePage() {
   useEffect(() => {
     const saved = window.localStorage.getItem("bidly-language");
     if (saved === "en" || saved === "si") setLanguage(saved);
+    if (window.localStorage.getItem("bidly-pending-bid-url")) setAuthMode("login");
 
     const intervalId = window.setInterval(() => {
       setActiveHeroImage((current) => (current + 1) % heroImages.length);
@@ -160,6 +161,12 @@ export default function HomePage() {
         ),
       });
       saveSession(session);
+      const pendingBidUrl = window.localStorage.getItem("bidly-pending-bid-url");
+      if (pendingBidUrl?.startsWith("/tenders/") && pendingBidUrl.includes("/bid")) {
+        window.localStorage.removeItem("bidly-pending-bid-url");
+        window.location.assign(pendingBidUrl);
+        return;
+      }
       window.location.assign("/dashboard");
     } catch (error) {
       setAuthError(error instanceof Error ? error.message : "Could not authenticate. Please try again.");
