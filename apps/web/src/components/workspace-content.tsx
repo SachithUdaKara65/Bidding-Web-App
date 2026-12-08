@@ -325,29 +325,60 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
     if (section === "Tenders" || section === "Browse tenders" || section === "My tenders") {
       const rows = (data as ListResponse<Tender> | null)?.tenders;
       const isPublic = section !== "My tenders";
+      if (section === "My tenders" && !organizationId) {
+        return (
+          <section aria-labelledby="my-tenders-title" className={`${styles.createTenderLayout} ${styles.myTendersLayout}`}>
+            <aside className={styles.createTenderAside}>
+              <div className={styles.createTenderBrand}>
+                <span aria-hidden="true" className={styles.createTenderBrandMark}>T</span>
+                <span>TenderLK</span>
+              </div>
+              <div className={styles.createTenderPitch}>
+                <span className={styles.createTenderEyebrow}>PROCUREMENT WORKSPACE</span>
+                <h2>Keep every tender organized.</h2>
+                <p>Manage your opportunities and keep procurement moving from one secure workspace.</p>
+              </div>
+              <span aria-hidden="true" className={styles.createTenderOrb} />
+            </aside>
+            <div className={styles.createTenderFormSide}>
+              <div className={styles.createTenderFormTopline}>
+                <span>BUYER WORKSPACE</span>
+                <span className={styles.createTenderDraftBadge}>SETUP REQUIRED</span>
+              </div>
+              <header className={styles.createTenderFormHeader}>
+                <h2 id="my-tenders-title">My tenders</h2>
+                <p>Tenders belonging to your buyer organization.</p>
+              </header>
+              <p className={styles.myTendersEmpty} role="status">
+                Add a buyer organization in Organization to load tenders.
+              </p>
+            </div>
+          </section>
+        );
+      }
+
       return (
-        <Panel title={section} description={isPublic ? "Public opportunities loaded from the API." : "Tenders belonging to your buyer organization."}>
+        <Panel
+          title={section}
+          description={isPublic ? "Public opportunities loaded from the API." : "Tenders belonging to your buyer organization."}
+        >
           {isPublic && <form className={styles.inlineForm} onSubmit={(event) => { event.preventDefault(); setAppliedSearch(search); }}><input aria-label="Search tenders" onChange={(event) => setSearch(event.target.value)} placeholder="Search title or description" value={search} /><button className={styles.secondaryButton} type="submit">Search</button></form>}
-          {section === "My tenders" && !organizationId ? (
-            <EmptyState>Add a buyer organization in Organization to load tenders.</EmptyState>
-          ) : (
-            <Records
-              rows={rows}
-              empty="No tenders found."
-              loading={loading}
-              loadingMessage="Loading tenders…"
-              render={(tender) => {
-                const action = role === "BIDDER" && tender.status === "OPEN_FOR_BIDDING"
-                  ? <button className={styles.secondaryButton} onClick={() => setSelectedTender(tender)} type="button">Submit bid</button>
-                  : section === "My tenders" && tender.status === "DRAFT"
-                    ? <button className={styles.secondaryButton} onClick={() => void apiRequest<Tender>(`/tenders/${tender.id}/publish`, { method: "PATCH" }).then(() => { setNotice({ kind: "success", text: "Tender published for bidding." }); reload(); }).catch((error: unknown) => setNotice({ kind: "error", text: messageFrom(error) }))} type="button">Publish</button>
-                    : section === "My tenders" && ["PUBLISHED", "OPEN_FOR_BIDDING"].includes(tender.status)
-                      ? <button className={styles.secondaryButton} onClick={() => void apiRequest<Tender>(`/tenders/${tender.id}/cancel`, { method: "PATCH" }).then(() => { setNotice({ kind: "success", text: "Tender cancelled." }); reload(); }).catch((error: unknown) => setNotice({ kind: "error", text: messageFrom(error) }))} type="button">Cancel tender</button>
-                      : undefined;
-                return <TenderCard action={action} key={tender.id} tender={tender} />;
-              }}
-            />
-          )}
+          <Records
+            rows={rows}
+            empty="No tenders found."
+            loading={loading}
+            loadingMessage="Loading tenders…"
+            render={(tender) => {
+              const action = role === "BIDDER" && tender.status === "OPEN_FOR_BIDDING"
+                ? <button className={styles.secondaryButton} onClick={() => setSelectedTender(tender)} type="button">Submit bid</button>
+                : section === "My tenders" && tender.status === "DRAFT"
+                  ? <button className={styles.secondaryButton} onClick={() => void apiRequest<Tender>(`/tenders/${tender.id}/publish`, { method: "PATCH" }).then(() => { setNotice({ kind: "success", text: "Tender published for bidding." }); reload(); }).catch((error: unknown) => setNotice({ kind: "error", text: messageFrom(error) }))} type="button">Publish</button>
+                  : section === "My tenders" && ["PUBLISHED", "OPEN_FOR_BIDDING"].includes(tender.status)
+                    ? <button className={styles.secondaryButton} onClick={() => void apiRequest<Tender>(`/tenders/${tender.id}/cancel`, { method: "PATCH" }).then(() => { setNotice({ kind: "success", text: "Tender cancelled." }); reload(); }).catch((error: unknown) => setNotice({ kind: "error", text: messageFrom(error) }))} type="button">Cancel tender</button>
+                    : undefined;
+              return <TenderCard action={action} key={tender.id} tender={tender} />;
+            }}
+          />
           {selectedTender && <div className={styles.modalBackdrop} role="presentation"><form className={styles.modal} onSubmit={(event) => void runAction(event, (values) => apiRequest<Bid>(`/tenders/${selectedTender.id}/bids`, { method: "POST", body: JSON.stringify({ bidderOrgId: values.get("bidderOrgId"), technicalProposal: values.get("technicalProposal"), financialProposalAmount: Number(values.get("financialProposalAmount")) }) }), () => { setSelectedTender(null); return "Bid submitted successfully."; })}><button aria-label="Close" className={styles.closeButton} onClick={() => setSelectedTender(null)} type="button">×</button><h2>Submit a sealed bid</h2><p>{selectedTender.title}</p><FormField label="Vendor organization ID"><input defaultValue={organizationId} name="bidderOrgId" required /></FormField><FormField label="Technical proposal"><textarea minLength={20} name="technicalProposal" required rows={4} /></FormField><FormField label="Financial proposal amount"><input min="0.01" name="financialProposalAmount" required step="0.01" type="number" /></FormField><SubmitButton>Submit sealed bid</SubmitButton></form></div>}
         </Panel>
       );
