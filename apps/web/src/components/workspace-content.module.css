@@ -1274,6 +1274,21 @@
   padding: clamp(22px, 2.5vw, 32px);
 }
 
+.myTendersLayout {
+  max-width: 1100px;
+}
+
+.myTendersEmpty {
+  background: #0c110d;
+  border: 1px solid #202a21;
+  border-radius: 10px;
+  color: #b8d2bd;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+  padding: 16px;
+}
+
 .createTenderFormTopline {
   align-items: center;
   color: #8c9a8f;
