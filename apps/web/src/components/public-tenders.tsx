@@ -8,7 +8,17 @@ type TenderList = { tenders: Tender[]; total: number };
 type TenderView = "active" | "closed";
 
 function isActiveTender(tender: Tender) {
-  return tender.status === "PUBLISHED" || tender.status === "OPEN_FOR_BIDDING";
+  return (
+    (tender.status === "PUBLISHED" || tender.status === "OPEN_FOR_BIDDING") &&
+    new Date(tender.submissionDeadline).getTime() > Date.now()
+  );
+}
+
+function isWithinClosedTenderRetention(tender: Tender) {
+  const deadline = new Date(tender.submissionDeadline).getTime();
+  const now = Date.now();
+  const closedRetentionStart = now - 7 * 24 * 60 * 60 * 1000;
+  return deadline >= closedRetentionStart && deadline <= now;
 }
 
 export default function PublicTenders() {
@@ -20,7 +30,12 @@ export default function PublicTenders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const activeTenders = tenders.filter(isActiveTender);
-  const closedTenders = tenders.filter((tender) => tender.status !== "DRAFT" && !isActiveTender(tender));
+  const closedTenders = tenders.filter(
+    (tender) =>
+      tender.status !== "DRAFT" &&
+      !isActiveTender(tender) &&
+      isWithinClosedTenderRetention(tender)
+  );
   const visibleTenders = tenderView === "active" ? activeTenders : closedTenders;
 
   const load = useCallback(async (values?: { search?: string; category?: string }) => {
