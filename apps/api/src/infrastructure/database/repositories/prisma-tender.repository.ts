@@ -101,26 +101,84 @@ export class PrismaTenderRepository implements ITenderRepository {
   async findPublicTenders(
     query: PublicTenderQuery
   ): Promise<{ tenders: TenderWithDetails[]; total: number }> {
+    const now = new Date();
+    const closedRetentionStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const allowedStatuses: TenderStatus[] = [
       TenderStatus.OPEN_FOR_BIDDING,
       TenderStatus.PUBLISHED,
       TenderStatus.CLOSED,
     ];
 
-    const statusFilter = query.status
-      ? (allowedStatuses.includes(query.status) ? query.status : TenderStatus.OPEN_FOR_BIDDING)
-      : { in: allowedStatuses as any };
+    let statusFilter: Prisma.TenderWhereInput['status'];
+    if (query.status) {
+      statusFilter = allowedStatuses.includes(query.status)
+        ? query.status
+        : TenderStatus.OPEN_FOR_BIDDING;
+    } else {
+      statusFilter = {
+        in: [
+          TenderStatus.PUBLISHED,
+          TenderStatus.OPEN_FOR_BIDDING,
+          TenderStatus.CLOSED,
+          TenderStatus.UNDER_EVALUATION,
+          TenderStatus.AWARDED,
+          TenderStatus.COMPLETED,
+          TenderStatus.CANCELLED,
+        ] as any,
+      };
+    }
+
+    let visibilityWhere: Prisma.TenderWhereInput | undefined;
+    if (
+      query.status === TenderStatus.OPEN_FOR_BIDDING ||
+      query.status === TenderStatus.PUBLISHED
+    ) {
+      visibilityWhere = { submissionDeadline: { gte: now } };
+    } else if (query.status === TenderStatus.CLOSED) {
+      visibilityWhere = {
+        submissionDeadline: {
+          gte: closedRetentionStart,
+          lte: now,
+        },
+      };
+    } else if (!query.status) {
+      visibilityWhere = {
+        OR: [
+          {
+            status: {
+              in: [
+                TenderStatus.PUBLISHED,
+                TenderStatus.OPEN_FOR_BIDDING,
+              ] as any,
+            },
+            submissionDeadline: { gte: now },
+          },
+          {
+            submissionDeadline: {
+              gte: closedRetentionStart,
+              lte: now,
+            },
+          },
+        ],
+      };
+    }
+
+    const andFilters: Prisma.TenderWhereInput[] = [];
+    if (visibilityWhere) {
+      andFilters.push(visibilityWhere);
+    }
+    if (query.search) {
+      andFilters.push({
+        OR: [
+          { title: { contains: query.search, mode: 'insensitive' } },
+          { description: { contains: query.search, mode: 'insensitive' } },
+        ],
+      });
+    }
 
     const where: Prisma.TenderWhereInput = {
       status: statusFilter as any,
-      ...(query.search
-        ? {
-            OR: [
-              { title: { contains: query.search, mode: 'insensitive' } },
-              { description: { contains: query.search, mode: 'insensitive' } },
-            ],
-          }
-        : {}),
+      ...(andFilters.length ? { AND: andFilters } : {}),
       ...(query.category
         ? { category: { equals: query.category, mode: 'insensitive' } }
         : {}),

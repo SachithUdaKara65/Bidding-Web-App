@@ -24,6 +24,18 @@ export class GetPublicTenderDetailsUseCase {
     }
 
     const t = details.tender;
+    const now = new Date();
+    const closedRetentionStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const isActiveStatus =
+      t.status === TenderStatus.PUBLISHED ||
+      t.status === TenderStatus.OPEN_FOR_BIDDING;
+    const isWithinPublicRetention =
+      t.submissionDeadline >= closedRetentionStart &&
+      (t.submissionDeadline >= now ? isActiveStatus : true);
+
+    if (!isWithinPublicRetention) {
+      throw new NotFoundException('Tender not found or no longer publicly available');
+    }
 
     return {
       id: t.id,
