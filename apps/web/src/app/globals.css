@@ -153,13 +153,14 @@ em { color: #7d9e2d; font-family: Georgia, serif; font-weight: 400; }
 .marketplace-benefit-card { appearance: none; background: #fff; border: 1px solid #e8e7e2; border-radius: 16px; color: inherit; cursor: pointer; display: flex; flex-direction: column; font: inherit; height: 274px; justify-content: flex-end; min-width: 0; overflow: hidden; padding: 20px; position: relative; text-align: left; transition: box-shadow 220ms ease, transform 220ms ease; }
 .marketplace-benefit-card:focus-visible { outline: 3px solid #d97b42; outline-offset: 4px; }
 .marketplace-benefit-collapsed { display: flex; flex-direction: column; height: 100%; justify-content: flex-end; }
+.marketplace-benefit-card.is-active .marketplace-benefit-collapsed { visibility: hidden; }
 .marketplace-benefit-collapsed > svg { fill: none; height: 40px; margin: 0 0 26px 8px; stroke: #d97b42; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.4; width: 40px; }
 .marketplace-benefit-card h3 { color: #777; font-size: clamp(22px, 2.1vw, 26px); font-weight: 700; letter-spacing: -.04em; line-height: 1.12; margin: 0; max-width: 150px; }
-.marketplace-benefit-card.is-active { box-shadow: 0 12px 28px #152b4c12; transform: translateY(-2px); }
+.marketplace-benefit-card.is-active { background: transparent; box-shadow: 0 12px 28px #152b4c12; transform: translateY(-2px); }
 .marketplace-benefit-expansion { animation: marketplace-benefit-reveal 360ms cubic-bezier(.2, .75, .25, 1) both; background: transparent; border-radius: 18px; bottom: 30px; display: grid; gap: var(--benefit-gap); grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; pointer-events: none; position: absolute; top: 75px; width: calc(50% - var(--benefit-side) - 10px); z-index: 1; }
 .marketplace-benefit-expansion.is-pair-left { left: var(--benefit-side); }
 .marketplace-benefit-expansion.is-pair-right { right: var(--benefit-side); }
-.marketplace-benefit-visual { background: #e7e9ed; height: 100%; min-width: 0; overflow: hidden; position: relative; }
+.marketplace-benefit-visual { background: #e7e9ed; border-radius: 16px; height: 100%; min-width: 0; overflow: hidden; position: relative; }
 .marketplace-benefit-visual img { height: 100%; object-fit: cover; object-position: 70% center; width: 100%; }
 .marketplace-benefit-visual-1 img { object-position: 52% center; }
 .marketplace-benefit-visual-3 img { object-position: 70% center; }

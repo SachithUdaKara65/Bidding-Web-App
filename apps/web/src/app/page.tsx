@@ -14,10 +14,10 @@ type WorkflowCounts = {
 
 const heroImages = ["/hero-tender.png", "/hero-secure-bidding.png"];
 const benefitImages = [
-  "/hero-tender.png",
-  "/hero-secure-bidding.png",
-  null,
-  "/hero-secure-bidding-coded.svg",
+  "/benefit-better-opportunities.jpg",
+  "/benefit-confident-bidding.jpg",
+  "/benefit-less-paperwork.jpg",
+  "/benefit-ai-support.jpg",
 ] as const;
 const benefitIcons = [
   "M14.5 14.5 21 21M16.5 10.5a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z",
