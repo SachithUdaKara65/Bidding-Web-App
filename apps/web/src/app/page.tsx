@@ -13,6 +13,12 @@ type WorkflowCounts = {
 };
 
 const heroImages = ["/hero-tender.png", "/hero-secure-bidding.png"];
+const benefitImages = [
+  "/benefit-better-opportunities.jpg",
+  "/benefit-confident-bidding.jpg",
+  "/benefit-less-paperwork.jpg",
+  "/benefit-ai-support.jpg",
+] as const;
 const benefitIcons = [
   "M14.5 14.5 21 21M16.5 10.5a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z",
   "M7 3h10v4h3v14H4V3h3Zm1 10 2.5 2.5L16 10",
@@ -36,10 +42,10 @@ const copy = {
     featureTitle: "A better way to move from tender to award.",
     benefitsTitle: "What you get here.",
     benefits: [
-      { title: "Better opportunities", description: "Search public tenders by category, keyword, and deadline." },
-      { title: "Confident bidding", description: "Review requirements and submit your offer securely." },
-      { title: "Less paperwork", description: "Keep your bid documents organized in one place." },
-      { title: "Helpful AI support", description: "Get assistance reviewing your eligibility." },
+      { title: "Better opportunities", description: "Browse current tenders and find the opportunities that fit your business." },
+      { title: "Confident bidding", description: "Review requirements and submit bids securely before the deadline." },
+      { title: "Less paperwork", description: "Keep tender documents, bid files, and status updates organized in one place." },
+      { title: "Helpful AI support", description: "Get guidance on eligibility and tender requirements while you prepare." },
     ],
     featureSteps: [
       {
@@ -82,10 +88,10 @@ const copy = {
     featureTitle: "ටෙන්ඩරයේ සිට ප්‍රදානය දක්වා වඩා හොඳ මඟක්.",
     benefitsTitle: "ඔබට මෙහි ලැබෙන්නේ.",
     benefits: [
-      { title: "වඩා හොඳ අවස්ථා", description: "කාණ්ඩ, වචන සහ අවසන් දිනය අනුව පොදු ටෙන්ඩර් සොයන්න." },
-      { title: "විශ්වාසයෙන් ලංසු තබන්න", description: "අවශ්‍යතා සමාලෝචනය කර ඔබේ යෝජනාව ආරක්ෂිතව ඉදිරිපත් කරන්න." },
-      { title: "ලේඛන පහසුවෙන්", description: "ඔබේ ලංසු ලේඛන එකම තැනක සංවිධානය කරන්න." },
-      { title: "AI සහාය", description: "ඔබේ සුදුසුකම් සමාලෝචනයට සහාය ලබාගන්න." },
+      { title: "වඩා හොඳ අවස්ථා", description: "ඔබේ ව්‍යාපාරයට ගැළපෙන වත්මන් ටෙන්ඩර් සොයාගන්න." },
+      { title: "විශ්වාසයෙන් ලංසු තබන්න", description: "අවශ්‍යතා සමාලෝචනය කර අවසන් දිනයට පෙර ආරක්ෂිතව ලංසු ඉදිරිපත් කරන්න." },
+      { title: "ලේඛන පහසුවෙන්", description: "ටෙන්ඩර් ලේඛන, ලංසු ගොනු සහ තත්ත්ව යාවත්කාලීන එකම තැනක තබාගන්න." },
+      { title: "AI සහාය", description: "සූදානම් වන අතරතුර සුදුසුකම් සහ ටෙන්ඩර් අවශ්‍යතා පිළිබඳ මඟපෙන්වීම ලබාගන්න." },
     ],
     featureSteps: [
       {
@@ -146,6 +152,7 @@ export default function HomePage() {
   const [workflowCounts, setWorkflowCounts] = useState<WorkflowCounts | null>(null);
   const [workflowError, setWorkflowError] = useState("");
   const [showNextFeature, setShowNextFeature] = useState(false);
+  const [activeBenefit, setActiveBenefit] = useState<number | null>(null);
   const featureJourneyRef = useRef<HTMLDivElement>(null);
   const t = copy[language];
 
@@ -343,20 +350,85 @@ export default function HomePage() {
           <header className="marketplace-feature-heading">
             <h2 id="marketplace-feature-title">{t.featureTitle}</h2>
           </header>
-          <section className="marketplace-benefits" aria-labelledby="marketplace-benefits-title">
+          <section
+            className={`marketplace-benefits${activeBenefit !== null && activeBenefit < 2 ? " is-left-pair-active" : ""}${activeBenefit !== null ? " has-active-benefit" : ""}`}
+            aria-labelledby="marketplace-benefits-title"
+            onMouseLeave={(event) => {
+              if (!event.currentTarget.matches(":focus-within")) setActiveBenefit(null);
+            }}
+          >
             <h2 id="marketplace-benefits-title">{t.benefitsTitle}</h2>
+            {activeBenefit !== null && (
+              <div
+                id="marketplace-benefit-expansion"
+                className={`marketplace-benefit-expansion${activeBenefit < 2 ? " is-pair-left" : " is-pair-right"}${activeBenefit % 2 === 1 ? " is-text-first" : ""}`}
+                aria-labelledby={`marketplace-benefit-expanded-title-${activeBenefit}`}
+                role="region"
+              >
+                <div className={`marketplace-benefit-visual marketplace-benefit-visual-${activeBenefit}`} aria-hidden="true">
+                  {benefitImages[activeBenefit]
+                    ? <img src={benefitImages[activeBenefit]} alt="" />
+                    : (
+                      <svg viewBox="0 0 300 500">
+                        <rect x="44" y="52" width="184" height="292" rx="18" />
+                        <path d="M80 112h110M80 148h88M80 190h110M80 226h82M80 268h110" />
+                        <rect x="104" y="286" width="152" height="156" rx="18" />
+                        <path d="m145 362 27 27 48-57" />
+                      </svg>
+                    )}
+                </div>
+                <div className="marketplace-benefit-expanded-copy">
+                  <h3 id={`marketplace-benefit-expanded-title-${activeBenefit}`}>{t.benefits[activeBenefit].title}</h3>
+                  <p id={`marketplace-benefit-expanded-description-${activeBenefit}`}>{t.benefits[activeBenefit].description}</p>
+                </div>
+              </div>
+            )}
             <div className="marketplace-benefit-grid">
-              {t.benefits.map((benefit, index) => (
-                <article className="marketplace-benefit-card" key={benefit.title}>
-                  <svg aria-hidden="true" viewBox="0 0 24 24">
-                    <path d={benefitIcons[index]} />
-                  </svg>
-                  <div>
-                    <h3>{benefit.title}</h3>
-                    <p>{benefit.description}</p>
-                  </div>
-                </article>
-              ))}
+              {t.benefits.map((benefit, index) => {
+                const isActive = activeBenefit === index;
+
+                return (
+                  <article
+                    aria-expanded={isActive}
+                    aria-controls={isActive ? "marketplace-benefit-expansion" : undefined}
+                    aria-describedby={isActive ? `marketplace-benefit-expanded-description-${index}` : undefined}
+                    className={`marketplace-benefit-card${isActive ? " is-active" : ""}`}
+                    key={benefit.title}
+                    onBlur={(event) => {
+                      if (!event.currentTarget.matches(":hover")) setActiveBenefit(null);
+                    }}
+                    onClick={() => {
+                      if (window.matchMedia("(hover: none)").matches) {
+                        setActiveBenefit((current) => current === index ? null : index);
+                      }
+                    }}
+                    onFocus={(event) => {
+                      if (event.currentTarget.matches(":focus-visible")) setActiveBenefit(index);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setActiveBenefit(index);
+                      }
+                    }}
+                    onMouseEnter={() => {
+                      if (window.matchMedia("(hover: hover)").matches) setActiveBenefit(index);
+                    }}
+                    onMouseLeave={(event) => {
+                      if (!event.currentTarget.matches(":focus")) setActiveBenefit(null);
+                    }}
+                    role="button"
+                    tabIndex={0}
+                  >
+                    <div className="marketplace-benefit-collapsed" aria-hidden={isActive}>
+                      <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d={benefitIcons[index]} />
+                      </svg>
+                      <h3>{benefit.title}</h3>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </section>
           <div className="marketplace-feature-journey" ref={featureJourneyRef}>

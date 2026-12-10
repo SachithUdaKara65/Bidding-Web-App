@@ -146,13 +146,35 @@ em { color: #7d9e2d; font-family: Georgia, serif; font-weight: 400; }
 .marketplace-feature-heading { margin: 0 auto 54px; max-width: 1080px; text-align: center; }
 .marketplace-feature-heading .auction-kicker { color: #b7d94c; margin-bottom: 20px; }
 .marketplace-feature-heading h2 { color: #f3f1ec; font-family: "Arial Black", Arial, Helvetica, sans-serif; font-size: clamp(42px, 7vw, 88px); font-weight: 900; letter-spacing: -.065em; line-height: .96; margin: 0 auto; max-width: 950px; }
-.marketplace-benefits { background: #f3f1ec; border-radius: 0; color: #111; margin: 0 0 clamp(58px, 8vw, 96px) calc(50% - 50vw); max-width: none; padding: clamp(32px, 5vw, 72px) clamp(24px, 5vw, 72px); width: 100vw; }
-.marketplace-benefits > h2 { color: #111; font-size: clamp(34px, 5vw, 58px); font-weight: 800; letter-spacing: -.06em; line-height: .98; margin: 0 0 32px; max-width: 420px; }
-.marketplace-benefit-grid { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.marketplace-benefit-card { background: #fff; border: 1px solid #e8e7e2; border-radius: 16px; display: flex; flex-direction: column; justify-content: space-between; min-height: 230px; padding: 24px; }
-.marketplace-benefit-card > svg { fill: none; height: 34px; stroke: #d97b42; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; width: 34px; }
-.marketplace-benefit-card h3 { color: #171717; font-size: clamp(18px, 1.8vw, 23px); letter-spacing: -.04em; line-height: 1.1; margin: 0 0 9px; }
-.marketplace-benefit-card p { color: #6f6f6f; font-size: 13px; line-height: 1.5; margin: 0; }
+.marketplace-benefits { --benefit-gap: 20px; --benefit-side: clamp(24px, 2.9vw, 48px); background: #f3f1ec; box-sizing: border-box; color: #111; margin: 0 0 clamp(58px, 8vw, 96px) calc(50% - 50vw); max-width: none; min-height: 100vh; padding: 30px var(--benefit-side); position: relative; width: 100vw; }
+.marketplace-benefits > h2 { color: #111; font-family: "Arial Black", Arial, Helvetica, sans-serif; font-size: clamp(38px, 3.4vw, 42px); font-weight: 800; letter-spacing: -.06em; line-height: .98; margin: 0; max-width: 100%; position: relative; transition: margin-left 360ms ease; width: 240px; z-index: 3; }
+.marketplace-benefits.is-left-pair-active > h2 { margin-left: auto; text-align: right; }
+.marketplace-benefit-grid { align-items: end; bottom: 30px; display: grid; gap: var(--benefit-gap); grid-template-columns: repeat(4, minmax(0, 1fr)); left: var(--benefit-side); position: absolute; right: var(--benefit-side); z-index: 2; }
+.marketplace-benefit-card { appearance: none; background: #fff; border: 1px solid #e8e7e2; border-radius: 16px; color: inherit; cursor: pointer; display: flex; flex-direction: column; font: inherit; height: 274px; justify-content: flex-end; min-width: 0; overflow: hidden; padding: 20px; position: relative; text-align: left; transition: box-shadow 220ms ease, transform 220ms ease; }
+.marketplace-benefit-card:focus-visible { outline: 3px solid #d97b42; outline-offset: 4px; }
+.marketplace-benefit-collapsed { display: flex; flex-direction: column; height: 100%; justify-content: flex-end; }
+.marketplace-benefit-card.is-active .marketplace-benefit-collapsed { visibility: hidden; }
+.marketplace-benefit-collapsed > svg { fill: none; height: 40px; margin: 0 0 26px 8px; stroke: #d97b42; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.4; width: 40px; }
+.marketplace-benefit-card h3 { color: #777; font-size: clamp(22px, 2.1vw, 26px); font-weight: 700; letter-spacing: -.04em; line-height: 1.12; margin: 0; max-width: 150px; }
+.marketplace-benefit-card.is-active { background: transparent; box-shadow: 0 12px 28px #152b4c12; transform: translateY(-2px); }
+.marketplace-benefit-expansion { animation: marketplace-benefit-reveal 360ms cubic-bezier(.2, .75, .25, 1) both; background: transparent; border-radius: 18px; bottom: 30px; display: grid; gap: var(--benefit-gap); grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; pointer-events: none; position: absolute; top: 75px; width: calc(50% - var(--benefit-side) - 10px); z-index: 1; }
+.marketplace-benefit-expansion.is-pair-left { left: var(--benefit-side); }
+.marketplace-benefit-expansion.is-pair-right { right: var(--benefit-side); }
+.marketplace-benefit-visual { background: #e7e9ed; border-radius: 16px; height: 100%; min-width: 0; overflow: hidden; position: relative; }
+.marketplace-benefit-visual img { height: 100%; object-fit: cover; object-position: 70% center; width: 100%; }
+.marketplace-benefit-visual-1 img { object-position: 52% center; }
+.marketplace-benefit-visual-3 img { object-position: 70% center; }
+.marketplace-benefit-visual-2 { align-items: center; background: linear-gradient(145deg, #f8f6f1, #e1e6eb); display: flex; justify-content: center; }
+.marketplace-benefit-visual-2 svg { fill: #fff; height: 82%; max-width: 88%; stroke: #4058c9; stroke-linecap: round; stroke-linejoin: round; stroke-width: 5; width: auto; }
+.marketplace-benefit-visual-2 rect:first-child { fill: #fefefe; stroke: #4058c9; }
+.marketplace-benefit-visual-2 rect:nth-of-type(2) { fill: #f3f1ec; stroke: #d97b42; }
+.marketplace-benefit-visual-2 path:last-child { stroke: #d97b42; stroke-width: 10; }
+.marketplace-benefit-expanded-copy { align-self: start; color: #777; padding: 32px 0 0; }
+.marketplace-benefit-expanded-copy h3 { color: #777; font-size: clamp(24px, 2.4vw, 30px); max-width: 260px; }
+.marketplace-benefit-expanded-copy p { color: #777; font-size: 13px; line-height: 1.5; margin: 12px 0 0; max-width: 270px; }
+.marketplace-benefit-expansion.is-text-first .marketplace-benefit-visual { grid-column: 2; grid-row: 1; }
+.marketplace-benefit-expansion.is-text-first .marketplace-benefit-expanded-copy { grid-column: 1; grid-row: 1; }
+@keyframes marketplace-benefit-reveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 .marketplace-feature-journey { position: relative; }
 .marketplace-feature-journey::after { content: ""; display: block; height: 100vh; }
 .marketplace-feature-scene { align-items: center; background: #000; display: flex; min-height: 100vh; position: sticky; top: 0; }
@@ -197,8 +219,7 @@ em { color: #7d9e2d; font-family: Georgia, serif; font-weight: 400; }
   .marketplace-feature { padding: 70px 20px 78px; }
   .marketplace-feature-heading { margin-bottom: 25px; }
   .marketplace-feature-heading h2 { font-size: clamp(42px, 12vw, 66px); }
-  .marketplace-benefits { border-radius: 20px; margin-bottom: 54px; padding: 25px 20px; }
-  .marketplace-benefits > h2 { margin-bottom: 22px; }
+  .marketplace-benefits { margin-bottom: 54px; min-height: 0; padding: 30px 20px; }
   .marketplace-feature-journey::after { display: none; }
   .marketplace-feature-scene { min-height: 0; position: relative; }
   .marketplace-feature-scene-inner { grid-template-columns: 1fr; min-height: 0; padding: 22px 0 42px; }
@@ -214,10 +235,25 @@ em { color: #7d9e2d; font-family: Georgia, serif; font-weight: 400; }
   .marketplace-feature-detail-list { grid-template-columns: 1fr; }
 }
 @media (max-width: 900px) {
-  .marketplace-benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .marketplace-benefits { min-height: 0; }
+  .marketplace-benefits.is-left-pair-active > h2 { margin-left: 0; text-align: left; }
+  .marketplace-benefit-grid { bottom: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); left: auto; margin-top: clamp(100px, 24vh, 180px); position: relative; right: auto; }
+  .marketplace-benefits.has-active-benefit .marketplace-benefit-grid { margin-top: 24px; }
+  .marketplace-benefit-expansion { bottom: auto; left: auto; margin-top: clamp(100px, 24vh, 180px); min-height: min(55vh, 420px); position: relative; right: auto; top: auto; width: 100%; }
+  .marketplace-benefits.has-active-benefit .marketplace-benefit-expansion { margin-top: clamp(70px, 16vh, 110px); }
 }
 @media (max-width: 520px) {
-  .marketplace-benefit-grid { grid-template-columns: 1fr; }
+  .marketplace-benefit-grid { grid-template-columns: 1fr; margin-top: 70px; }
+  .marketplace-benefit-card { height: 230px; }
+  .marketplace-benefit-expansion { grid-template-columns: 1fr; min-height: 0; }
+  .marketplace-benefit-expansion .marketplace-benefit-visual { grid-column: 1; grid-row: 1; height: 220px; }
+  .marketplace-benefit-expansion .marketplace-benefit-expanded-copy,
+  .marketplace-benefit-expansion.is-text-first .marketplace-benefit-expanded-copy { grid-column: 1; grid-row: 2; padding: 20px 20px 24px; }
+  .marketplace-benefit-expansion.is-text-first .marketplace-benefit-visual { grid-column: 1; grid-row: 1; }
+  .marketplace-benefit-expanded-copy h3 { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketplace-benefit-card { transition: none; }
 }
 @media (min-width: 761px) and (max-width: 900px) {
   .marketplace-feature-scene-inner { grid-template-columns: minmax(220px, .8fr) 40px minmax(0, 1.2fr); }
