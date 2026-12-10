@@ -13,6 +13,12 @@ type WorkflowCounts = {
 };
 
 const heroImages = ["/hero-tender.png", "/hero-secure-bidding.png"];
+const benefitIcons = [
+  "M14.5 14.5 21 21M16.5 10.5a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z",
+  "M7 3h10v4h3v14H4V3h3Zm1 10 2.5 2.5L16 10",
+  "M11 5h10v15H8v-3M5 8h10v13H3V8h2Z",
+  "M12 2l1.8 7.2L21 11l-7.2 1.8L12 20l-1.8-7.2L3 11l7.2-1.8L12 2Z",
+] as const;
 
 const copy = {
   en: {
@@ -27,8 +33,14 @@ const copy = {
     ],
     workflowUnavailable: "Live workflow totals are temporarily unavailable.",
     capabilities: ["TENDER PUBLISHING", "SECURE BID SUBMISSION", "DOCUMENT MANAGEMENT", "BID EVALUATION", "AWARD DECISIONS", "AI ASSISTANCE"],
-    featureEyebrow: "ONE MARKETPLACE. EVERY OPPORTUNITY.",
     featureTitle: "A better way to move from tender to award.",
+    benefitsTitle: "What you get here.",
+    benefits: [
+      { title: "Better opportunities", description: "Search public tenders by category, keyword, and deadline." },
+      { title: "Confident bidding", description: "Review requirements and submit your offer securely." },
+      { title: "Less paperwork", description: "Keep your bid documents organized in one place." },
+      { title: "Helpful AI support", description: "Get assistance reviewing your eligibility." },
+    ],
     featureSteps: [
       {
         index: "01 / DISCOVER",
@@ -50,7 +62,7 @@ const copy = {
     intro: "Find vehicles, electronics, household essentials, lifestyle items, and land in one trusted marketplace. Discover it, bid on it, own it.",
     current: "Current bid", bids: "bids", ends: "Ends in", activity: "Recent activity", sold: "SOLD",
     closes: "Live auction", featured: "Featured auctions", view: "View all auctions", bidNow: "Bid now",
-    language: "සිංහල", getStarted: "Get started", footerCtaTitle: "Find your next opportunity", footerCtaAction: "Explore tenders", footerDescription: "A trusted marketplace for discovering, bidding, and owning what matters to you.", marketplace: "Marketplace",
+    language: "සිංහල", getStarted: "Get started", ctaTitle: "Ready to place your bid?", ctaDescription: "Explore current tenders and submit an offer that stands out.", ctaAction: "Browse tenders", footerCtaTitle: "Find your next opportunity", footerCtaAction: "Explore tenders", footerDescription: "A trusted marketplace for discovering, bidding, and owning what matters to you.", marketplace: "Marketplace",
     company: "Company", support: "Support", categories: "Categories", about: "About us", contact: "Contact us", help: "Help center",
     vehicles: "Vehicles", electronics: "Electronics", household: "Household", lifestyle: "Lifestyle", land: "Land", rights: "All rights reserved.",
     login: "Log in", register: "Register", welcomeBack: "Welcome back", createAccount: "Create your account", name: "Full name", email: "Email address", password: "Password", continueLogin: "Log in", continueRegister: "Create account", noAccount: "New to TenderLK?", haveAccount: "Already have an account?", close: "Close",
@@ -67,8 +79,14 @@ const copy = {
     ],
     workflowUnavailable: "සජීවී දත්ත තාවකාලිකව ලබාගත නොහැක.",
     capabilities: ["ටෙන්ඩර් ප්‍රකාශනය", "ආරක්ෂිත ලංසු", "ලේඛන කළමනාකරණය", "ලංසු ඇගයීම", "කොන්ත්‍රාත් ප්‍රදාන", "AI සහාය"],
-    featureEyebrow: "එක් වෙළඳපොළක්. සෑම අවස්ථාවක්ම.",
     featureTitle: "ටෙන්ඩරයේ සිට ප්‍රදානය දක්වා වඩා හොඳ මඟක්.",
+    benefitsTitle: "ඔබට මෙහි ලැබෙන්නේ.",
+    benefits: [
+      { title: "වඩා හොඳ අවස්ථා", description: "කාණ්ඩ, වචන සහ අවසන් දිනය අනුව පොදු ටෙන්ඩර් සොයන්න." },
+      { title: "විශ්වාසයෙන් ලංසු තබන්න", description: "අවශ්‍යතා සමාලෝචනය කර ඔබේ යෝජනාව ආරක්ෂිතව ඉදිරිපත් කරන්න." },
+      { title: "ලේඛන පහසුවෙන්", description: "ඔබේ ලංසු ලේඛන එකම තැනක සංවිධානය කරන්න." },
+      { title: "AI සහාය", description: "ඔබේ සුදුසුකම් සමාලෝචනයට සහාය ලබාගන්න." },
+    ],
     featureSteps: [
       {
         index: "01 / සොයන්න",
@@ -90,7 +108,7 @@ const copy = {
     intro: "වාහන, ඉලෙක්ට්‍රොනික භාණ්ඩ, ගෘහ උපකරණ, ජීවන රටා භාණ්ඩ සහ ඉඩම් එකම විශ්වාසදායක වෙළඳපොළකින් සොයාගන්න. සොයන්න, ලංසු තබන්න, හිමිකරගන්න.",
     current: "වත්මන් ලංසුව", bids: "ලංසු", ends: "අවසන් වීමට", activity: "මෑත ක්‍රියාකාරකම්", sold: "විකුණන ලදී",
     closes: "සජීවී වෙන්දේසිය", featured: "විශේෂ වෙන්දේසි", view: "සියලුම වෙන්දේසි බලන්න", bidNow: "දැන් ලංසු තබන්න",
-    language: "English", getStarted: "ආරම්භ කරන්න", footerCtaTitle: "ඔබේ මීළඟ අවස්ථාව සොයාගන්න", footerCtaAction: "ටෙන්ඩර් ගවේෂණය කරන්න", footerDescription: "ඔබට වැදගත් දේ සොයාගැනීමට, ලංසු තැබීමට සහ හිමිකරගැනීමට විශ්වාසදායක වෙළඳපොළක්.", marketplace: "වෙළඳපොළ",
+    language: "English", getStarted: "ආරම්භ කරන්න", ctaTitle: "ඔබේ ලංසුව ඉදිරිපත් කිරීමට සූදානම්ද?", ctaDescription: "වත්මන් ටෙන්ඩර් ගවේෂණය කර ඔබේ යෝජනාව ඉදිරිපත් කරන්න.", ctaAction: "ටෙන්ඩර් සොයන්න", footerCtaTitle: "ඔබේ මීළඟ අවස්ථාව සොයාගන්න", footerCtaAction: "ටෙන්ඩර් ගවේෂණය කරන්න", footerDescription: "ඔබට වැදගත් දේ සොයාගැනීමට, ලංසු තැබීමට සහ හිමිකරගැනීමට විශ්වාසදායක වෙළඳපොළක්.", marketplace: "වෙළඳපොළ",
     company: "සමාගම", support: "සහාය", categories: "කාණ්ඩ", about: "අප ගැන", contact: "අප හා සම්බන්ධ වන්න", help: "උදවු මධ්‍යස්ථානය",
     vehicles: "වාහන", electronics: "ඉලෙක්ට්‍රොනික", household: "ගෘහ භාණ්ඩ", lifestyle: "ජීවන රටාව", land: "ඉඩම්", rights: "සියලුම හිමිකම් ඇවිරිණි.",
     login: "ඇතුළු වන්න", register: "ලියාපදිංචි වන්න", welcomeBack: "නැවත සාදරයෙන් පිළිගනිමු", createAccount: "ඔබේ ගිණුම සාදන්න", name: "සම්පූර්ණ නම", email: "විද්‍යුත් තැපෑල", password: "මුරපදය", continueLogin: "ඇතුළු වන්න", continueRegister: "ගිණුම සාදන්න", noAccount: "TenderLK වෙත අලුත්ද?", haveAccount: "දැනටමත් ගිණුමක් තිබේද?", close: "වසන්න",
@@ -323,9 +341,24 @@ export default function HomePage() {
       <section className="marketplace-feature" aria-labelledby="marketplace-feature-title">
         <div className="marketplace-feature-inner">
           <header className="marketplace-feature-heading">
-            <p className="auction-kicker">{t.featureEyebrow}</p>
             <h2 id="marketplace-feature-title">{t.featureTitle}</h2>
           </header>
+          <section className="marketplace-benefits" aria-labelledby="marketplace-benefits-title">
+            <h2 id="marketplace-benefits-title">{t.benefitsTitle}</h2>
+            <div className="marketplace-benefit-grid">
+              {t.benefits.map((benefit, index) => (
+                <article className="marketplace-benefit-card" key={benefit.title}>
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d={benefitIcons[index]} />
+                  </svg>
+                  <div>
+                    <h3>{benefit.title}</h3>
+                    <p>{benefit.description}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
           <div className="marketplace-feature-journey" ref={featureJourneyRef}>
             {t.featureSteps.map((step) => (
               <article className="marketplace-feature-scene" key={step.index}>
@@ -388,6 +421,13 @@ export default function HomePage() {
             ))}
           </div>
         </div>
+      </section>
+      <section className="marketplace-bottom-cta" aria-labelledby="marketplace-bottom-cta-title">
+        <div>
+          <h2 id="marketplace-bottom-cta-title">{t.ctaTitle}</h2>
+          <p>{t.ctaDescription}</p>
+        </div>
+        <a href="/tenders">{t.ctaAction}<ArrowIcon /></a>
       </section>
       <footer className="auction-footer">
         <div className="footer-panel">
