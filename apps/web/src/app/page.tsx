@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiRequest, saveSession, type Session, type UserRole } from "@/lib/api";
 
 type Language = "en" | "si";
@@ -27,10 +27,30 @@ const copy = {
     ],
     workflowUnavailable: "Live workflow totals are temporarily unavailable.",
     capabilities: ["TENDER PUBLISHING", "SECURE BID SUBMISSION", "DOCUMENT MANAGEMENT", "BID EVALUATION", "AWARD DECISIONS", "AI ASSISTANCE"],
+    featureEyebrow: "ONE MARKETPLACE. EVERY OPPORTUNITY.",
+    featureTitle: "A better way to move from tender to award.",
+    featureSteps: [
+      {
+        index: "01 / DISCOVER",
+        title: "Find the right opportunity",
+        description: "Search active tenders by title or category. Review the scope, buyer, and submission deadline before deciding to bid.",
+        link: "Explore tenders",
+        href: "/tenders",
+        details: [],
+      },
+    ],
+    nextFeature: {
+      index: "02 / PREPARE",
+      title: "Submit a complete bid",
+      description: "Check tender requirements, organize supporting documents, and submit your offer securely before the deadline.",
+      link: "Start as a vendor",
+      href: "/dashboard",
+      details: [],
+    },
     intro: "Find vehicles, electronics, household essentials, lifestyle items, and land in one trusted marketplace. Discover it, bid on it, own it.",
     current: "Current bid", bids: "bids", ends: "Ends in", activity: "Recent activity", sold: "SOLD",
     closes: "Live auction", featured: "Featured auctions", view: "View all auctions", bidNow: "Bid now",
-    language: "සිංහල", getStarted: "Get started", footerDescription: "A trusted marketplace for discovering, bidding, and owning what matters to you.", marketplace: "Marketplace",
+    language: "සිංහල", getStarted: "Get started", footerCtaTitle: "Find your next opportunity", footerCtaAction: "Explore tenders", footerDescription: "A trusted marketplace for discovering, bidding, and owning what matters to you.", marketplace: "Marketplace",
     company: "Company", support: "Support", categories: "Categories", about: "About us", contact: "Contact us", help: "Help center",
     vehicles: "Vehicles", electronics: "Electronics", household: "Household", lifestyle: "Lifestyle", land: "Land", rights: "All rights reserved.",
     login: "Log in", register: "Register", welcomeBack: "Welcome back", createAccount: "Create your account", name: "Full name", email: "Email address", password: "Password", continueLogin: "Log in", continueRegister: "Create account", noAccount: "New to TenderLK?", haveAccount: "Already have an account?", close: "Close",
@@ -47,10 +67,30 @@ const copy = {
     ],
     workflowUnavailable: "සජීවී දත්ත තාවකාලිකව ලබාගත නොහැක.",
     capabilities: ["ටෙන්ඩර් ප්‍රකාශනය", "ආරක්ෂිත ලංසු", "ලේඛන කළමනාකරණය", "ලංසු ඇගයීම", "කොන්ත්‍රාත් ප්‍රදාන", "AI සහාය"],
+    featureEyebrow: "එක් වෙළඳපොළක්. සෑම අවස්ථාවක්ම.",
+    featureTitle: "ටෙන්ඩරයේ සිට ප්‍රදානය දක්වා වඩා හොඳ මඟක්.",
+    featureSteps: [
+      {
+        index: "01 / සොයන්න",
+        title: "ඔබට ගැළපෙන අවස්ථාව සොයාගන්න",
+        description: "මාතෘකාව හෝ කාණ්ඩය අනුව සක්‍රීය ටෙන්ඩර් සොයන්න. ලංසු තැබීමට පෙර විෂය පථය, ගැනුම්කරු සහ අවසන් දිනය බලන්න.",
+        link: "ටෙන්ඩර් ගවේෂණය කරන්න",
+        href: "/tenders",
+        details: [],
+      },
+    ],
+    nextFeature: {
+      index: "02 / සූදානම් වන්න",
+      title: "සම්පූර්ණ ලංසුවක් ඉදිරිපත් කරන්න",
+      description: "ටෙන්ඩර් අවශ්‍යතා පරීක්ෂා කර, අදාළ ලේඛන සූදානම් කර, අවසන් දිනයට පෙර ඔබේ යෝජනාව ආරක්ෂිතව ඉදිරිපත් කරන්න.",
+      link: "වෙළෙන්දෙකු ලෙස ආරම්භ කරන්න",
+      href: "/dashboard",
+      details: [],
+    },
     intro: "වාහන, ඉලෙක්ට්‍රොනික භාණ්ඩ, ගෘහ උපකරණ, ජීවන රටා භාණ්ඩ සහ ඉඩම් එකම විශ්වාසදායක වෙළඳපොළකින් සොයාගන්න. සොයන්න, ලංසු තබන්න, හිමිකරගන්න.",
     current: "වත්මන් ලංසුව", bids: "ලංසු", ends: "අවසන් වීමට", activity: "මෑත ක්‍රියාකාරකම්", sold: "විකුණන ලදී",
     closes: "සජීවී වෙන්දේසිය", featured: "විශේෂ වෙන්දේසි", view: "සියලුම වෙන්දේසි බලන්න", bidNow: "දැන් ලංසු තබන්න",
-    language: "English", getStarted: "ආරම්භ කරන්න", footerDescription: "ඔබට වැදගත් දේ සොයාගැනීමට, ලංසු තැබීමට සහ හිමිකරගැනීමට විශ්වාසදායක වෙළඳපොළක්.", marketplace: "වෙළඳපොළ",
+    language: "English", getStarted: "ආරම්භ කරන්න", footerCtaTitle: "ඔබේ මීළඟ අවස්ථාව සොයාගන්න", footerCtaAction: "ටෙන්ඩර් ගවේෂණය කරන්න", footerDescription: "ඔබට වැදගත් දේ සොයාගැනීමට, ලංසු තැබීමට සහ හිමිකරගැනීමට විශ්වාසදායක වෙළඳපොළක්.", marketplace: "වෙළඳපොළ",
     company: "සමාගම", support: "සහාය", categories: "කාණ්ඩ", about: "අප ගැන", contact: "අප හා සම්බන්ධ වන්න", help: "උදවු මධ්‍යස්ථානය",
     vehicles: "වාහන", electronics: "ඉලෙක්ට්‍රොනික", household: "ගෘහ භාණ්ඩ", lifestyle: "ජීවන රටාව", land: "ඉඩම්", rights: "සියලුම හිමිකම් ඇවිරිණි.",
     login: "ඇතුළු වන්න", register: "ලියාපදිංචි වන්න", welcomeBack: "නැවත සාදරයෙන් පිළිගනිමු", createAccount: "ඔබේ ගිණුම සාදන්න", name: "සම්පූර්ණ නම", email: "විද්‍යුත් තැපෑල", password: "මුරපදය", continueLogin: "ඇතුළු වන්න", continueRegister: "ගිණුම සාදන්න", noAccount: "TenderLK වෙත අලුත්ද?", haveAccount: "දැනටමත් ගිණුමක් තිබේද?", close: "වසන්න",
@@ -87,6 +127,8 @@ export default function HomePage() {
   const [activeHeroImage, setActiveHeroImage] = useState(0);
   const [workflowCounts, setWorkflowCounts] = useState<WorkflowCounts | null>(null);
   const [workflowError, setWorkflowError] = useState("");
+  const [showNextFeature, setShowNextFeature] = useState(false);
+  const featureJourneyRef = useRef<HTMLDivElement>(null);
   const t = copy[language];
 
   useEffect(() => {
@@ -99,6 +141,33 @@ export default function HomePage() {
     }, 5000);
 
     return () => window.clearInterval(intervalId);
+  }, []);
+
+  useEffect(() => {
+    let frameId = 0;
+    const updateNextFeature = () => {
+      frameId = 0;
+      const journey = featureJourneyRef.current;
+      if (!journey) return;
+
+      const journeyTop = journey.getBoundingClientRect().top + window.scrollY;
+      const distanceScrolled = Math.max(0, window.scrollY - journeyTop);
+      const shouldShow = distanceScrolled >= Math.max(window.innerHeight, 1) * 0.2;
+      setShowNextFeature((current) => current === shouldShow ? current : shouldShow);
+    };
+    const scheduleUpdate = () => {
+      if (frameId === 0) frameId = window.requestAnimationFrame(updateNextFeature);
+    };
+
+    updateNextFeature();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      if (frameId !== 0) window.cancelAnimationFrame(frameId);
+    };
   }, []);
 
   useEffect(() => {
@@ -251,17 +320,98 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <footer className="auction-footer">
-        <div className="container footer-main">
-          <div className="footer-brand">
-            <a className="auction-logo" href="/">TenderLK</a>
-            <p>{t.footerDescription}</p>
+      <section className="marketplace-feature" aria-labelledby="marketplace-feature-title">
+        <div className="marketplace-feature-inner">
+          <header className="marketplace-feature-heading">
+            <p className="auction-kicker">{t.featureEyebrow}</p>
+            <h2 id="marketplace-feature-title">{t.featureTitle}</h2>
+          </header>
+          <div className="marketplace-feature-journey" ref={featureJourneyRef}>
+            {t.featureSteps.map((step) => (
+              <article className="marketplace-feature-scene" key={step.index}>
+                <div className={`marketplace-feature-scene-inner${showNextFeature ? " has-next-feature" : ""}`}>
+                  <div className="marketplace-feature-art" aria-hidden="true">
+                    <span className="marketplace-feature-orbit marketplace-feature-orbit-outer" />
+                    <span className="marketplace-feature-orbit marketplace-feature-orbit-inner" />
+                    <svg viewBox="0 0 220 220">
+                      <path d="M66 48h69l28 28v91H66z" />
+                      <path d="M135 48v29h28M85 101h59M85 119h59M85 137h38" />
+                      <circle cx="151" cy="151" r="31" />
+                      <path d="m137 151 10 10 19-21" />
+                    </svg>
+                    <span className="marketplace-feature-art-label">{step.index.slice(0, 2)}</span>
+                  </div>
+                  <span className="marketplace-feature-connector" aria-hidden="true">
+                    <svg viewBox="0 0 48 20">
+                      <path className="marketplace-feature-connector-line" d="M2 10h39" />
+                      <path className="marketplace-feature-connector-head" d="M35.4 3.5a2.5 2.5 0 0 1 3.8-.8l6.3 5.2a2.7 2.7 0 0 1 0 4.2l-6.3 5.2a2.5 2.5 0 0 1-3.8-2V5.5a2.5 2.5 0 0 1 0-2Z" />
+                    </svg>
+                  </span>
+                  <div className="marketplace-feature-flow">
+                    <article className="marketplace-feature-card">
+                      <span className="marketplace-feature-card-index">{step.index}</span>
+                      <h3>{step.title}</h3>
+                      <p>{step.description}</p>
+                      {step.details.length > 0 && (
+                        <ul className="marketplace-feature-detail-list">
+                          {step.details.map((detail) => <li key={detail}>{detail}</li>)}
+                        </ul>
+                      )}
+                      <a href={step.href}>{step.link}<ArrowIcon /></a>
+                    </article>
+                  </div>
+                  <article
+                    className={`marketplace-feature-card marketplace-feature-overlay-card marketplace-feature-next-card${showNextFeature ? " is-visible" : ""}`}
+                    aria-hidden={!showNextFeature}
+                  >
+                    <span className="marketplace-feature-card-index">{t.nextFeature.index}</span>
+                    <h3>{t.nextFeature.title}</h3>
+                    <p>{t.nextFeature.description}</p>
+                    <ul className="marketplace-feature-detail-list">
+                      {t.nextFeature.details.map((detail) => <li key={detail}>{detail}</li>)}
+                    </ul>
+                    <a href={t.nextFeature.href}>{t.nextFeature.link}<ArrowIcon /></a>
+                  </article>
+                  <span
+                    className={`marketplace-feature-next-connector${showNextFeature ? " is-visible" : ""}`}
+                    aria-hidden="true"
+                  >
+                    <svg viewBox="0 0 20 48">
+                      <g transform="translate(0 48) rotate(-90)">
+                        <path className="marketplace-feature-connector-line" d="M2 10h39" />
+                        <path className="marketplace-feature-connector-head" d="M35.4 3.5a2.5 2.5 0 0 1 3.8-.8l6.3 5.2a2.7 2.7 0 0 1 0 4.2l-6.3 5.2a2.5 2.5 0 0 1-3.8-2V5.5a2.5 2.5 0 0 1 0-2Z" />
+                      </g>
+                    </svg>
+                  </span>
+                </div>
+              </article>
+            ))}
           </div>
-          <div className="footer-column"><h3>{t.marketplace}</h3><a href="#vehicles">{t.vehicles}</a><a href="#electronics">{t.electronics}</a><a href="#household">{t.household}</a><a href="#lifestyle">{t.lifestyle}</a><a href="#land">{t.land}</a></div>
-          <div className="footer-column"><h3>{t.company}</h3><a href="#about">{t.about}</a><a href="#contact">{t.contact}</a><button type="button" onClick={() => { setAuthError(""); setAuthMode("register"); }}>{t.sell}</button></div>
-          <div className="footer-column"><h3>{t.support}</h3><a href="#help">{t.help}</a><a href="#contact">{t.contact}</a><button type="button" onClick={() => { setAuthError(""); setAuthMode("login"); }}>{t.signIn}</button></div>
         </div>
-        <div className="container footer-bottom"><span>© 2026 TenderLK. {t.rights}</span><span>English · සිංහල</span></div>
+      </section>
+      <footer className="auction-footer">
+        <div className="footer-panel">
+          <div className="container footer-newsletter">
+            <h2>{t.footerCtaTitle}</h2>
+            <a className="footer-action" href="/tenders">{t.footerCtaAction}<span><ArrowIcon /></span></a>
+          </div>
+          <div className="container footer-main">
+            <div className="footer-column"><h3>{t.marketplace}</h3><a href="#vehicles">{t.vehicles}</a><a href="#electronics">{t.electronics}</a><a href="#household">{t.household}</a><a href="#lifestyle">{t.lifestyle}</a><a href="#land">{t.land}</a></div>
+            <div className="footer-column"><h3>{t.company}</h3><a href="#about">{t.about}</a><a href="#contact">{t.contact}</a><button type="button" onClick={() => { setAuthError(""); setAuthMode("register"); }}>{t.sell}</button></div>
+            <div className="footer-column"><h3>{t.support}</h3><a href="#help">{t.help}</a><a href="#contact">{t.contact}</a><button type="button" onClick={() => { setAuthError(""); setAuthMode("login"); }}>{t.signIn}</button></div>
+            <div className="footer-globe" aria-hidden="true">
+              <div className="footer-bid-sign"><span>BID</span><strong>01</strong></div>
+            </div>
+          </div>
+          <div className="container footer-brand-row">
+            <div className="footer-brand">
+              <a className="auction-logo" href="/">TenderLK</a>
+              <p>{t.footerDescription}</p>
+            </div>
+            <div className="footer-trust-list"><span>SECURE BIDDING</span><span>AI ASSISTANCE</span><span>PUBLIC TENDERS</span></div>
+          </div>
+          <div className="container footer-bottom"><span>© 2026 TenderLK. {t.rights}</span><span>English · සිංහල</span></div>
+        </div>
       </footer>
       {authMode && (
         <div className="auth-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setAuthMode(null); }}>
