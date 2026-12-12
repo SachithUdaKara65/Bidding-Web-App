@@ -77,7 +77,7 @@ export default function WorkspaceShell() {
           <div className={styles.headerActions}>
             <span className={styles.headerEmail}>{session.user.email}</span>
             <button className={styles.headerSignOut} onClick={() => void logout()} type="button">Sign out</button>
-            <span className={styles.demoBadge}>{roleName(session.user.role)}</span>
+            {session.user.role === "ADMIN" && <span className={styles.demoBadge}>{roleName(session.user.role)}</span>}
             <span aria-label={`${session.user.firstName} ${session.user.lastName}`} className={styles.avatar}>
               {session.user.firstName.slice(0, 1)}{session.user.lastName.slice(0, 1)}
             </span>

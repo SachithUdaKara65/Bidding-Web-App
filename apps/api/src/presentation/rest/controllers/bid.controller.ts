@@ -16,19 +16,16 @@ import { GetMyBidsUseCase } from '../../../application/use-cases/bids/get-my-bid
 import { GetBidDetailsUseCase } from '../../../application/use-cases/bids/get-bid-details.use-case';
 import { WithdrawBidUseCase } from '../../../application/use-cases/bids/withdraw-bid.use-case';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
-import { RolesGuard } from '../guards/roles.guard';
-import { Roles } from '../decorators/roles.decorator';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import {
   BidDto,
   MaskedBidDto,
-  UserRole,
   JwtPayload,
 } from '@procurement/shared-types';
 
 @ApiTags('Bids')
 @Controller('bids')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
 export class BidController {
   constructor(
@@ -38,7 +35,6 @@ export class BidController {
   ) {}
 
   @Get('my-bids')
-  @Roles(UserRole.BIDDER, UserRole.ADMIN)
   @ApiOperation({ summary: 'Retrieve all bids submitted by the current user or their vendor organizations' })
   @ApiResponse({ status: 200, description: 'List of submitted bids' })
   async getMyBids(@CurrentUser() user: JwtPayload): Promise<BidDto[]> {
@@ -59,7 +55,6 @@ export class BidController {
   }
 
   @Patch(':id/withdraw')
-  @Roles(UserRole.BIDDER, UserRole.ADMIN)
   @ApiOperation({ summary: 'Withdraw a submitted bid prior to the tender submission deadline' })
   @ApiParam({ name: 'id', description: 'Bid UUID' })
   @ApiResponse({ status: 200, description: 'Bid status updated to WITHDRAWN' })

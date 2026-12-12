@@ -22,16 +22,15 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { AnalyzeTenderUseCase } from '../../../application/use-cases/tenders/analyze-tender.use-case';
 
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
-import { RolesGuard } from '../guards/roles.guard';
 
 @ApiTags('AI Tender Analyzer')
 @ApiBearerAuth('JWT-auth')
 @Controller('tender-analyzer')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 export class TenderAnalyzerController {
   constructor(
     private readonly analyzeTenderUseCase: AnalyzeTenderUseCase,
-  ) {}
+  ) { }
 
   @Post('analyze')
   @UseInterceptors(FileInterceptor('file'))

@@ -20,8 +20,6 @@ import { GetOpenedTenderBidsUseCase } from '../../../application/use-cases/tende
 import { AwardTenderUseCase } from '../../../application/use-cases/tenders/award-tender.use-case';
 import { GetTenderAwardUseCase } from '../../../application/use-cases/tenders/get-tender-award.use-case';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
-import { RolesGuard } from '../guards/roles.guard';
-import { Roles } from '../decorators/roles.decorator';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { ZodValidationPipe } from '../pipes/zod-validation.pipe';
 import { awardTenderSchema, AwardTenderInput } from '@procurement/shared-validation';
@@ -29,13 +27,12 @@ import {
   TenderDto,
   BidDto,
   TenderAwardDto,
-  UserRole,
   JwtPayload,
 } from '@procurement/shared-types';
 
 @ApiTags('Tender Award & Opening')
 @Controller('tenders')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
 export class AwardController {
   constructor(
@@ -46,7 +43,6 @@ export class AwardController {
   ) {}
 
   @Post(':id/open-bids')
-  @Roles(UserRole.BUYER, UserRole.ADMIN)
   @ApiOperation({ summary: 'Officially open sealed bids after submission deadline — transitions tender to UNDER_EVALUATION and unseals all bids' })
   @ApiParam({ name: 'id', description: 'Tender UUID' })
   @ApiResponse({ status: 201, description: 'Bids opened successfully; tender is now UNDER_EVALUATION' })
@@ -60,7 +56,6 @@ export class AwardController {
   }
 
   @Get(':id/bids')
-  @Roles(UserRole.BUYER, UserRole.ADMIN)
   @ApiOperation({ summary: 'List all opened (unsealed) bids for a tender — only accessible after official bid opening' })
   @ApiParam({ name: 'id', description: 'Tender UUID' })
   @ApiResponse({ status: 200, description: 'Full list of unsealed bids with proposals and financial amounts' })
@@ -73,7 +68,6 @@ export class AwardController {
   }
 
   @Post(':id/award')
-  @Roles(UserRole.BUYER, UserRole.ADMIN)
   @ApiOperation({ summary: 'Award the tender to the winning bid — transitions to AWARDED, sets winning bid to ACCEPTED, all others REJECTED' })
   @ApiParam({ name: 'id', description: 'Tender UUID' })
   @ApiBody({

@@ -50,17 +50,16 @@ export class AuthController {
   ) {}
 
   @Post('register')
-  @ApiOperation({ summary: 'Register a new buyer or bidder account' })
+  @ApiOperation({ summary: 'Register a new user account' })
   @ApiBody({
     schema: {
       type: 'object',
-      required: ['email', 'password', 'firstName', 'lastName', 'role'],
+      required: ['email', 'password', 'firstName', 'lastName'],
       properties: {
         email: { type: 'string', example: 'buyer@example.com' },
         password: { type: 'string', example: 'SecurePassword123!' },
         firstName: { type: 'string', example: 'Gaveesha' },
         lastName: { type: 'string', example: 'Dev' },
-        role: { type: 'string', enum: ['BUYER', 'BIDDER'], example: 'BUYER' },
       },
     },
   })

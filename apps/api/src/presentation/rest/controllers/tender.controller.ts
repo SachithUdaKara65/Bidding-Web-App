@@ -29,8 +29,6 @@ import { ListPublicTendersUseCase } from '../../../application/use-cases/tenders
 import { GetPublicTenderDetailsUseCase } from '../../../application/use-cases/tenders/get-public-tender-details.use-case';
 import { SubmitBidUseCase } from '../../../application/use-cases/bids/submit-bid.use-case';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
-import { RolesGuard } from '../guards/roles.guard';
-import { Roles } from '../decorators/roles.decorator';
 import { Public } from '../decorators/public.decorator';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { ZodValidationPipe } from '../pipes/zod-validation.pipe';
@@ -45,14 +43,13 @@ import {
 import {
   TenderDto,
   BidDto,
-  UserRole,
   JwtPayload,
   TenderStatus,
 } from '@procurement/shared-types';
 
 @ApiTags('Tenders')
 @Controller('tenders')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 export class TenderController {
   constructor(
     private readonly createDraftTenderUseCase: CreateDraftTenderUseCase,
@@ -64,7 +61,7 @@ export class TenderController {
     private readonly listPublicTendersUseCase: ListPublicTendersUseCase,
     private readonly getPublicTenderDetailsUseCase: GetPublicTenderDetailsUseCase,
     private readonly submitBidUseCase: SubmitBidUseCase
-  ) {}
+  ) { }
 
   @Get()
   @Public()
@@ -109,8 +106,7 @@ export class TenderController {
 
   @Post()
   @ApiBearerAuth('JWT-auth')
-  @Roles(UserRole.BUYER, UserRole.ADMIN)
-  @ApiOperation({ summary: 'Create a new procurement tender in DRAFT status (Buyers only)' })
+  @ApiOperation({ summary: 'Create a new procurement tender in DRAFT status' })
   @ApiBody({
     schema: {
       type: 'object',
@@ -139,7 +135,6 @@ export class TenderController {
 
   @Get('my-tenders')
   @ApiBearerAuth('JWT-auth')
-  @Roles(UserRole.BUYER, UserRole.ADMIN)
   @ApiOperation({ summary: 'List all tenders for a buyer organization' })
   @ApiQuery({ name: 'buyerOrgId', required: true, description: 'UUID of the buyer organization' })
   @ApiQuery({ name: 'status', required: false, enum: ['DRAFT', 'PUBLISHED', 'OPEN_FOR_BIDDING', 'CLOSED', 'UNDER_EVALUATION', 'AWARDED', 'CANCELLED'] })
@@ -172,7 +167,6 @@ export class TenderController {
 
   @Put(':id')
   @ApiBearerAuth('JWT-auth')
-  @Roles(UserRole.BUYER, UserRole.ADMIN)
   @ApiOperation({ summary: 'Update tender details (Allowed only while status is DRAFT)' })
   @ApiParam({ name: 'id', description: 'Tender UUID' })
   @ApiBody({
@@ -198,7 +192,6 @@ export class TenderController {
 
   @Patch(':id/publish')
   @ApiBearerAuth('JWT-auth')
-  @Roles(UserRole.BUYER, UserRole.ADMIN)
   @ApiOperation({ summary: 'Publish draft tender to OPEN_FOR_BIDDING status' })
   @ApiParam({ name: 'id', description: 'Tender UUID' })
   @ApiResponse({ status: 200, description: 'Tender published and open for bids' })
@@ -212,7 +205,6 @@ export class TenderController {
 
   @Patch(':id/cancel')
   @ApiBearerAuth('JWT-auth')
-  @Roles(UserRole.BUYER, UserRole.ADMIN)
   @ApiOperation({ summary: 'Cancel an active or draft tender' })
   @ApiParam({ name: 'id', description: 'Tender UUID' })
   @ApiResponse({ status: 200, description: 'Tender status set to CANCELLED' })
@@ -226,8 +218,7 @@ export class TenderController {
 
   @Post(':tenderId/bids')
   @ApiBearerAuth('JWT-auth')
-  @Roles(UserRole.BIDDER, UserRole.ADMIN)
-  @ApiOperation({ summary: 'Submit a confidential sealed bid for an open tender (Bidders only)' })
+  @ApiOperation({ summary: 'Submit a confidential sealed bid for an open tender' })
   @ApiParam({ name: 'tenderId', description: 'Tender UUID' })
   @ApiBody({
     schema: {

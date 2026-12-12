@@ -25,16 +25,15 @@ import {
 } from '../../../application/ports/ai-tender-eligibility.port';
 
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
-import { RolesGuard } from '../guards/roles.guard';
 
 @ApiTags('AI Tender Eligibility & Risk Assessment')
 @ApiBearerAuth('JWT-auth')
 @Controller('tender-eligibility')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 export class TenderEligibilityController {
   constructor(
     private readonly assessTenderEligibilityUseCase: AssessTenderEligibilityUseCase,
-  ) {}
+  ) { }
 
   @Post('bids/:bidId/assess')
   @HttpCode(200)

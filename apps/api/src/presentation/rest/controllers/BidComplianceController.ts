@@ -26,12 +26,11 @@ import {
 } from '../../../application/ports/ai-bid-compliance.port';
 
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
-import { RolesGuard } from '../guards/roles.guard';
 
 @ApiTags('AI Bid Compliance Checker')
 @ApiBearerAuth('JWT-auth')
 @Controller('bid-compliance')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 export class BidComplianceController {
   constructor(
     private readonly checkBidComplianceUseCase: CheckBidComplianceUseCase,

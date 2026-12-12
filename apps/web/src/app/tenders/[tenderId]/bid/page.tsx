@@ -66,7 +66,7 @@ export default function BidSubmissionPage() {
     window.localStorage.setItem("bidly-pending-bid-url", window.location.pathname);
   }
 
-  const canBid = session?.user.role === "BIDDER";
+  const canBid = Boolean(session);
   const isOpen = tender?.status === "OPEN_FOR_BIDDING";
 
   return (
@@ -102,12 +102,9 @@ export default function BidSubmissionPage() {
             {error && <p className={styles.error} role="alert">{error}</p>}
             {!loading && tender && !session && (
               <div className={styles.notice}>
-                <p>Sign in with a vendor account to submit a bid.</p>
+                <p>Sign in to submit a bid.</p>
                 <a className={styles.submitButton} href="/" onClick={continueToSignIn}>Sign in to continue</a>
               </div>
-            )}
-            {!loading && session && !canBid && (
-              <p className={styles.notice} role="alert">A vendor account is required to submit a bid.</p>
             )}
             {!loading && canBid && tender && !isOpen && (
               <p className={styles.notice} role="status">This tender is not currently accepting bids.</p>

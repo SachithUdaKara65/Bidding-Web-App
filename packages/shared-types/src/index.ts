@@ -69,7 +69,6 @@ export interface RegisterDto {
   password: string;
   firstName: string;
   lastName: string;
-  role: typeof UserRole.BUYER | typeof UserRole.BIDDER;
 }
 
 export interface LoginDto {

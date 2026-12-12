@@ -18,7 +18,6 @@ import {
 import { GenerateUploadUrlUseCase } from '../../../application/use-cases/documents/generate-upload-url.use-case';
 import { GenerateDownloadUrlUseCase } from '../../../application/use-cases/documents/generate-download-url.use-case';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
-import { RolesGuard } from '../guards/roles.guard';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { ZodValidationPipe } from '../pipes/zod-validation.pipe';
 import { generateUploadUrlSchema, GenerateUploadUrlInput } from '@procurement/shared-validation';
@@ -30,13 +29,13 @@ import {
 
 @ApiTags('Documents')
 @Controller('documents')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
 export class DocumentController {
   constructor(
     private readonly generateUploadUrlUseCase: GenerateUploadUrlUseCase,
     private readonly generateDownloadUrlUseCase: GenerateDownloadUrlUseCase
-  ) {}
+  ) { }
 
   @Post('upload-url')
   @ApiOperation({

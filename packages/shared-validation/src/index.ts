@@ -24,9 +24,6 @@ export const registerSchema = z.object({
     .trim()
     .min(1, { message: 'Last name is required' })
     .max(100),
-  role: z.enum([UserRole.BUYER, UserRole.BIDDER], {
-    errorMap: () => ({ message: 'Role must be either BUYER or BIDDER' }),
-  }),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
