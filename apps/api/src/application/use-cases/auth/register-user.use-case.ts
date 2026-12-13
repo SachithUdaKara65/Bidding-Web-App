@@ -6,7 +6,7 @@ import {
 } from '../../../domain/repositories/refresh-token.repository.interface';
 import { PASSWORD_HASHER, IPasswordHasher } from '../../ports/password-hasher.port';
 import { TOKEN_SERVICE, ITokenService } from '../../ports/token.port';
-import { RegisterDto, AuthResponseDto, UserDto } from '@procurement/shared-types';
+import { RegisterDto, AuthResponseDto, UserDto, UserRole } from '@procurement/shared-types';
 
 @Injectable()
 export class RegisterUserUseCase {
@@ -33,7 +33,7 @@ export class RegisterUserUseCase {
       passwordHash,
       firstName: dto.firstName,
       lastName: dto.lastName,
-      role: dto.role,
+      role: UserRole.BIDDER,
     });
 
     const tokens = await this.tokenService.generateAuthTokens({

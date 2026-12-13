@@ -5,39 +5,39 @@ import styles from "./app-shell.module.css";
 
 type Section = { label: string; icon: string };
 
+const standardSections: Section[] = [
+  { label: "My tenders", icon: "▤" },
+  { label: "Browse tenders", icon: "⌕" },
+  { label: "My bids", icon: "▤" },
+  { label: "Recommendations", icon: "✧" },
+  { label: "Bid opening", icon: "⌑" },
+  { label: "Evaluations", icon: "✓" },
+  { label: "Awards", icon: "★" },
+  { label: "Documents", icon: "▧" },
+  { label: "AI analyzer", icon: "✧" },
+  { label: "Bid AI review", icon: "◎" },
+];
+
+const adminSections: Section[] = [
+  { label: "Users", icon: "♙" },
+  { label: "Audit logs", icon: "◷" },
+  { label: "Tenders", icon: "▤" },
+  { label: "Bid opening", icon: "⌑" },
+  { label: "Evaluations", icon: "✓" },
+  { label: "Awards", icon: "★" },
+  { label: "Documents", icon: "▧" },
+  { label: "AI analyzer", icon: "✧" },
+  { label: "Bid AI review", icon: "◎" },
+];
+
 export const workspaceSections: Record<UserRole, Section[]> = {
-  BUYER: [
-    { label: "My tenders", icon: "▤" },
-    { label: "Bid opening", icon: "⌑" },
-    { label: "Evaluations", icon: "✓" },
-    { label: "Awards", icon: "★" },
-    { label: "Documents", icon: "▧" },
-    { label: "AI analyzer", icon: "✧" },
-    { label: "Bid AI review", icon: "◎" },
-  ],
-  BIDDER: [
-    { label: "Browse tenders", icon: "⌕" },
-    { label: "My bids", icon: "▤" },
-    { label: "Recommendations", icon: "✧" },
-    { label: "Documents", icon: "▧" },
-    { label: "AI analyzer", icon: "✧" },
-    { label: "Bid AI review", icon: "◎" },
-  ],
-  ADMIN: [
-    { label: "Users", icon: "♙" },
-    { label: "Audit logs", icon: "◷" },
-    { label: "Tenders", icon: "▤" },
-    { label: "Bid opening", icon: "⌑" },
-    { label: "Evaluations", icon: "✓" },
-    { label: "Awards", icon: "★" },
-    { label: "Documents", icon: "▧" },
-    { label: "AI analyzer", icon: "✧" },
-    { label: "Bid AI review", icon: "◎" },
-  ],
+  BUYER: standardSections,
+  BIDDER: standardSections,
+  ADMIN: adminSections,
 };
 
 export function roleName(role: UserRole) {
-  return role === "BIDDER" ? "Vendor" : role.charAt(0) + role.slice(1).toLowerCase();
+  return role === "ADMIN" ? "Admin" : "Workspace";
 }
 
 type Props = {
@@ -47,11 +47,11 @@ type Props = {
 };
 
 export default function WorkspaceNavigation({ role, activeSection, onSelect }: Props) {
-  const label = roleName(role);
+  const sections = role === "ADMIN" ? adminSections : standardSections;
 
   return (
-    <nav aria-label={`${label} workspace navigation`} className={styles.navigation}>
-      {workspaceSections[role].map((item) => (
+    <nav aria-label={`${role === "ADMIN" ? "Admin" : "Workspace"} navigation`} className={styles.navigation}>
+      {sections.map((item) => (
         <button
           aria-current={activeSection === item.label ? "page" : undefined}
           className={`${styles.navItem} ${activeSection === item.label ? styles.navItemActive : ""}`}

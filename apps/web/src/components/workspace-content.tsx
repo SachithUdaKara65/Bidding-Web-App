@@ -209,8 +209,6 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
     try {
       if (section === "Overview" && role === "ADMIN") {
         setData(await apiRequest<Stats>("/admin/stats"));
-      } else if (section === "Overview" && role === "BIDDER") {
-        setData(await apiRequest<Bid[]>("/bids/my-bids"));
       } else if (section === "Tenders" || section === "Browse tenders") {
         setData(await apiRequest<ListResponse<Tender>>(`/tenders${queryString({ search: appliedSearch, limit: 50 })}`));
       } else if (section === "My tenders" && organizationId) {
@@ -234,7 +232,7 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
   useEffect(() => {
     if (section === "Tenders" || section === "Browse tenders" || section === "My tenders" ||
         section === "My bids" || section === "Users" || section === "Audit logs" ||
-        section === "Organization" || (section === "Overview" && role !== "BUYER")) {
+        section === "Organization" || (section === "Overview" && role === "ADMIN")) {
       void loadData();
     }
   }, [loadData, section]);
@@ -298,28 +296,13 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
 
   function sectionContent() {
     if (section === "Overview") {
-      if (role === "BUYER") return null;
       if (role === "ADMIN" && data && !Array.isArray(data)) {
         return <Panel title="Platform overview" description="Live statistics from the administration API."><MetricGrid values={data as Stats} /></Panel>;
       }
-      if (role === "BIDDER" && Array.isArray(data)) {
-        const bids = data as Bid[];
-        return (
-          <Panel title="Your bids" description="Latest bid activity from your account.">
-            {bids.length ? (
-              <div className={styles.recordList}>
-                {bids.map((bid) => (
-                  <article className={styles.record} key={bid.id}>
-                    <div><h3>Bid {bid.id.slice(0, 8)}</h3><p>Tender {bid.tenderId}</p></div>
-                    <span className={styles.status}>{bid.status.replace(/_/g, " ")}</span>
-                  </article>
-                ))}
-              </div>
-            ) : <EmptyState>You have not submitted any bids yet.</EmptyState>}
-          </Panel>
-        );
+      if (role === "ADMIN") {
+        return <Panel title="Welcome to your workspace" description="Use the navigation to manage your procurement activity."><p className={styles.helpText}>Your workspace is connected to the procurement API. Choose a section to load live records and perform actions.</p></Panel>;
       }
-      return <Panel title="Welcome to your workspace" description="Use the navigation to manage your procurement activity."><p className={styles.helpText}>Your workspace is connected to the procurement API. Choose a section to load live records and perform actions.</p></Panel>;
+      return null;
     }
 
     if (section === "Tenders" || section === "Browse tenders" || section === "My tenders") {
@@ -369,7 +352,7 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
             loading={loading}
             loadingMessage="Loading tenders…"
             render={(tender) => {
-              const action = role === "BIDDER" && tender.status === "OPEN_FOR_BIDDING"
+              const action = (section === "Tenders" || section === "Browse tenders") && tender.status === "OPEN_FOR_BIDDING"
                 ? <button className={styles.secondaryButton} onClick={() => setSelectedTender(tender)} type="button">Submit bid</button>
                 : section === "My tenders" && tender.status === "DRAFT"
                   ? <button className={styles.secondaryButton} onClick={() => void apiRequest<Tender>(`/tenders/${tender.id}/publish`, { method: "PATCH" }).then(() => { setNotice({ kind: "success", text: "Tender published for bidding." }); reload(); }).catch((error: unknown) => setNotice({ kind: "error", text: messageFrom(error) }))} type="button">Publish</button>
@@ -485,7 +468,7 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
             {organization && <p className={styles.helpText}>Current organization: <strong>{organization.name}</strong> · {organization.type} · ID {organization.id} · Registration {organization.registrationNumber}</p>}
             {organizationIdField()}
             <FormField label="Organization name"><input defaultValue={organization?.name} minLength={2} name="name" required /></FormField>
-            {!organizationId && <><FormField label="Registration number"><input name="registrationNumber" onChange={(event) => setRegistrationNumber(event.target.value)} required value={registrationNumber} /></FormField><FormField label="Organization type"><select defaultValue={role === "BIDDER" ? "VENDOR" : "BUYER"} name="type"><option value="BUYER">Buyer</option><option value="VENDOR">Vendor</option></select></FormField><FormField label="Description"><textarea minLength={10} name="description" required rows={3} /></FormField></>}
+            {!organizationId && <><FormField label="Registration number"><input name="registrationNumber" onChange={(event) => setRegistrationNumber(event.target.value)} required value={registrationNumber} /></FormField><FormField label="Organization type"><select defaultValue="BUYER" name="type"><option value="BUYER">Buyer</option><option value="VENDOR">Vendor</option></select></FormField><FormField label="Description"><textarea minLength={10} name="description" required rows={3} /></FormField></>}
             <FormField label="Address"><input defaultValue={organization?.address ?? ""} name="address" /></FormField>
             <SubmitButton disabled={!organizationId && !registrationNumber}>{organizationId ? "Update organization" : "Create organization"}</SubmitButton>
           </form>
@@ -683,15 +666,15 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
       return <Panel title="AI bid review" description="Evaluate compliance and eligibility using the configured AI service."><form className={styles.formGrid} onSubmit={(event) => void runAction(event, (values) => apiRequest(`/bid-compliance/bids/${String(values.get("bidId"))}/check`, { method: "POST", body: JSON.stringify({ tenderRequirements: JSON.parse(String(values.get("requirements"))) as unknown, bidDocumentText: values.get("documentText") }) }), () => "Compliance check completed.")}><FormField label="Bid ID"><input name="bidId" required /></FormField><FormField label="Tender requirements (JSON array)"><textarea defaultValue={'[{"name":"Experience","description":"At least five years of relevant experience","mandatory":true}]'} name="requirements" required rows={4} /></FormField><FormField label="Bid document text"><textarea name="documentText" required rows={5} /></FormField><SubmitButton>Check compliance</SubmitButton></form><form className={styles.formGrid} onSubmit={(event) => void runAction(event, (values) => apiRequest(`/tender-eligibility/bids/${String(values.get("bidId"))}/assess`, { method: "POST", body: JSON.stringify({ eligibilityRequirements: JSON.parse(String(values.get("requirements"))) as unknown, bidderProfile: JSON.parse(String(values.get("profile"))) as unknown, bidDocumentText: values.get("documentText") }) }), () => "Eligibility assessment completed.")}><h3>Eligibility and risk</h3><FormField label="Bid ID"><input name="bidId" required /></FormField><FormField label="Eligibility requirements (JSON array)"><textarea defaultValue={'[{"name":"Registration","description":"Valid business registration","mandatory":true}]'} name="requirements" required rows={3} /></FormField><FormField label="Bidder profile (JSON object)"><textarea defaultValue="{}" name="profile" required rows={2} /></FormField><FormField label="Bid document text"><textarea name="documentText" required rows={4} /></FormField><SubmitButton>Assess eligibility</SubmitButton></form>{data !== null && <pre className={styles.jsonResult}>{JSON.stringify(data, null, 2)}</pre>}</Panel>;
     }
 
-    return <Panel title={section}><EmptyState>This section is not available for your account role.</EmptyState></Panel>;
+    return <Panel title={section}><EmptyState>This section is not available.</EmptyState></Panel>;
   }
 
   return (
-    <div className={`${styles.content} ${section === "Overview" ? styles.overviewWithHero : ""} ${section === "Overview" && role === "BUYER" && !organizationId ? styles.organizationPrompt : ""}`}>
+    <div className={`${styles.content} ${section === "Overview" ? styles.overviewWithHero : ""} ${section === "Overview" && role !== "ADMIN" && !organizationId ? styles.organizationPrompt : ""}`}>
       <WorkspacePageHeader
-        eyebrow={role === "BUYER" && section === "Overview" ? "" : `${role.replace("BIDDER", "VENDOR")} WORKSPACE`}
+        eyebrow={role === "ADMIN" ? "ADMIN WORKSPACE" : section === "Overview" ? "" : "WORKSPACE"}
         title={section === "Overview" ? `Welcome, ${user.firstName}` : section}
-        description={role === "BUYER" && section === "Overview" ? "" : "Manage your procurement activity from one place."}
+        description={section === "Overview" && role !== "ADMIN" ? "" : "Manage your procurement activity from one place."}
         actions={<button className={`${styles.secondaryButton} ${section === "Create tender" ? styles.createTenderBackButton : ""}`} onClick={onBack} type="button">← Back</button>}
       />
       {noticeBlock()}
@@ -714,7 +697,7 @@ export default function WorkspaceContent({ section, role, user, onBack, onSelect
         <WorkspaceLoadingState>Loading from API…</WorkspaceLoadingState>
       )}
       {sectionContent()}
-      {role === "BUYER" && section === "Overview" && (
+      {role !== "ADMIN" && section === "Overview" && (
         <div className={styles.overviewActions}>
           <button
             className={styles.overviewAction}

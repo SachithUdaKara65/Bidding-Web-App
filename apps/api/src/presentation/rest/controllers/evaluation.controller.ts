@@ -18,21 +18,18 @@ import {
 import { SubmitEvaluationUseCase } from '../../../application/use-cases/bids/submit-evaluation.use-case';
 import { GetTenderEvaluationSummaryUseCase } from '../../../application/use-cases/bids/get-tender-evaluation-summary.use-case';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
-import { RolesGuard } from '../guards/roles.guard';
-import { Roles } from '../decorators/roles.decorator';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { ZodValidationPipe } from '../pipes/zod-validation.pipe';
 import { submitEvaluationSchema, SubmitEvaluationInput } from '@procurement/shared-validation';
 import {
   BidEvaluationDto,
   TenderEvaluationSummaryDto,
-  UserRole,
   JwtPayload,
 } from '@procurement/shared-types';
 
 @ApiTags('Evaluations')
 @Controller()
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
 export class EvaluationController {
   constructor(
@@ -41,7 +38,6 @@ export class EvaluationController {
   ) {}
 
   @Post('bids/:bidId/evaluations')
-  @Roles(UserRole.BUYER, UserRole.ADMIN)
   @ApiOperation({ summary: 'Submit a technical and financial evaluation score for an opened bid (Buyer committee members only)' })
   @ApiParam({ name: 'bidId', description: 'Bid UUID' })
   @ApiBody({
@@ -69,7 +65,6 @@ export class EvaluationController {
   }
 
   @Get('tenders/:tenderId/evaluations')
-  @Roles(UserRole.BUYER, UserRole.ADMIN)
   @ApiOperation({ summary: 'Retrieve ranked bid evaluation summary for a tender (Buyer organization only)' })
   @ApiParam({ name: 'tenderId', description: 'Tender UUID' })
   @ApiResponse({ status: 200, description: 'Evaluation summary with all bids ranked by composite score' })

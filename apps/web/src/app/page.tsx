@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { apiRequest, saveSession, type Session, type UserRole } from "@/lib/api";
+import { apiRequest, saveSession, type Session } from "@/lib/api";
 
 type Language = "en" | "si";
 type AuthMode = "login" | "register";
@@ -248,8 +248,10 @@ export default function HomePage() {
         body: JSON.stringify(
           authMode === "register"
             ? {
-                ...payload,
-                role: payload.role as UserRole,
+                email: payload.email,
+                password: payload.password,
+                firstName: payload.firstName,
+                lastName: payload.lastName,
               }
             : { email: payload.email, password: payload.password },
         ),
@@ -537,12 +539,6 @@ export default function HomePage() {
                 <>
                   <label>First name<input type="text" name="firstName" autoComplete="given-name" required /></label>
                   <label>Last name<input type="text" name="lastName" autoComplete="family-name" required /></label>
-                  <label>Account type
-                    <select name="role" defaultValue="BUYER" required>
-                      <option value="BUYER">Buyer</option>
-                      <option value="BIDDER">Vendor</option>
-                    </select>
-                  </label>
                 </>
               )}
               <label>{t.email}<input type="email" name="email" autoComplete="email" required /></label>
