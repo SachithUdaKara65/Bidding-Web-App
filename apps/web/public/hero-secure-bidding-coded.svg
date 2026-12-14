@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="phone" x1="1090" y1="170" x2="1370" y2="800" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#17335f"/>
+      <stop offset="1" stop-color="#0b1c39"/>
+    </linearGradient>
+    <linearGradient id="boxTop" x1="700" y1="600" x2="1010" y2="700" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4c75c8"/>
+      <stop offset="1" stop-color="#31569f"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffd05a"/>
+      <stop offset="1" stop-color="#ef9a14"/>
+    </linearGradient>
+    <filter id="shadow" x="620" y="115" width="1020" height="790" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="19"/>
+      <feOffset dy="16"/>
+      <feColorMatrix values="0 0 0 0 0.04 0 0 0 0 0.08 0 0 0 0 0.16 0 0 0 .22 0"/>
+      <feBlend in2="SourceGraphic" result="shadowed"/>
+      <feComposite in="shadowed" in2="SourceGraphic" operator="over"/>
+    </filter>
+  </defs>
+  <circle cx="1160" cy="480" r="330" fill="#fff" fill-opacity=".08"/>
+  <circle cx="1160" cy="480" r="366" stroke="#d6dfef" stroke-opacity=".42" stroke-width="2" stroke-dasharray="3 12"/>
+  <circle cx="1160" cy="480" r="288" stroke="#d6dfef" stroke-opacity=".36" stroke-width="2"/>
+  <circle cx="680" cy="185" r="7" fill="#bac5d8" fill-opacity=".8"/>
+  <circle cx="1512" cy="714" r="7" fill="#bac5d8" fill-opacity=".8"/>
+  <path d="M1490 174h34m-17-17v34M650 432h34m-17-17v34" stroke="#b6c2d7" stroke-width="4" stroke-linecap="round"/>
+  <g transform="rotate(-8 790 646)" filter="url(#shadow)">
+    <path d="m700 574 150-84 190 96-152 88-188-100Z" fill="url(#boxTop)"/>
+    <path d="m700 574 188 100v178L700 750V574Z" fill="#152e5d"/>
+    <path d="m888 674 152-88v180l-152 86V674Z" fill="#264b91"/>
+    <path d="m811 576 58 30 33-18-58-30-33 18Z" fill="#091a35"/>
+    <path d="M741 659 831 706M737 698l60 31M741 729l80 39" stroke="#7082aa" stroke-width="12" stroke-linecap="round" opacity=".8"/>
+    <path d="m744 766 68 35" stroke="#f0a121" stroke-width="14" stroke-linecap="round"/>
+    <rect x="925" y="722" width="82" height="40" rx="20" fill="#1b3974"/>
+    <path d="M956 741v-32a14 14 0 0 1 28 0v32" stroke="#fff" stroke-width="9"/>
+    <rect x="948" y="735" width="44" height="46" rx="11" fill="#fff"/>
+    <circle cx="970" cy="754" r="5" fill="#1b3974"/>
+    <path d="M970 758v9" stroke="#1b3974" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="1088" y="166" width="315" height="632" rx="66" fill="url(#phone)"/>
+    <rect x="1107" y="185" width="277" height="594" rx="48" fill="#fff"/>
+    <rect x="1192" y="204" width="106" height="22" rx="11" fill="#10264c"/>
+    <rect x="1136" y="252" width="152" height="17" rx="8.5" fill="#10264c"/>
+    <rect x="1136" y="281" width="112" height="12" rx="6" fill="#c6ceda"/>
+    <rect x="1134" y="322" width="222" height="178" rx="24" fill="#f3f5f9"/>
+    <circle cx="1245" cy="411" r="51" stroke="#dfe4ec" stroke-width="16"/>
+    <path d="M1245 360a51 51 0 0 1 49 37" stroke="#426dff" stroke-width="16" stroke-linecap="round"/>
+    <path d="M1294 397a51 51 0 0 1-87 48" stroke="#426dff" stroke-width="16" stroke-linecap="round"/>
+    <rect x="1212" y="394" width="66" height="14" rx="7" fill="#c2cad8"/>
+    <rect x="1200" y="418" width="90" height="20" rx="10" fill="#10264c"/>
+    <rect x="1134" y="522" width="222" height="63" rx="18" stroke="#d8dfeb" stroke-width="4"/>
+    <rect x="1156" y="545" width="112" height="16" rx="8" fill="#10264c"/>
+    <rect x="1134" y="602" width="222" height="68" rx="34" fill="url(#amber)"/>
+    <text x="1190" y="644" fill="#10264c" font-family="Arial,sans-serif" font-size="21" font-weight="800">Place bid</text>
+    <rect x="1134" y="686" width="222" height="72" rx="20" fill="#f3f5f9"/>
+    <circle cx="1168" cy="722" r="15" fill="#426dff"/>
+    <rect x="1196" y="714" width="122" height="14" rx="7" fill="#c6ceda"/>
+    <circle cx="1168" cy="747" r="10" fill="#efa92e"/>
+    <rect x="1196" y="741" width="102" height="12" rx="6" fill="#c6ceda"/>
+  </g>
+  <g transform="rotate(-9 970 388)" filter="url(#shadow)">
+    <rect x="696" y="350" width="188" height="68" rx="34" fill="#fff"/>
+    <circle cx="733" cy="384" r="21" fill="#27a773"/>
+    <path d="m723 384 7 7 14-16" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="766" y="391" fill="#172b50" font-family="Arial,sans-serif" font-size="17" font-weight="700">Sealed bid sent</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="1350" y="376" width="194" height="134" rx="24" fill="#fff"/>
+    <rect x="1374" y="399" width="84" height="12" rx="6" fill="#c6ceda"/>
+    <rect x="1374" y="457" width="24" height="31" rx="7" fill="#c5ccda"/>
+    <rect x="1409" y="439" width="24" height="49" rx="7" fill="#b9c3d5"/>
+    <rect x="1444" y="419" width="24" height="69" rx="7" fill="#426dff"/>
+    <rect x="1479" y="402" width="24" height="86" rx="7" fill="#efa92e"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="1246" y="812" width="300" height="70" rx="35" fill="#fff"/>
+    <path d="m1282 833 20-9 20 9v20c0 12-10 22-20 27-10-5-20-15-20-27v-20Z" fill="#214889"/>
+    <path d="m1292 852 7 7 14-17" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1335" y="856" fill="#172b50" font-family="Arial,sans-serif" font-size="17" font-weight="700">Compliance checked</text>
+  </g>
+</svg>
