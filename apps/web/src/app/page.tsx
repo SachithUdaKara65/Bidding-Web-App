@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { apiRequest, saveSession, type Session, type UserRole } from "@/lib/api";
+import { apiRequest, getSession, logoutSession, saveSession, type Session } from "@/lib/api";
 
 type Language = "en" | "si";
 type AuthMode = "login" | "register";
 type WorkflowCounts = {
-  tenders: number;
+  items: number;
   bids: number;
-  evaluations: number;
-  awards: number;
+  activeAuctions: number;
+  soldItems: number;
 };
 
 const heroImages = ["/hero-tender.png", "/hero-secure-bidding.png"];
@@ -30,94 +30,94 @@ const copy = {
   en: {
     auctions: "Auctions", sell: "Sell an item", signIn: "Sign in", browse: "Explore live bids", kicker: "BID ON MORE THAN JUST VEHICLES",
     title: "Bid on what matters to you.",
-    workflowLabel: "Tender workflow",
+    workflowLabel: "Live auction activity",
     workflowSteps: [
-      { key: "tenders", label: "Publish tenders" },
-      { key: "bids", label: "Submit bids" },
-      { key: "evaluations", label: "Evaluate offers" },
-      { key: "awards", label: "Award contracts" },
+      { key: "items", label: "List items" },
+      { key: "bids", label: "Live bids placed" },
+      { key: "activeAuctions", label: "Active auctions" },
+      { key: "soldItems", label: "Items sold" },
     ],
-    workflowUnavailable: "Live workflow totals are temporarily unavailable.",
-    capabilities: ["TENDER PUBLISHING", "SECURE BID SUBMISSION", "DOCUMENT MANAGEMENT", "BID EVALUATION", "AWARD DECISIONS", "AI ASSISTANCE"],
-    featureTitle: "A better way to move from tender to award.",
+    workflowUnavailable: "Live auction totals are temporarily unavailable.",
+    capabilities: ["LIVE WEBSOCKET BIDDING", "INSTANT OUTBID UPDATES", "BUY NOW OPTION", "ANTI-SNIPE EXTENSION", "SELLER DASHBOARD", "VERIFIED ACCOUNTS"],
+    featureTitle: "A better way to list, bid, and win goods.",
     benefitsTitle: "What you get here.",
     benefits: [
-      { title: "Better opportunities", description: "Browse current tenders and find the opportunities that fit your business." },
-      { title: "Confident bidding", description: "Review requirements and submit bids securely before the deadline." },
-      { title: "Less paperwork", description: "Keep tender documents, bid files, and status updates organized in one place." },
-      { title: "Helpful AI support", description: "Get guidance on eligibility and tender requirements while you prepare." },
+      { title: "Better finds", description: "Browse live auctions across vehicles, electronics, household goods, and more." },
+      { title: "Real-time bidding", description: "Watch bids update live via WebSockets with automatic anti-snipe protection." },
+      { title: "Buy or sell", description: "Use one account to both list your own items and bid on others." },
+      { title: "Instant Buy Now", description: "Skip waiting and claim eligible items immediately at the Buy Now price." },
     ],
     featureSteps: [
       {
         index: "01 / DISCOVER",
-        title: "Find the right opportunity",
-        description: "Search active tenders by title or category. Review the scope, buyer, and submission deadline before deciding to bid.",
-        link: "Explore tenders",
-        href: "/tenders",
+        title: "Find the right item",
+        description: "Search active auctions by title, category, or condition. Check the current highest bid and countdown before bidding.",
+        link: "Explore auctions",
+        href: "/auctions",
         details: [],
       },
     ],
     nextFeature: {
-      index: "02 / PREPARE",
-      title: "Submit a complete bid",
-      description: "Check tender requirements, organize supporting documents, and submit your offer securely before the deadline.",
-      link: "Start as a vendor",
+      index: "02 / BID OR SELL",
+      title: "Place live bids or list goods",
+      description: "Join any live auction room to place bids in real time, or publish your own item for buyers to bid on.",
+      link: "Open your dashboard",
       href: "/dashboard",
       details: [],
     },
     intro: "Find vehicles, electronics, household essentials, lifestyle items, and land in one trusted marketplace. Discover it, bid on it, own it.",
     current: "Current bid", bids: "bids", ends: "Ends in", activity: "Recent activity", sold: "SOLD",
     closes: "Live auction", featured: "Featured auctions", view: "View all auctions", bidNow: "Bid now",
-    language: "සිංහල", getStarted: "Get started", ctaTitle: "Ready to place your bid?", ctaDescription: "Explore current tenders and submit an offer that stands out.", ctaAction: "Browse tenders", footerCtaTitle: "Find your next opportunity", footerCtaAction: "Explore tenders", footerDescription: "A trusted marketplace for discovering, bidding, and owning what matters to you.", marketplace: "Marketplace",
+    language: "සිංහල", getStarted: "Get started", ctaTitle: "Ready to place your bid?", ctaDescription: "Explore live auctions and win the goods you want.", ctaAction: "Browse auctions", footerCtaTitle: "Find your next great deal", footerCtaAction: "Explore auctions", footerDescription: "A trusted marketplace for discovering, bidding, and owning what matters to you.", marketplace: "Marketplace",
     company: "Company", support: "Support", categories: "Categories", about: "About us", contact: "Contact us", help: "Help center",
     vehicles: "Vehicles", electronics: "Electronics", household: "Household", lifestyle: "Lifestyle", land: "Land", rights: "All rights reserved.",
-    login: "Log in", register: "Register", welcomeBack: "Welcome back", createAccount: "Create your account", name: "Full name", email: "Email address", password: "Password", continueLogin: "Log in", continueRegister: "Create account", noAccount: "New to TenderLK?", haveAccount: "Already have an account?", close: "Close",
+    login: "Log in", register: "Register", welcomeBack: "Welcome back", createAccount: "Create your account", name: "Full name", email: "Email address", password: "Password", continueLogin: "Log in", continueRegister: "Create account", noAccount: "New to Bidly?", haveAccount: "Already have an account?", close: "Close",
   },
   si: {
     auctions: "වෙන්දේසි", sell: "භාණ්ඩයක් විකිණීම", signIn: "ඇතුළු වන්න", browse: "සජීවී ලංසු සොයන්න", kicker: "වාහනවලට පමණක් සීමා නොවූ ලංසු",
     title: "ඔබට වැදගත් දේ සඳහා ලංසු තබන්න.",
-    workflowLabel: "ටෙන්ඩර් ක්‍රියාවලිය",
+    workflowLabel: "සජීවී වෙන්දේසි ක්‍රියාවලිය",
     workflowSteps: [
-      { key: "tenders", label: "ටෙන්ඩර් ප්‍රකාශ කරන්න" },
-      { key: "bids", label: "ලංසු ඉදිරිපත් කරන්න" },
-      { key: "evaluations", label: "යෝජනා ඇගයීම" },
-      { key: "awards", label: "කොන්ත්‍රාත් ප්‍රදානය" },
+      { key: "items", label: "භාණ්ඩ ලැයිස්තුගත කරන්න" },
+      { key: "bids", label: "සජීවී ලංසු තබන්න" },
+      { key: "activeAuctions", label: "සක්‍රීය වෙන්දේසි" },
+      { key: "soldItems", label: "විකුණූ භාණ්ඩ" },
     ],
     workflowUnavailable: "සජීවී දත්ත තාවකාලිකව ලබාගත නොහැක.",
-    capabilities: ["ටෙන්ඩර් ප්‍රකාශනය", "ආරක්ෂිත ලංසු", "ලේඛන කළමනාකරණය", "ලංසු ඇගයීම", "කොන්ත්‍රාත් ප්‍රදාන", "AI සහාය"],
-    featureTitle: "ටෙන්ඩරයේ සිට ප්‍රදානය දක්වා වඩා හොඳ මඟක්.",
+    capabilities: ["සජීවී ලංසු", "ක්ෂණික යාවත්කාලීන", "Buy Now පහසුකම", "කාලය දිගු කිරීමේ ආරක්ෂාව", "විකුණුම් පුවරුව", "තහවුරු කළ ගිණුම්"],
+    featureTitle: "භාණ්ඩ විකිණීමට සහ ලංසු තැබීමට වඩා හොඳ මඟක්.",
     benefitsTitle: "ඔබට මෙහි ලැබෙන්නේ.",
     benefits: [
-      { title: "වඩා හොඳ අවස්ථා", description: "ඔබේ ව්‍යාපාරයට ගැළපෙන වත්මන් ටෙන්ඩර් සොයාගන්න." },
-      { title: "විශ්වාසයෙන් ලංසු තබන්න", description: "අවශ්‍යතා සමාලෝචනය කර අවසන් දිනයට පෙර ආරක්ෂිතව ලංසු ඉදිරිපත් කරන්න." },
-      { title: "ලේඛන පහසුවෙන්", description: "ටෙන්ඩර් ලේඛන, ලංසු ගොනු සහ තත්ත්ව යාවත්කාලීන එකම තැනක තබාගන්න." },
-      { title: "AI සහාය", description: "සූදානම් වන අතරතුර සුදුසුකම් සහ ටෙන්ඩර් අවශ්‍යතා පිළිබඳ මඟපෙන්වීම ලබාගන්න." },
+      { title: "වඩා හොඳ භාණ්ඩ", description: "වාහන, ඉලෙක්ට්‍රොනික, ගෘහ භාණ්ඩ සහ තවත් දේ සඳහා සජීවී වෙන්දේසි බලන්න." },
+      { title: "සජීවී ලංසු තැබීම", description: "WebSockets හරහා ක්ෂණිකව ලංසු යාවත්කාලීන වන ආකාරය බලන්න." },
+      { title: "විකිණීම සහ මිලදී ගැනීම", description: "එකම ගිණුමකින් භාණ්ඩ විකිණීමටත් ලංසු තැබීමටත් හැකිය." },
+      { title: "ක්ෂණික මිලදී ගැනීම", description: "Buy Now මිලට භාණ්ඩ ක්ෂණිකව මිලදී ගන්න." },
     ],
     featureSteps: [
       {
         index: "01 / සොයන්න",
-        title: "ඔබට ගැළපෙන අවස්ථාව සොයාගන්න",
-        description: "මාතෘකාව හෝ කාණ්ඩය අනුව සක්‍රීය ටෙන්ඩර් සොයන්න. ලංසු තැබීමට පෙර විෂය පථය, ගැනුම්කරු සහ අවසන් දිනය බලන්න.",
-        link: "ටෙන්ඩර් ගවේෂණය කරන්න",
-        href: "/tenders",
+        title: "ඔබට ගැළපෙන භාණ්ඩය සොයාගන්න",
+        description: "මාතෘකාව හෝ කාණ්ඩය අනුව සක්‍රීය වෙන්දේසි සොයන්න. වත්මන් ලංසුව සහ අවසන් වේලාව බලන්න.",
+        link: "වෙන්දේසි ගවේෂණය කරන්න",
+        href: "/auctions",
         details: [],
       },
     ],
     nextFeature: {
-      index: "02 / සූදානම් වන්න",
-      title: "සම්පූර්ණ ලංසුවක් ඉදිරිපත් කරන්න",
-      description: "ටෙන්ඩර් අවශ්‍යතා පරීක්ෂා කර, අදාළ ලේඛන සූදානම් කර, අවසන් දිනයට පෙර ඔබේ යෝජනාව ආරක්ෂිතව ඉදිරිපත් කරන්න.",
-      link: "වෙළෙන්දෙකු ලෙස ආරම්භ කරන්න",
+      index: "02 / ලංසු හෝ විකිණීම",
+      title: "සජීවීව ලංසු තබන්න හෝ භාණ්ඩයක් විකුණන්න",
+      description: "සජීවී වෙන්දේසියකට එක්වී ලංසු තබන්න, නැතහොත් ඔබේ භාණ්ඩයක් විකිණීමට පළ කරන්න.",
+      link: "පුවරුව විවෘත කරන්න",
       href: "/dashboard",
       details: [],
     },
     intro: "වාහන, ඉලෙක්ට්‍රොනික භාණ්ඩ, ගෘහ උපකරණ, ජීවන රටා භාණ්ඩ සහ ඉඩම් එකම විශ්වාසදායක වෙළඳපොළකින් සොයාගන්න. සොයන්න, ලංසු තබන්න, හිමිකරගන්න.",
     current: "වත්මන් ලංසුව", bids: "ලංසු", ends: "අවසන් වීමට", activity: "මෑත ක්‍රියාකාරකම්", sold: "විකුණන ලදී",
     closes: "සජීවී වෙන්දේසිය", featured: "විශේෂ වෙන්දේසි", view: "සියලුම වෙන්දේසි බලන්න", bidNow: "දැන් ලංසු තබන්න",
-    language: "English", getStarted: "ආරම්භ කරන්න", ctaTitle: "ඔබේ ලංසුව ඉදිරිපත් කිරීමට සූදානම්ද?", ctaDescription: "වත්මන් ටෙන්ඩර් ගවේෂණය කර ඔබේ යෝජනාව ඉදිරිපත් කරන්න.", ctaAction: "ටෙන්ඩර් සොයන්න", footerCtaTitle: "ඔබේ මීළඟ අවස්ථාව සොයාගන්න", footerCtaAction: "ටෙන්ඩර් ගවේෂණය කරන්න", footerDescription: "ඔබට වැදගත් දේ සොයාගැනීමට, ලංසු තැබීමට සහ හිමිකරගැනීමට විශ්වාසදායක වෙළඳපොළක්.", marketplace: "වෙළඳපොළ",
+    language: "English", getStarted: "ආරම්භ කරන්න", ctaTitle: "ඔබේ ලංසුව ඉදිරිපත් කිරීමට සූදානම්ද?", ctaDescription: "සජීවී වෙන්දේසි ගවේෂණය කර ඔබ කැමති භාණ්ඩ දිනාගන්න.", ctaAction: "වෙන්දේසි සොයන්න", footerCtaTitle: "ඔබේ මීළඟ අවස්ථාව සොයාගන්න", footerCtaAction: "වෙන්දේසි ගවේෂණය කරන්න", footerDescription: "ඔබට වැදගත් දේ සොයාගැනීමට, ලංසු තැබීමට සහ හිමිකරගැනීමට විශ්වාසදායක වෙළඳපොළක්.", marketplace: "වෙළඳපොළ",
     company: "සමාගම", support: "සහාය", categories: "කාණ්ඩ", about: "අප ගැන", contact: "අප හා සම්බන්ධ වන්න", help: "උදවු මධ්‍යස්ථානය",
     vehicles: "වාහන", electronics: "ඉලෙක්ට්‍රොනික", household: "ගෘහ භාණ්ඩ", lifestyle: "ජීවන රටාව", land: "ඉඩම්", rights: "සියලුම හිමිකම් ඇවිරිණි.",
-    login: "ඇතුළු වන්න", register: "ලියාපදිංචි වන්න", welcomeBack: "නැවත සාදරයෙන් පිළිගනිමු", createAccount: "ඔබේ ගිණුම සාදන්න", name: "සම්පූර්ණ නම", email: "විද්‍යුත් තැපෑල", password: "මුරපදය", continueLogin: "ඇතුළු වන්න", continueRegister: "ගිණුම සාදන්න", noAccount: "TenderLK වෙත අලුත්ද?", haveAccount: "දැනටමත් ගිණුමක් තිබේද?", close: "වසන්න",
+    login: "ඇතුළු වන්න", register: "ලියාපදිංචි වන්න", welcomeBack: "නැවත සාදරයෙන් පිළිගනිමු", createAccount: "ඔබේ ගිණුම සාදන්න", name: "සම්පූර්ණ නම", email: "විද්‍යුත් තැපෑල", password: "මුරපදය", continueLogin: "ඇතුළු වන්න", continueRegister: "ගිණුම සාදන්න", noAccount: "Bidly වෙත අලුත්ද?", haveAccount: "දැනටමත් ගිණුමක් තිබේද?", close: "වසන්න",
   },
 } as const;
 
@@ -149,6 +149,7 @@ export default function HomePage() {
   const [authError, setAuthError] = useState("");
   const [authSubmitting, setAuthSubmitting] = useState(false);
   const [activeHeroImage, setActiveHeroImage] = useState(0);
+  const [session, setSession] = useState<Session | null>(null);
   const [workflowCounts, setWorkflowCounts] = useState<WorkflowCounts | null>(null);
   const [workflowError, setWorkflowError] = useState("");
   const [showNextFeature, setShowNextFeature] = useState(false);
@@ -157,6 +158,7 @@ export default function HomePage() {
   const t = copy[language];
 
   useEffect(() => {
+    setSession(getSession());
     const saved = window.localStorage.getItem("bidly-language");
     if (saved === "en" || saved === "si") setLanguage(saved);
     if (window.localStorage.getItem("bidly-pending-bid-url")) setAuthMode("login");
@@ -248,15 +250,17 @@ export default function HomePage() {
         body: JSON.stringify(
           authMode === "register"
             ? {
-                ...payload,
-                role: payload.role as UserRole,
+                email: payload.email,
+                password: payload.password,
+                firstName: payload.firstName,
+                lastName: payload.lastName,
               }
             : { email: payload.email, password: payload.password },
         ),
       });
       saveSession(session);
       const pendingBidUrl = window.localStorage.getItem("bidly-pending-bid-url");
-      if (pendingBidUrl?.startsWith("/tenders/") && pendingBidUrl.includes("/bid")) {
+      if (pendingBidUrl?.startsWith("/auctions/")) {
         window.localStorage.removeItem("bidly-pending-bid-url");
         window.location.assign(pendingBidUrl);
         return;
@@ -275,20 +279,35 @@ export default function HomePage() {
         <nav className="auction-utility-nav" aria-label="Utility navigation">
           <div className="auction-utility-inner">
             <div className="auction-utility-links">
-              <a className="auction-utility-brand" href="/">TenderLK</a>
-              <a href="/tenders">{t.auctions}</a>
+              <a className="auction-utility-brand" href="/">Bidly</a>
+              <a href="/auctions">{t.auctions}</a>
               <a href="/dashboard">Workspace</a>
             </div>
             <div className="auction-utility-actions">
-              <button type="button" onClick={() => { setAuthError(""); setAuthMode("login"); }}>{t.signIn}</button>
+              {session ? (
+                <>
+                  <a href="/dashboard">{session.user.firstName}</a>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await logoutSession();
+                      setSession(null);
+                    }}
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <button type="button" onClick={() => { setAuthError(""); setAuthMode("login"); }}>{t.signIn}</button>
+              )}
               <button className="auction-language" type="button" onClick={switchLanguage}>EN / සිං</button>
             </div>
           </div>
         </nav>
         <nav className="auction-nav container" aria-label="Main navigation">
-          <a className="auction-logo" href="/">TenderLK</a>
+          <a className="auction-logo" href="/">Bidly</a>
           <div className="auction-nav-links">
-            <a href="/tenders">{t.auctions}</a>
+            <a href="/auctions">{t.auctions}</a>
             <button type="button" onClick={() => { setAuthError(""); setAuthMode("register"); }}>{t.sell}</button>
             <button className="auction-nav-cta" type="button" onClick={() => { setAuthError(""); setAuthMode("register"); }}>{t.getStarted} <ArrowIcon /></button>
           </div>
@@ -499,13 +518,13 @@ export default function HomePage() {
           <h2 id="marketplace-bottom-cta-title">{t.ctaTitle}</h2>
           <p>{t.ctaDescription}</p>
         </div>
-        <a href="/tenders">{t.ctaAction}<ArrowIcon /></a>
+        <a href="/auctions">{t.ctaAction}<ArrowIcon /></a>
       </section>
       <footer className="auction-footer">
         <div className="footer-panel">
           <div className="container footer-newsletter">
             <h2>{t.footerCtaTitle}</h2>
-            <a className="footer-action" href="/tenders">{t.footerCtaAction}<span><ArrowIcon /></span></a>
+            <a className="footer-action" href="/auctions">{t.footerCtaAction}<span><ArrowIcon /></span></a>
           </div>
           <div className="container footer-main">
             <div className="footer-column"><h3>{t.marketplace}</h3><a href="#vehicles">{t.vehicles}</a><a href="#electronics">{t.electronics}</a><a href="#household">{t.household}</a><a href="#lifestyle">{t.lifestyle}</a><a href="#land">{t.land}</a></div>
@@ -517,12 +536,12 @@ export default function HomePage() {
           </div>
           <div className="container footer-brand-row">
             <div className="footer-brand">
-              <a className="auction-logo" href="/">TenderLK</a>
+              <a className="auction-logo" href="/">Bidly</a>
               <p>{t.footerDescription}</p>
             </div>
-            <div className="footer-trust-list"><span>SECURE BIDDING</span><span>AI ASSISTANCE</span><span>PUBLIC TENDERS</span></div>
+            <div className="footer-trust-list"><span>LIVE WEBSOCKET BIDDING</span><span>BUY NOW</span><span>GOODS AUCTIONS</span></div>
           </div>
-          <div className="container footer-bottom"><span>© 2026 TenderLK. {t.rights}</span><span>English · සිංහල</span></div>
+          <div className="container footer-bottom"><span>© 2026 Bidly. {t.rights}</span><span>English · සිංහල</span></div>
         </div>
       </footer>
       {authMode && (
@@ -537,12 +556,6 @@ export default function HomePage() {
                 <>
                   <label>First name<input type="text" name="firstName" autoComplete="given-name" required /></label>
                   <label>Last name<input type="text" name="lastName" autoComplete="family-name" required /></label>
-                  <label>Account type
-                    <select name="role" defaultValue="BUYER" required>
-                      <option value="BUYER">Buyer</option>
-                      <option value="BIDDER">Vendor</option>
-                    </select>
-                  </label>
                 </>
               )}
               <label>{t.email}<input type="email" name="email" autoComplete="email" required /></label>

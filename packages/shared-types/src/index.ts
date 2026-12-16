@@ -1,7 +1,6 @@
 // Modern TypeScript Enums (as const objects)
 export const UserRole = {
-  BUYER: 'BUYER',
-  BIDDER: 'BIDDER',
+  USER: 'USER',
   ADMIN: 'ADMIN',
 } as const;
 export type UserRole = (typeof UserRole)[keyof typeof UserRole];
@@ -13,32 +12,39 @@ export const UserStatus = {
 } as const;
 export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus];
 
-export const OrganizationType = {
-  BUYER: 'BUYER',
-  VENDOR: 'VENDOR',
+export const ItemCategory = {
+  VEHICLES: 'VEHICLES',
+  ELECTRONICS: 'ELECTRONICS',
+  HOUSEHOLD: 'HOUSEHOLD',
+  LIFESTYLE: 'LIFESTYLE',
+  LAND: 'LAND',
+  OTHER: 'OTHER',
 } as const;
-export type OrganizationType = (typeof OrganizationType)[keyof typeof OrganizationType];
+export type ItemCategory = (typeof ItemCategory)[keyof typeof ItemCategory];
 
-export const TenderStatus = {
+export const ItemCondition = {
+  NEW: 'NEW',
+  LIKE_NEW: 'LIKE_NEW',
+  USED: 'USED',
+  FOR_PARTS: 'FOR_PARTS',
+} as const;
+export type ItemCondition = (typeof ItemCondition)[keyof typeof ItemCondition];
+
+export const AuctionStatus = {
   DRAFT: 'DRAFT',
-  PUBLISHED: 'PUBLISHED',
-  OPEN_FOR_BIDDING: 'OPEN_FOR_BIDDING',
-  CLOSED: 'CLOSED',
-  UNDER_EVALUATION: 'UNDER_EVALUATION',
-  AWARDED: 'AWARDED',
+  ACTIVE: 'ACTIVE',
+  ENDED: 'ENDED',
+  SOLD: 'SOLD',
+  CANCELLED: 'CANCELLED',
+} as const;
+export type AuctionStatus = (typeof AuctionStatus)[keyof typeof AuctionStatus];
+
+export const OrderStatus = {
+  PENDING_PAYMENT: 'PENDING_PAYMENT',
   COMPLETED: 'COMPLETED',
   CANCELLED: 'CANCELLED',
 } as const;
-export type TenderStatus = (typeof TenderStatus)[keyof typeof TenderStatus];
-
-export const BidStatus = {
-  SUBMITTED: 'SUBMITTED',
-  UNDER_REVIEW: 'UNDER_REVIEW',
-  ACCEPTED: 'ACCEPTED',
-  REJECTED: 'REJECTED',
-  WITHDRAWN: 'WITHDRAWN',
-} as const;
-export type BidStatus = (typeof BidStatus)[keyof typeof BidStatus];
+export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
 
 // User & Auth Interfaces
 export interface UserDto {
@@ -69,7 +75,6 @@ export interface RegisterDto {
   password: string;
   firstName: string;
   lastName: string;
-  role: typeof UserRole.BUYER | typeof UserRole.BIDDER;
 }
 
 export interface LoginDto {
@@ -89,187 +94,142 @@ export interface JwtPayload {
   exp?: number;
 }
 
-// Organization Interfaces
-export interface OrganizationDto {
+// Goods / Auction Item Interfaces
+export interface ItemImageDto {
   id: string;
-  name: string;
-  registrationNumber: string;
-  type: OrganizationType;
-  address?: string | null;
+  imageUrl: string;
+  sortOrder: number;
+  createdAt: string;
+}
+
+export interface ItemSellerDto {
+  id: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface ItemDto {
+  id: string;
+  sellerId: string;
+  seller?: ItemSellerDto;
+  title: string;
+  description: string;
+  category: ItemCategory;
+  condition: ItemCondition;
+  startingPrice: number;
+  minBidIncrement: number;
+  currentHighestBid: number | null;
+  buyNowPrice: number | null;
+  status: AuctionStatus;
+  startsAt: string;
+  endsAt: string;
+  images?: ItemImageDto[];
+  bidCount?: number;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface CreateOrganizationDto {
-  name: string;
-  description: string;
-  registrationNumber: string;
-  type: OrganizationType;
-  address?: string;
-}
-
-export interface UpdateOrganizationDto {
-  name?: string;
-  address?: string;
-}
-
-// Tender Interfaces
-export interface TenderDocumentDto {
-  id: string;
-  fileName: string;
-  fileUrl: string;
-  fileType: string;
-  fileSize: number;
-  uploadedAt: string;
-}
-
-export interface TenderDto {
-  id: string;
+export interface CreateItemDto {
   title: string;
   description: string;
-  category: string;
-  estimatedBudget?: number | null;
-  status: TenderStatus;
-  submissionDeadline: string;
-  openingDate: string;
-  buyerOrgId: string;
-  buyerOrg?: {
-    id: string;
-    name: string;
-    registrationNumber: string;
-  };
-  documents?: TenderDocumentDto[];
-  createdAt: string;
-  updatedAt: string;
+  category: ItemCategory;
+  condition: ItemCondition;
+  startingPrice: number;
+  minBidIncrement?: number;
+  buyNowPrice?: number | null;
+  endsAt: string; // ISO 8601 string
+  imageUrls?: string[];
+  publishNow?: boolean;
 }
 
-export interface CreateTenderDto {
-  title: string;
-  description: string;
-  category: string;
-  estimatedBudget?: number;
-  submissionDeadline: string; // ISO 8601 string
-  openingDate: string;        // ISO 8601 string
-  buyerOrgId: string;
-}
-
-export interface UpdateTenderDto {
+export interface UpdateItemDto {
   title?: string;
   description?: string;
-  category?: string;
-  estimatedBudget?: number;
-  submissionDeadline?: string;
-  openingDate?: string;
+  category?: ItemCategory;
+  condition?: ItemCondition;
+  startingPrice?: number;
+  minBidIncrement?: number;
+  buyNowPrice?: number | null;
+  endsAt?: string;
+  imageUrls?: string[];
 }
 
-export interface PublicTenderQueryDto {
+export interface PublicItemQueryDto {
   search?: string;
-  category?: string;
-  minBudget?: number;
-  maxBudget?: number;
-  status?: TenderStatus;
+  category?: ItemCategory;
+  condition?: ItemCondition;
+  status?: AuctionStatus;
+  minPrice?: number;
+  maxPrice?: number;
+  sort?: 'ending_soon' | 'newest' | 'price_asc' | 'price_desc';
   limit?: number;
   offset?: number;
 }
 
 // Bid Interfaces
-export interface BidDocumentDto {
+export interface BidBidderDto {
   id: string;
-  fileName: string;
-  fileUrl: string;
-  documentType: string;
-  uploadedAt: string;
+  firstName: string;
+  lastName: string;
 }
 
 export interface BidDto {
   id: string;
-  tenderId: string;
-  bidderOrgId: string;
-  bidderOrg?: {
+  itemId: string;
+  bidderId: string;
+  bidder?: BidBidderDto;
+  amount: number;
+  createdAt: string;
+  item?: {
     id: string;
-    name: string;
-    registrationNumber: string;
+    title: string;
+    status: AuctionStatus;
+    currentHighestBid: number | null;
+    endsAt: string;
+    images?: ItemImageDto[];
   };
-  bidderUserId: string;
-  technicalProposal: string;
-  financialProposalAmount: number;
-  isSealed: boolean;
-  status: BidStatus;
-  documents?: BidDocumentDto[];
-  submittedAt: string;
-  updatedAt: string;
 }
 
-export interface MaskedBidDto {
+export interface PlaceBidDto {
+  amount: number;
+}
+
+// Order / Winner Settlement
+export interface AuctionOrderDto {
   id: string;
-  tenderId: string;
-  bidderOrgId: string;
-  bidderOrg?: {
-    id: string;
-    name: string;
-  };
-  isSealed: true;
-  status: BidStatus;
-  submittedAt: string;
+  itemId: string;
+  winningBidId: string | null;
+  buyerId: string;
+  sellerId: string;
+  finalPrice: number;
+  status: OrderStatus;
+  createdAt: string;
+  item?: ItemDto;
+  buyer?: ItemSellerDto;
+  seller?: ItemSellerDto;
 }
 
-export interface SubmitBidDto {
-  bidderOrgId: string;
-  technicalProposal: string;
-  financialProposalAmount: number;
+// Real-time WebSocket Event Payloads
+export interface AuctionBidPlacedEvent {
+  itemId: string;
+  bid: BidDto;
+  currentHighestBid: number;
+  bidCount: number;
+  endsAt: string;
+  extended: boolean;
 }
 
-// ─── Phase 4: Evaluation & Awarding ─────────────────────────────────────────
-
-export interface BidEvaluationDto {
-  id: string;
-  bidId: string;
-  evaluatorId: string;
-  technicalScore: number;    // 0–100
-  financialScore: number;    // 0–100
-  totalScore: number;        // weighted composite
-  comments?: string | null;
-  evaluatedAt: string;
+export interface AuctionClosedEvent {
+  itemId: string;
+  status: AuctionStatus;
+  finalPrice: number | null;
+  winnerId: string | null;
+  winnerName: string | null;
 }
 
-export interface SubmitEvaluationDto {
-  technicalScore: number;
-  financialScore: number;
-  comments?: string;
-}
-
-export interface TenderEvaluationSummaryDto {
-  tenderId: string;
-  tenderTitle: string;
-  status: TenderStatus;
-  bids: Array<{
-    bid: BidDto;
-    evaluations: BidEvaluationDto[];
-    averageTechnicalScore: number;
-    averageFinancialScore: number;
-    averageTotalScore: number;
-  }>;
-}
-
-export interface AwardTenderDto {
-  winningBidId: string;
-  awardNotes?: string;
-}
-
-export interface TenderAwardDto {
-  id: string;
-  tenderId: string;
-  winningBidId: string;
-  winningBid?: BidDto;
-  awardNotes?: string | null;
-  awardedAt: string;
-}
-
-// ─── Phase 5: Storage, Audit Logging & Admin Dashboard ─────────────────────
-
+// Storage & Audit Logging & Admin
 export const StorageBucket = {
-  TENDER_DOCUMENTS: 'tender-documents',
-  BID_SUBMISSIONS: 'bid-submissions',
+  ITEM_IMAGES: 'item-images',
 } as const;
 export type StorageBucket = (typeof StorageBucket)[keyof typeof StorageBucket];
 
@@ -278,24 +238,14 @@ export interface GenerateUploadUrlDto {
   fileName: string;
   fileType: string;
   fileSize: number;
-  tenderId?: string;
-  bidId?: string;
-  documentType?: string;
+  itemId?: string;
 }
 
 export interface UploadUrlResponseDto {
   uploadUrl: string;
   fileKey: string;
-  documentId: string;
+  publicUrl: string;
   bucket: StorageBucket;
-  expiresIn: number;
-}
-
-export interface DownloadUrlResponseDto {
-  downloadUrl: string;
-  fileName: string;
-  fileType: string;
-  documentId: string;
   expiresIn: number;
 }
 
@@ -303,16 +253,13 @@ export const AuditAction = {
   USER_REGISTER: 'USER_REGISTER',
   USER_LOGIN: 'USER_LOGIN',
   LOGIN_FAILED: 'LOGIN_FAILED',
-  TENDER_CREATE: 'TENDER_CREATE',
-  TENDER_UPDATE: 'TENDER_UPDATE',
-  TENDER_PUBLISH: 'TENDER_PUBLISH',
-  TENDER_CANCEL: 'TENDER_CANCEL',
-  BID_SUBMIT: 'BID_SUBMIT',
-  BID_WITHDRAW: 'BID_WITHDRAW',
-  BID_OPEN: 'BID_OPEN',
-  BID_EVALUATE: 'BID_EVALUATE',
-  TENDER_AWARD: 'TENDER_AWARD',
-  DOCUMENT_UPLOAD: 'DOCUMENT_UPLOAD',
+  ITEM_CREATE: 'ITEM_CREATE',
+  ITEM_UPDATE: 'ITEM_UPDATE',
+  ITEM_PUBLISH: 'ITEM_PUBLISH',
+  ITEM_CANCEL: 'ITEM_CANCEL',
+  BID_PLACE: 'BID_PLACE',
+  BUY_NOW: 'BUY_NOW',
+  AUCTION_END: 'AUCTION_END',
   USER_STATUS_CHANGE: 'USER_STATUS_CHANGE',
 } as const;
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];
@@ -338,15 +285,20 @@ export interface AuditLogQueryDto {
 }
 
 export interface PlatformStatsDto {
-  totalTenders: number;
-  openTenders: number;
-  underEvaluationTenders: number;
-  awardedTenders: number;
+  totalItems: number;
+  activeAuctions: number;
+  soldItems: number;
+  endedItems: number;
   totalBids: number;
   totalUsers: number;
-  totalBuyers: number;
-  totalBidders: number;
-  totalAwardedValue: number;
+  totalSalesValue: number;
+}
+
+export interface WorkflowStatsDto {
+  items: number;
+  bids: number;
+  activeAuctions: number;
+  soldItems: number;
 }
 
 export interface AdminUserListQueryDto {

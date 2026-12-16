@@ -61,7 +61,7 @@ export class AdminController {
 
   @Get('users')
   @ApiOperation({ summary: 'List and filter platform users with pagination (Admin only)' })
-  @ApiQuery({ name: 'role', required: false, enum: [UserRole.BUYER, UserRole.BIDDER, UserRole.ADMIN] })
+  @ApiQuery({ name: 'role', required: false, enum: [UserRole.USER, UserRole.ADMIN] })
   @ApiQuery({ name: 'status', required: false, enum: [UserStatus.ACTIVE, UserStatus.INACTIVE, UserStatus.SUSPENDED] })
   @ApiQuery({ name: 'search', required: false, type: String })
   @ApiQuery({ name: 'limit', required: false, type: Number })
