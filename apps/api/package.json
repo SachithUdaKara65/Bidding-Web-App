@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "build:dependencies": "npm run build --workspace @procurement/shared-types && npm run build --workspace @procurement/shared-validation && prisma generate",
+    "prebuild": "npm run build:dependencies",
     "start:dev": "nest start --watch",
+    "prestart:dev": "npm run build:dependencies",
     "build": "nest build",
     "start": "node dist/main.js",
     "lint": "eslint \"{src,test}/**/*.ts\"",

@@ -4,6 +4,7 @@ import {
   CreateTenderData,
   UpdateTenderData,
   FindTendersOptions,
+  PublicTenderQuery,
   TenderWithDetails,
 } from '../../../domain/repositories/tender.repository.interface';
 import { TenderEntity } from '../../../domain/entities/tender.entity';
@@ -97,6 +98,141 @@ export class PrismaTenderRepository implements ITenderRepository {
     };
   }
 
+  async findPublicTenders(
+    query: PublicTenderQuery
+  ): Promise<{ tenders: TenderWithDetails[]; total: number }> {
+    const now = new Date();
+    const closedRetentionStart = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const allowedStatuses: TenderStatus[] = [
+      TenderStatus.OPEN_FOR_BIDDING,
+      TenderStatus.PUBLISHED,
+      TenderStatus.CLOSED,
+    ];
+
+    let statusFilter: Prisma.TenderWhereInput['status'];
+    if (query.status) {
+      statusFilter = allowedStatuses.includes(query.status)
+        ? query.status
+        : TenderStatus.OPEN_FOR_BIDDING;
+    } else {
+      statusFilter = {
+        in: [
+          TenderStatus.PUBLISHED,
+          TenderStatus.OPEN_FOR_BIDDING,
+          TenderStatus.CLOSED,
+          TenderStatus.UNDER_EVALUATION,
+          TenderStatus.AWARDED,
+          TenderStatus.COMPLETED,
+          TenderStatus.CANCELLED,
+        ] as any,
+      };
+    }
+
+    let visibilityWhere: Prisma.TenderWhereInput | undefined;
+    if (
+      query.status === TenderStatus.OPEN_FOR_BIDDING ||
+      query.status === TenderStatus.PUBLISHED
+    ) {
+      visibilityWhere = { submissionDeadline: { gte: now } };
+    } else if (query.status === TenderStatus.CLOSED) {
+      visibilityWhere = {
+        submissionDeadline: {
+          gte: closedRetentionStart,
+          lte: now,
+        },
+      };
+    } else if (!query.status) {
+      visibilityWhere = {
+        OR: [
+          {
+            status: {
+              in: [
+                TenderStatus.PUBLISHED,
+                TenderStatus.OPEN_FOR_BIDDING,
+              ] as any,
+            },
+            submissionDeadline: { gte: now },
+          },
+          {
+            submissionDeadline: {
+              gte: closedRetentionStart,
+              lte: now,
+            },
+          },
+        ],
+      };
+    }
+
+    const andFilters: Prisma.TenderWhereInput[] = [];
+    if (visibilityWhere) {
+      andFilters.push(visibilityWhere);
+    }
+    if (query.search) {
+      andFilters.push({
+        OR: [
+          { title: { contains: query.search, mode: 'insensitive' } },
+          { description: { contains: query.search, mode: 'insensitive' } },
+        ],
+      });
+    }
+
+    const where: Prisma.TenderWhereInput = {
+      status: statusFilter as any,
+      ...(andFilters.length ? { AND: andFilters } : {}),
+      ...(query.category
+        ? { category: { equals: query.category, mode: 'insensitive' } }
+        : {}),
+      ...(query.minBudget !== undefined || query.maxBudget !== undefined
+        ? {
+            estimatedBudget: {
+              ...(query.minBudget !== undefined
+                ? { gte: new Prisma.Decimal(query.minBudget) }
+                : {}),
+              ...(query.maxBudget !== undefined
+                ? { lte: new Prisma.Decimal(query.maxBudget) }
+                : {}),
+            },
+          }
+        : {}),
+    };
+
+    const [records, total] = await Promise.all([
+      this.prisma.tender.findMany({
+        where,
+        include: {
+          buyerOrg: {
+            select: {
+              id: true,
+              name: true,
+              registrationNumber: true,
+            },
+          },
+          documents: true,
+        },
+        orderBy: { submissionDeadline: 'asc' },
+        take: query.limit ?? 20,
+        skip: query.offset ?? 0,
+      }),
+      this.prisma.tender.count({ where }),
+    ]);
+
+    return {
+      tenders: records.map((r) => ({
+        tender: this.toEntity(r),
+        buyerOrg: r.buyerOrg,
+        documents: r.documents.map((d) => ({
+          id: d.id,
+          fileName: d.fileName,
+          fileUrl: d.fileUrl,
+          fileType: d.fileType,
+          fileSize: d.fileSize,
+          uploadedAt: d.uploadedAt,
+        })),
+      })),
+      total,
+    };
+  }
+
   async update(id: string, data: UpdateTenderData): Promise<TenderEntity | null> {
     const record = await this.prisma.tender.update({
       where: { id },
@@ -114,6 +250,7 @@ export class PrismaTenderRepository implements ITenderRepository {
           : {}),
         ...(data.submissionDeadline ? { submissionDeadline: data.submissionDeadline } : {}),
         ...(data.openingDate ? { openingDate: data.openingDate } : {}),
+        ...(data.status ? { status: data.status as any } : {}),
       },
     });
     return this.toEntity(record);

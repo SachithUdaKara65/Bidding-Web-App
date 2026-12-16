@@ -13,12 +13,29 @@ import { ORGANIZATION_REPOSITORY } from './domain/repositories/organization.repo
 import { PrismaOrganizationRepository } from './infrastructure/database/repositories/prisma-organization.repository';
 import { TENDER_REPOSITORY } from './domain/repositories/tender.repository.interface';
 import { PrismaTenderRepository } from './infrastructure/database/repositories/prisma-tender.repository';
+import { BID_REPOSITORY } from './domain/repositories/bid.repository.interface';
+import { PrismaBidRepository } from './infrastructure/database/repositories/prisma-bid.repository';
+import { EVALUATION_REPOSITORY } from './domain/repositories/evaluation.repository.interface';
+import { PrismaEvaluationRepository } from './infrastructure/database/repositories/prisma-evaluation.repository';
+import { AWARD_REPOSITORY } from './domain/repositories/award.repository.interface';
+import { PrismaAwardRepository } from './infrastructure/database/repositories/prisma-award.repository';
+import { DOCUMENT_REPOSITORY } from './domain/repositories/document.repository.interface';
+import { PrismaDocumentRepository } from './infrastructure/database/repositories/prisma-document.repository';
+import { AUDIT_LOG_REPOSITORY } from './domain/repositories/audit-log.repository.interface';
+import { PrismaAuditLogRepository } from './infrastructure/database/repositories/prisma-audit-log.repository';
+import { ADMIN_REPOSITORY } from './domain/repositories/admin.repository.interface';
+import { PrismaAdminRepository } from './infrastructure/database/repositories/prisma-admin.repository';
+import { WORKFLOW_STATS_REPOSITORY } from './domain/repositories/workflow-stats.repository.interface';
+import { PrismaWorkflowStatsRepository } from './infrastructure/database/repositories/prisma-workflow-stats.repository';
 
 // Security Ports & Services
 import { PASSWORD_HASHER } from './application/ports/password-hasher.port';
 import { BcryptHasherService } from './infrastructure/security/bcrypt-hasher.service';
 import { TOKEN_SERVICE } from './application/ports/token.port';
 import { JwtTokenService } from './infrastructure/security/jwt-token.service';
+import { STORAGE_SERVICE } from './application/ports/storage.port';
+import { SupabaseStorageService } from './infrastructure/storage/supabase-storage.service';
+import { AuditLogService } from './application/services/audit-log.service';
 import {
   AI_RECOMMENDATION_SERVICE,
 } from './application/ports/ai-recommendation.port';
@@ -48,6 +65,31 @@ import { PublishTenderUseCase } from './application/use-cases/tenders/publish-te
 import { CancelTenderUseCase } from './application/use-cases/tenders/cancel-tender.use-case';
 import { GetBuyerTendersUseCase } from './application/use-cases/tenders/get-buyer-tenders.use-case';
 import { GetTenderDetailsUseCase } from './application/use-cases/tenders/get-tender-details.use-case';
+import { ListPublicTendersUseCase } from './application/use-cases/tenders/list-public-tenders.use-case';
+import { GetPublicTenderDetailsUseCase } from './application/use-cases/tenders/get-public-tender-details.use-case';
+
+// Use Cases - Bids
+import { SubmitBidUseCase } from './application/use-cases/bids/submit-bid.use-case';
+import { GetMyBidsUseCase } from './application/use-cases/bids/get-my-bids.use-case';
+import { GetBidDetailsUseCase } from './application/use-cases/bids/get-bid-details.use-case';
+import { WithdrawBidUseCase } from './application/use-cases/bids/withdraw-bid.use-case';
+import { SubmitEvaluationUseCase } from './application/use-cases/bids/submit-evaluation.use-case';
+import { GetTenderEvaluationSummaryUseCase } from './application/use-cases/bids/get-tender-evaluation-summary.use-case';
+
+// Use Cases - Phase 4 Tender Opening & Awarding
+import { OpenTenderBidsUseCase } from './application/use-cases/tenders/open-tender-bids.use-case';
+import { GetOpenedTenderBidsUseCase } from './application/use-cases/tenders/get-opened-tender-bids.use-case';
+import { AwardTenderUseCase } from './application/use-cases/tenders/award-tender.use-case';
+import { GetTenderAwardUseCase } from './application/use-cases/tenders/get-tender-award.use-case';
+
+// Use Cases - Phase 5 Documents & Admin
+import { GenerateUploadUrlUseCase } from './application/use-cases/documents/generate-upload-url.use-case';
+import { GenerateDownloadUrlUseCase } from './application/use-cases/documents/generate-download-url.use-case';
+import { GetPlatformStatsUseCase } from './application/use-cases/admin/get-platform-stats.use-case';
+import { GetAdminUsersUseCase } from './application/use-cases/admin/get-admin-users.use-case';
+import { UpdateUserStatusUseCase } from './application/use-cases/admin/update-user-status.use-case';
+import { GetAuditLogsUseCase } from './application/use-cases/admin/get-audit-logs.use-case';
+import { GetWorkflowCountsUseCase } from './application/use-cases/stats/get-workflow-counts.use-case';
 
 // Use Cases - AI
 import { GetRecommendationsUseCase } from './application/use-cases/recommendations/get-recommendations.use-case';
@@ -65,10 +107,16 @@ import { HealthController } from './presentation/rest/controllers/health.control
 import { AuthController } from './presentation/rest/controllers/auth.controller';
 import { OrganizationController } from './presentation/rest/controllers/organization.controller';
 import { TenderController } from './presentation/rest/controllers/tender.controller';
+import { BidController } from './presentation/rest/controllers/bid.controller';
+import { EvaluationController } from './presentation/rest/controllers/evaluation.controller';
+import { AwardController } from './presentation/rest/controllers/award.controller';
+import { DocumentController } from './presentation/rest/controllers/document.controller';
+import { AdminController } from './presentation/rest/controllers/admin.controller';
 import { RecommendationController } from './presentation/rest/controllers/recommendations.controller';
 import { TenderAnalyzerController } from './presentation/rest/controllers/tender-analyzer.controller';
 import { BidComplianceController } from './presentation/rest/controllers/BidComplianceController';
 import { TenderEligibilityController } from './presentation/rest/controllers/tender-eligibility.controller';
+import { WorkflowStatsController } from './presentation/rest/controllers/workflow-stats.controller';
 
 // AI Recommendation Adapter
 import { FastApiRecommendationAdapter } from './infrastructure/ai/fastapi-recommendation.adapter';
@@ -95,10 +143,16 @@ import { FastApiTenderEligibilityAdapter } from './infrastructure/ai/fastapi-ten
     AuthController,
     OrganizationController,
     TenderController,
+    BidController,
+    EvaluationController,
+    AwardController,
+    DocumentController,
+    AdminController,
     RecommendationController,
     TenderAnalyzerController,
     BidComplianceController,
     TenderEligibilityController,
+    WorkflowStatsController,
   ],
   providers: [
     PrismaService,
@@ -119,6 +173,34 @@ import { FastApiTenderEligibilityAdapter } from './infrastructure/ai/fastapi-ten
       useClass: PrismaTenderRepository,
     },
     {
+      provide: BID_REPOSITORY,
+      useClass: PrismaBidRepository,
+    },
+    {
+      provide: EVALUATION_REPOSITORY,
+      useClass: PrismaEvaluationRepository,
+    },
+    {
+      provide: AWARD_REPOSITORY,
+      useClass: PrismaAwardRepository,
+    },
+    {
+      provide: DOCUMENT_REPOSITORY,
+      useClass: PrismaDocumentRepository,
+    },
+    {
+      provide: AUDIT_LOG_REPOSITORY,
+      useClass: PrismaAuditLogRepository,
+    },
+    {
+      provide: ADMIN_REPOSITORY,
+      useClass: PrismaAdminRepository,
+    },
+    {
+      provide: WORKFLOW_STATS_REPOSITORY,
+      useClass: PrismaWorkflowStatsRepository,
+    },
+    {
       provide: PASSWORD_HASHER,
       useClass: BcryptHasherService,
     },
@@ -126,6 +208,11 @@ import { FastApiTenderEligibilityAdapter } from './infrastructure/ai/fastapi-ten
       provide: TOKEN_SERVICE,
       useClass: JwtTokenService,
     },
+    {
+      provide: STORAGE_SERVICE,
+      useClass: SupabaseStorageService,
+    },
+    AuditLogService,
     {
       provide: AI_RECOMMENDATION_SERVICE,
       useClass: FastApiRecommendationAdapter,
@@ -158,6 +245,28 @@ import { FastApiTenderEligibilityAdapter } from './infrastructure/ai/fastapi-ten
     CancelTenderUseCase,
     GetBuyerTendersUseCase,
     GetTenderDetailsUseCase,
+    ListPublicTendersUseCase,
+    GetPublicTenderDetailsUseCase,
+    // Bid Use Cases
+    SubmitBidUseCase,
+    GetMyBidsUseCase,
+    GetBidDetailsUseCase,
+    WithdrawBidUseCase,
+    // Phase 4 Evaluation & Award Use Cases
+    SubmitEvaluationUseCase,
+    GetTenderEvaluationSummaryUseCase,
+    OpenTenderBidsUseCase,
+    GetOpenedTenderBidsUseCase,
+    AwardTenderUseCase,
+    GetTenderAwardUseCase,
+    // Phase 5 Documents & Admin Use Cases
+    GenerateUploadUrlUseCase,
+    GenerateDownloadUrlUseCase,
+    GetPlatformStatsUseCase,
+    GetAdminUsersUseCase,
+    UpdateUserStatusUseCase,
+    GetAuditLogsUseCase,
+    GetWorkflowCountsUseCase,
     // Recommendation Use Cases
     GetRecommendationsUseCase,
     // Tender Analyzer Use Cases
@@ -176,6 +285,14 @@ import { FastApiTenderEligibilityAdapter } from './infrastructure/ai/fastapi-ten
     USER_REPOSITORY,
     ORGANIZATION_REPOSITORY,
     TENDER_REPOSITORY,
+    BID_REPOSITORY,
+    EVALUATION_REPOSITORY,
+    AWARD_REPOSITORY,
+    DOCUMENT_REPOSITORY,
+    AUDIT_LOG_REPOSITORY,
+    ADMIN_REPOSITORY,
+    STORAGE_SERVICE,
+    AuditLogService,
   ],
 })
 export class AppModule {}

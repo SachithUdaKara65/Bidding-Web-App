@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="glass" x1="875" y1="190" x2="1450" y2="620" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".98"/>
+      <stop offset="1" stop-color="#edf1f8" stop-opacity=".96"/>
+    </linearGradient>
+    <linearGradient id="chartFill" x1="1120" y1="410" x2="1120" y2="565" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4f72ff" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#4f72ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#284d94"/>
+      <stop offset="1" stop-color="#10264f"/>
+    </linearGradient>
+    <filter id="shadow" x="680" y="130" width="900" height="760" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="18"/>
+      <feOffset dy="16"/>
+      <feColorMatrix values="0 0 0 0 0.04 0 0 0 0 0.08 0 0 0 0 0.16 0 0 0 .2 0"/>
+      <feBlend in2="SourceGraphic" result="shadowed"/>
+      <feComposite in="shadowed" in2="SourceGraphic" operator="over"/>
+    </filter>
+  </defs>
+  <circle cx="1195" cy="480" r="330" fill="#fff" fill-opacity=".08"/>
+  <circle cx="1195" cy="480" r="365" stroke="#d6dfef" stroke-opacity=".42" stroke-width="2" stroke-dasharray="3 12"/>
+  <circle cx="1195" cy="480" r="286" stroke="#d6dfef" stroke-opacity=".35" stroke-width="2"/>
+  <circle cx="770" cy="250" r="7" fill="#bac5d8" fill-opacity=".8"/>
+  <circle cx="1530" cy="720" r="7" fill="#bac5d8" fill-opacity=".8"/>
+  <path d="M1510 222h34m-17-17v34" stroke="#b6c2d7" stroke-width="4" stroke-linecap="round"/>
+  <g filter="url(#shadow)">
+    <rect x="860" y="190" width="600" height="442" rx="26" fill="url(#glass)"/>
+    <path d="M886 190h548a26 26 0 0 1 26 26v43H860v-43a26 26 0 0 1 26-26Z" fill="#eef1f6"/>
+    <circle cx="892" cy="229" r="8" fill="#eb6969"/>
+    <circle cx="918" cy="229" r="8" fill="#f3bd4d"/>
+    <circle cx="944" cy="229" r="8" fill="#54c982"/>
+    <rect x="1000" y="214" width="262" height="28" rx="14" fill="#fff"/>
+    <rect x="924" y="278" width="208" height="20" rx="10" fill="#14284e"/>
+    <rect x="924" y="310" width="116" height="12" rx="6" fill="#b9c3d2"/>
+    <rect x="1300" y="275" width="112" height="36" rx="18" fill="#dff4e7"/>
+    <circle cx="1322" cy="293" r="6" fill="#36a875"/>
+    <text x="1340" y="299" fill="#25714e" font-family="Arial,sans-serif" font-size="16" font-weight="700">OPEN</text>
+    <rect x="922" y="344" width="490" height="196" rx="18" fill="#f4f6fa"/>
+    <path d="M946 389h442M946 431h442M946 473h442M946 515h442" stroke="#dce2ec" stroke-width="2"/>
+    <path d="M946 488c44-30 67-22 104-64s65-43 104-31 50 19 88 1 60-7 96-36 59-2 86-25v167H946V488Z" fill="url(#chartFill)"/>
+    <path d="M946 488c44-30 67-22 104-64s65-43 104-31 50 19 88 1 60-7 96-36 59-2 86-25" stroke="#426dff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="1050" cy="424" r="9" fill="#fff" stroke="#426dff" stroke-width="5"/>
+    <circle cx="1154" cy="393" r="9" fill="#fff" stroke="#426dff" stroke-width="5"/>
+    <circle cx="1242" cy="394" r="9" fill="#fff" stroke="#426dff" stroke-width="5"/>
+    <circle cx="1338" cy="358" r="9" fill="#fff" stroke="#426dff" stroke-width="5"/>
+    <path d="M1338 357v115" stroke="#1b315e" stroke-width="3" stroke-dasharray="6 7"/>
+    <rect x="1284" y="327" width="104" height="34" rx="12" fill="#14284e"/>
+    <text x="1301" y="350" fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="700">BEST BID</text>
+    <rect x="922" y="560" width="226" height="48" rx="16" fill="#f4f6fa"/>
+    <rect x="944" y="574" width="90" height="10" rx="5" fill="#c6ceda"/>
+    <rect x="944" y="590" width="142" height="12" rx="6" fill="url(#navy)"/>
+  </g>
+  <g transform="rotate(-8 790 588)" filter="url(#shadow)">
+    <rect x="722" y="426" width="222" height="326" rx="24" fill="#fff"/>
+    <path d="M746 426h174a24 24 0 0 1 24 24v44H722v-44a24 24 0 0 1 24-24Z" fill="url(#navy)"/>
+    <text x="750" y="464" fill="#fff" font-family="Arial,sans-serif" font-size="16" font-weight="800" letter-spacing="3">TENDER</text>
+    <rect x="750" y="516" width="150" height="14" rx="7" fill="#14284e"/>
+    <rect x="750" y="546" width="160" height="11" rx="5.5" fill="#c6ceda"/>
+    <rect x="750" y="571" width="138" height="11" rx="5.5" fill="#c6ceda"/>
+    <rect x="750" y="596" width="150" height="11" rx="5.5" fill="#c6ceda"/>
+    <rect x="750" y="621" width="96" height="11" rx="5.5" fill="#c6ceda"/>
+    <rect x="750" y="679" width="90" height="13" rx="6.5" fill="#426dff"/>
+    <circle cx="870" cy="687" r="34" stroke="#e89c21" stroke-width="5" stroke-dasharray="7 7"/>
+    <path d="m852 687 13 13 25-31" stroke="#e89c21" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="1252" y="584" width="300" height="220" rx="26" fill="#fff"/>
+    <text x="1282" y="625" fill="#172b50" font-family="Arial,sans-serif" font-size="20" font-weight="700">Bid ranking</text>
+    <rect x="1466" y="600" width="62" height="26" rx="13" fill="#edf1ff"/>
+    <text x="1481" y="618" fill="#5575ef" font-family="Arial,sans-serif" font-size="12" font-weight="700">LIVE</text>
+    <circle cx="1290" cy="672" r="19" fill="#426dff"/>
+    <rect x="1324" y="660" width="132" height="12" rx="6" fill="#14284e"/>
+    <rect x="1324" y="681" width="186" height="9" rx="4.5" fill="#dce2ec"/>
+    <rect x="1324" y="681" width="164" height="9" rx="4.5" fill="#30a878"/>
+    <circle cx="1522" cy="675" r="16" fill="#f4b740"/>
+    <text x="1517" y="681" fill="#533b11" font-family="Arial,sans-serif" font-size="15" font-weight="700">1</text>
+    <circle cx="1290" cy="724" r="19" fill="#172b50"/>
+    <rect x="1324" y="712" width="112" height="12" rx="6" fill="#14284e"/>
+    <rect x="1324" y="733" width="186" height="9" rx="4.5" fill="#dce2ec"/>
+    <rect x="1324" y="733" width="135" height="9" rx="4.5" fill="#426dff"/>
+    <circle cx="1522" cy="727" r="16" fill="#e1e6ef"/>
+    <text x="1517" y="733" fill="#52627d" font-family="Arial,sans-serif" font-size="15" font-weight="700">2</text>
+    <circle cx="1290" cy="776" r="19" fill="#efa92e"/>
+    <rect x="1324" y="764" width="132" height="12" rx="6" fill="#14284e"/>
+    <rect x="1324" y="785" width="186" height="9" rx="4.5" fill="#dce2ec"/>
+    <rect x="1324" y="785" width="104" height="9" rx="4.5" fill="#426dff"/>
+    <circle cx="1522" cy="779" r="16" fill="#e1e6ef"/>
+    <text x="1517" y="785" fill="#52627d" font-family="Arial,sans-serif" font-size="15" font-weight="700">3</text>
+  </g>
+  <g transform="rotate(-28 1128 776)" filter="url(#shadow)">
+    <rect x="1088" y="824" width="178" height="24" rx="12" fill="url(#navy)"/>
+    <path d="M1176 730h24v112h-24z" fill="#284d94"/>
+    <rect x="1124" y="694" width="126" height="62" rx="16" fill="#f3ad2f"/>
+    <path d="M1145 694h20v62h-20zM1209 694h20v62h-20z" fill="#ffc44b" fill-opacity=".9"/>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="622" y="306" width="260" height="68" rx="34" fill="#fff"/>
+    <circle cx="660" cy="340" r="22" fill="#f5b33b"/>
+    <path d="m660 325 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2 5-10Z" fill="#fff"/>
+    <text x="696" y="347" fill="#172b50" font-family="Arial,sans-serif" font-size="17" font-weight="700">Contract awarded</text>
+  </g>
+</svg>
