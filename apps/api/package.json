@@ -20,7 +20,10 @@
     "@nestjs/jwt": "^11.0.0",
     "@nestjs/passport": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
+    "@nestjs/platform-socket.io": "^11.0.0",
+    "@nestjs/schedule": "^12.0.4",
     "@nestjs/swagger": "^12.1.2",
+    "@nestjs/websockets": "^11.0.0",
     "@prisma/client": "^6.0.0",
     "@procurement/shared-types": "*",
     "@procurement/shared-validation": "*",
@@ -30,6 +33,7 @@
     "passport-jwt": "^4.0.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.0",
+    "socket.io": "^4.8.4",
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
