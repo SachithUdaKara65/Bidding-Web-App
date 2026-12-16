@@ -14,11 +14,10 @@ async function bootstrap() {
     exclude: ["health", "docs", "docs-json"],
   });
 
-  // Swagger OpenAPI Documentation
   const config = new DocumentBuilder()
-    .setTitle("Procurement & Tender Bidding API")
+    .setTitle("Goods Bidding & Live Auction API")
     .setDescription(
-      "REST API documentation for Procurement & Tender Bidding Platform. Provides endpoints for Authentication, Organizations, and Tender Lifecycle Management."
+      "REST API & WebSocket documentation for the Real-Time Goods Bidding Platform."
     )
     .setVersion("1.0")
     .addBearerAuth(
@@ -34,8 +33,9 @@ async function bootstrap() {
     )
     .addTag("Health", "API health check")
     .addTag("Auth", "User registration, login, and token rotation")
-    .addTag("Organizations", "Buyer and vendor organization management")
-    .addTag("Tenders", "Tender drafting, updating, publishing, and cancellation")
+    .addTag("Items", "Goods auction listings and marketplace")
+    .addTag("Bids", "Real-time bidding and Buy Now")
+    .addTag("Orders", "Won and sold auction orders")
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
