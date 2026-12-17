@@ -95,6 +95,30 @@ export interface AuctionClosedEvent {
   winnerName: string | null;
 }
 
+
+export interface RecommendedItem {
+  itemId: string;
+  title: string;
+  category: ItemCategory;
+  condition: ItemCondition;
+  startingPrice: number;
+  currentHighestBid: number | null;
+  buyNowPrice: number | null;
+  endsAt: string | null;
+  bidCount: number;
+  coverImage: string | null;
+  score: number;
+  reason: string;
+}
+
+export interface ListingAssistResult {
+  suggestedCategory: ItemCategory;
+  confidence: number;
+  suggestedStartingPrice: number | null;
+  priceRange: { min: number; max: number } | null;
+  comparableCount: number;
+  source: "ai" | "fallback";
+}
 export interface ApiError extends Error {
   status?: number;
 }

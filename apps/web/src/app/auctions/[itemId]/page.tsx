@@ -13,6 +13,7 @@ import {
   type AuctionClosedEvent,
   type Bid,
   type Item,
+  type RecommendedItem,
   type Session,
 } from "@/lib/api";
 
@@ -48,6 +49,7 @@ export default function AuctionRoomPage() {
   const [submitting, setSubmitting] = useState(false);
   const [connected, setConnected] = useState(false);
   const [extendedNotice, setExtendedNotice] = useState(false);
+  const [similarItems, setSimilarItems] = useState<RecommendedItem[]>([]);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -81,6 +83,13 @@ export default function AuctionRoomPage() {
     return () => {
       active = false;
     };
+  }, [itemId]);
+
+  useEffect(() => {
+    if (!itemId) return;
+    apiRequest<{ items: RecommendedItem[] }>(`/ai/recommendations/items/${itemId}?topK=4`)
+      .then((res) => setSimilarItems(res.items ?? []))
+      .catch(() => {});
   }, [itemId]);
 
   useEffect(() => {
@@ -456,6 +465,48 @@ export default function AuctionRoomPage() {
           </div>
         </div>
       </section>
+
+      {similarItems.length > 0 && (
+        <section className="container pb-12">
+          <p className="eyebrow" style={{ marginBottom: "6px" }}>
+            YOU MIGHT ALSO LIKE
+          </p>
+          <h2
+            className="mb-5 text-2xl font-bold"
+            style={{ color: "#18352b" }}
+          >
+            Similar Auctions
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {similarItems.map((sim) => (
+              <Link
+                key={sim.itemId}
+                href={`/auctions/${sim.itemId}`}
+                className="flex flex-col justify-between rounded-2xl p-4 transition hover:-translate-y-0.5 hover:shadow-md"
+                style={{ background: "#fff", border: "1px solid #e6e9e3" }}
+              >
+                <div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#648139" }}>
+                    {sim.category}
+                  </div>
+                  <div className="mt-1 line-clamp-1 font-bold" style={{ color: "#18352b" }}>
+                    {sim.title}
+                  </div>
+                  <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
+                    {sim.reason}
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-black/5 pt-2.5 text-xs">
+                  <span className="font-extrabold" style={{ color: "#18352b" }}>
+                    ${(sim.currentHighestBid ?? sim.startingPrice).toLocaleString()}
+                  </span>
+                  <span style={{ color: "#748078" }}>{sim.bidCount} bids</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <BidlyFooter />
     </main>
