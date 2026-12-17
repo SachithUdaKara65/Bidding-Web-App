@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { ScheduleModule } from '@nestjs/schedule';
+import { HttpModule } from '@nestjs/axios';
 
 // Database & Repositories
 import { PrismaService } from './infrastructure/database/prisma.service';
@@ -28,6 +29,7 @@ import { AuctionGateway } from './infrastructure/realtime/auction.gateway';
 import { ItemsService } from './application/services/items.service';
 import { BidsService } from './application/services/bids.service';
 import { AuctionSchedulerService } from './application/services/auction-scheduler.service';
+import { AiService } from './application/services/ai.service';
 
 // Use Cases - Auth & Admin & Stats
 import { RegisterUserUseCase } from './application/use-cases/auth/register-user.use-case';
@@ -52,6 +54,7 @@ import { BidsController } from './presentation/rest/controllers/bids.controller'
 import { OrdersController } from './presentation/rest/controllers/orders.controller';
 import { AdminController } from './presentation/rest/controllers/admin.controller';
 import { WorkflowStatsController } from './presentation/rest/controllers/workflow-stats.controller';
+import { AiController } from './presentation/rest/controllers/ai.controller';
 
 @Module({
   imports: [
@@ -63,6 +66,7 @@ import { WorkflowStatsController } from './presentation/rest/controllers/workflo
       global: true,
     }),
     ScheduleModule.forRoot(),
+    HttpModule,
   ],
   controllers: [
     HealthController,
@@ -72,6 +76,7 @@ import { WorkflowStatsController } from './presentation/rest/controllers/workflo
     OrdersController,
     AdminController,
     WorkflowStatsController,
+    AiController,
   ],
   providers: [
     PrismaService,
@@ -87,6 +92,7 @@ import { WorkflowStatsController } from './presentation/rest/controllers/workflo
     ItemsService,
     BidsService,
     AuctionSchedulerService,
+    AiService,
     RegisterUserUseCase,
     LoginUserUseCase,
     RefreshTokenUseCase,

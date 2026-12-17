@@ -13,6 +13,7 @@ import {
   type Item,
   type ItemCategory,
   type ItemCondition,
+  type ListingAssistResult,
   type Session,
 } from "@/lib/api";
 
@@ -45,6 +46,8 @@ export default function DashboardPage() {
   const [durationHours, setDurationHours] = useState("24");
   const [imageUrl, setImageUrl] = useState("");
   const [creating, setCreating] = useState(false);
+  const [assisting, setAssisting] = useState(false);
+  const [assistHint, setAssistHint] = useState("");
 
   useEffect(() => {
     setSession(getSession());
@@ -104,6 +107,36 @@ export default function DashboardPage() {
       setAuthError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
       setAuthBusy(false);
+    }
+  }
+
+  async function handleAiAssist() {
+    if (!title.trim() && !description.trim()) {
+      setError("Enter a title or description first so AI can suggest a category and price.");
+      return;
+    }
+    setError("");
+    setAssistHint("");
+    setAssisting(true);
+    try {
+      const res = await apiRequest<ListingAssistResult>("/ai/listing-assist", {
+        method: "POST",
+        body: JSON.stringify({ title, description }),
+      });
+      setCategory(res.suggestedCategory);
+      if (res.suggestedStartingPrice) {
+        setStartingPrice(String(res.suggestedStartingPrice));
+      }
+      const rangeText = res.priceRange
+        ? ` · Comparable range: $${res.priceRange.min.toLocaleString()}–$${res.priceRange.max.toLocaleString()}`
+        : "";
+      setAssistHint(
+        `AI suggested ${res.suggestedCategory} (${res.confidence}% match)${rangeText}`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not fetch AI suggestion");
+    } finally {
+      setAssisting(false);
     }
   }
 
@@ -474,7 +507,7 @@ export default function DashboardPage() {
                   >
                     <div>
                       <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "#648139" }}>
-                        {item.status} Ãƒâ€šÃ‚Â· {item.category}
+                        {item.status} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {item.category}
                       </div>
                       <Link
                         href={`/auctions/${item.id}`}
@@ -484,8 +517,8 @@ export default function DashboardPage() {
                         {item.title}
                       </Link>
                       <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
-                        Current: ${(item.currentHighestBid ?? item.startingPrice).toLocaleString()} Ãƒâ€šÃ‚Â·{" "}
-                        {item.bidCount ?? 0} bids Ãƒâ€šÃ‚Â· Ends {new Date(item.endsAt).toLocaleString()}
+                        Current: ${(item.currentHighestBid ?? item.startingPrice).toLocaleString()} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â·{" "}
+                        {item.bidCount ?? 0} bids ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Ends {new Date(item.endsAt).toLocaleString()}
                       </div>
                     </div>
                     <div className="flex gap-2">
@@ -545,7 +578,7 @@ export default function DashboardPage() {
                         {bid.item?.title || "Auction Item"}
                       </Link>
                       <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
-                        Placed {new Date(bid.createdAt).toLocaleString()} Ãƒâ€šÃ‚Â· Status: {bid.item?.status}
+                        Placed {new Date(bid.createdAt).toLocaleString()} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Status: {bid.item?.status}
                       </div>
                     </div>
                     <div className="text-right">
@@ -589,7 +622,7 @@ export default function DashboardPage() {
                     Final price: ${o.finalPrice.toLocaleString()}
                   </div>
                   <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
-                    Seller: {o.seller?.firstName} {o.seller?.lastName} Ãƒâ€šÃ‚Â· {o.status}
+                    Seller: {o.seller?.firstName} {o.seller?.lastName} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {o.status}
                   </div>
                 </div>
               ))}
@@ -611,7 +644,7 @@ export default function DashboardPage() {
                     Sold for: ${o.finalPrice.toLocaleString()}
                   </div>
                   <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
-                    Buyer: {o.buyer?.firstName} {o.buyer?.lastName} Ãƒâ€šÃ‚Â· {o.status}
+                    Buyer: {o.buyer?.firstName} {o.buyer?.lastName} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {o.status}
                   </div>
                 </div>
               ))}

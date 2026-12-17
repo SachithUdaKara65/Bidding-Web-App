@@ -5,10 +5,12 @@ import Link from "next/link";
 import { BidlyFooter, BidlyHeader } from "@/components/bidly-chrome";
 import {
   apiRequest,
+  getSession,
   queryString,
   type Item,
   type ItemCategory,
   type ItemCondition,
+  type RecommendedItem,
 } from "@/lib/api";
 
 const CATEGORIES: { value: "" | ItemCategory; label: string }[] = [
@@ -51,11 +53,20 @@ export default function AuctionsMarketplacePage() {
   const [category, setCategory] = useState<"" | ItemCategory>("");
   const [condition, setCondition] = useState<"" | ItemCondition>("");
   const [sort, setSort] = useState<"ending_soon" | "newest" | "price_asc" | "price_desc">("ending_soon");
+  const [recommended, setRecommended] = useState<RecommendedItem[]>([]);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
     const id = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const session = getSession();
+    if (!session) return;
+    apiRequest<{ items: RecommendedItem[] }>("/ai/recommendations/me?topK=3")
+      .then((res) => setRecommended(res.items ?? []))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -175,6 +186,45 @@ export default function AuctionsMarketplacePage() {
             <option value="price_desc">Highest starting price</option>
           </select>
         </div>
+
+        {recommended.length > 0 && (
+          <div className="mb-10">
+            <p className="eyebrow" style={{ marginBottom: "6px" }}>
+              AI PICKS FOR YOU
+            </p>
+            <h3
+              className="mb-4 text-xl font-bold"
+              style={{ color: "#18352b" }}
+            >
+              Recommended Auctions
+            </h3>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {recommended.map((rec) => (
+                <Link
+                  key={rec.itemId}
+                  href={`/auctions/${rec.itemId}`}
+                  className="flex flex-col justify-between rounded-2xl p-4 transition hover:-translate-y-0.5 hover:shadow-md"
+                  style={{ background: "#15182b", color: "#f3f1ec", border: "1px solid #ffffff24" }}
+                >
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#b7d94c]">
+                      {rec.category} · {rec.reason}
+                    </div>
+                    <div className="mt-1 line-clamp-1 text-base font-bold text-white">
+                      {rec.title}
+                    </div>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between text-xs">
+                    <span className="font-bold text-[#ffb347]">
+                      ${(rec.currentHighestBid ?? rec.startingPrice).toLocaleString()}
+                    </span>
+                    <span className="text-[#8e9ab5]">{rec.bidCount} bids</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {error && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
