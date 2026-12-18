@@ -8,6 +8,10 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import { AuditLogService } from './audit-log.service';
 import {
+  ImageProcessingService,
+  ProcessedImageResult,
+} from './image-processing.service';
+import {
   AuctionStatus,
   AuditAction,
   CreateItemDto,
@@ -22,7 +26,8 @@ import {
 export class ItemsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly auditLogService: AuditLogService
+    private readonly auditLogService: AuditLogService,
+    private readonly imageProcessingService: ImageProcessingService
   ) {}
 
   private mapItem(record: any): ItemDto {
@@ -56,6 +61,8 @@ export class ItemsService {
       images: record.images?.map((img: any) => ({
         id: img.id,
         imageUrl: img.imageUrl,
+        fileKey: img.fileKey ?? null,
+        thumbnailUrl: img.thumbnailUrl ?? null,
         sortOrder: img.sortOrder,
         createdAt: img.createdAt.toISOString(),
       })),
@@ -65,7 +72,47 @@ export class ItemsService {
     };
   }
 
+  private async resolveItemImages(
+    sellerId: string,
+    imageKeys?: string[],
+    imageUrls?: string[]
+  ): Promise<
+    Array<{
+      imageUrl: string;
+      fileKey: string | null;
+      thumbnailUrl: string | null;
+      sortOrder: number;
+    }>
+  > {
+    if (imageKeys && imageKeys.length > 0) {
+      const processed: ProcessedImageResult[] = await Promise.all(
+        imageKeys.map((key) =>
+          this.imageProcessingService.processOrVerifyItemImage(sellerId, key)
+        )
+      );
+      return processed.map((img, idx) => ({
+        imageUrl: img.imageUrl,
+        fileKey: img.fileKey,
+        thumbnailUrl: img.thumbnailUrl,
+        sortOrder: idx,
+      }));
+    }
+
+    if (imageUrls && imageUrls.length > 0) {
+      throw new BadRequestException(
+        'Direct external image URLs are disabled. Please upload images using S3 upload-url and pass imageKeys.'
+      );
+    }
+
+    return [];
+  }
+
   async createItem(sellerId: string, dto: CreateItemDto): Promise<ItemDto> {
+    const resolvedImages = await this.resolveItemImages(
+      sellerId,
+      dto.imageKeys,
+      dto.imageUrls
+    );
     const status = dto.publishNow ? AuctionStatus.ACTIVE : AuctionStatus.DRAFT;
     const item = await this.prisma.item.create({
       data: {
@@ -80,12 +127,9 @@ export class ItemsService {
         status: status as any,
         startsAt: new Date(),
         endsAt: new Date(dto.endsAt),
-        images: dto.imageUrls?.length
+        images: resolvedImages.length
           ? {
-              create: dto.imageUrls.map((imageUrl, idx) => ({
-                imageUrl,
-                sortOrder: idx,
-              })),
+              create: resolvedImages,
             }
           : undefined,
       },
@@ -110,7 +154,10 @@ export class ItemsService {
   async updateItem(itemId: string, userId: string, dto: UpdateItemDto): Promise<ItemDto> {
     const existing = await this.prisma.item.findUnique({
       where: { id: itemId },
-      include: { _count: { select: { bids: true } } },
+      include: {
+        images: true,
+        _count: { select: { bids: true } },
+      },
     });
 
     if (!existing) {
@@ -126,8 +173,13 @@ export class ItemsService {
       throw new BadRequestException('Cannot edit a closed or cancelled listing');
     }
 
+    const shouldReplaceImages = dto.imageKeys !== undefined || dto.imageUrls !== undefined;
+    const resolvedImages = shouldReplaceImages
+      ? await this.resolveItemImages(userId, dto.imageKeys, dto.imageUrls)
+      : undefined;
+
     const updated = await this.prisma.$transaction(async (tx) => {
-      if (dto.imageUrls) {
+      if (shouldReplaceImages) {
         await tx.itemImage.deleteMany({ where: { itemId } });
       }
       return tx.item.update({
@@ -150,13 +202,10 @@ export class ItemsService {
               }
             : {}),
           ...(dto.endsAt !== undefined ? { endsAt: new Date(dto.endsAt) } : {}),
-          ...(dto.imageUrls
+          ...(resolvedImages && resolvedImages.length > 0
             ? {
                 images: {
-                  create: dto.imageUrls.map((imageUrl, idx) => ({
-                    imageUrl,
-                    sortOrder: idx,
-                  })),
+                  create: resolvedImages,
                 },
               }
             : {}),
@@ -168,6 +217,16 @@ export class ItemsService {
         },
       });
     });
+
+    if (shouldReplaceImages) {
+      const keptKeys = new Set((resolvedImages ?? []).map((i) => i.fileKey).filter(Boolean));
+      const removed = existing.images.filter(
+        (img) => img.fileKey && !keptKeys.has(img.fileKey)
+      );
+      if (removed.length > 0) {
+        await this.imageProcessingService.deleteItemImages(removed);
+      }
+    }
 
     await this.auditLogService.log(AuditAction.ITEM_UPDATE, 'Item', itemId, userId);
 

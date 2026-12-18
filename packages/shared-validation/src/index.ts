@@ -72,6 +72,14 @@ const conditionEnum = z.enum([
   ItemCondition.FOR_PARTS,
 ]);
 
+export const s3ImageKeySchema = z
+  .string()
+  .trim()
+  .regex(
+    /^items\/[0-9a-f-]{36}\/(?:raw\/)?[0-9a-f-]{36}\.(jpg|jpeg|png|webp|gif)$/i,
+    { message: 'Invalid S3 image key format' }
+  );
+
 export const createItemSchema = z.object({
   title: z
     .string()
@@ -100,6 +108,10 @@ export const createItemSchema = z.object({
   endsAt: z
     .string()
     .datetime({ message: 'Auction end time must be a valid ISO 8601 date string' }),
+  imageKeys: z
+    .array(s3ImageKeySchema)
+    .max(8, { message: 'Maximum 8 images allowed per item' })
+    .optional(),
   imageUrls: z
     .array(z.string().url({ message: 'Each image must be a valid URL' }))
     .max(8, { message: 'Maximum 8 images allowed per item' })
@@ -130,6 +142,7 @@ export const updateItemSchema = z.object({
   minBidIncrement: z.number().positive().optional(),
   buyNowPrice: z.number().positive().nullable().optional(),
   endsAt: z.string().datetime().optional(),
+  imageKeys: z.array(s3ImageKeySchema).max(8).optional(),
   imageUrls: z.array(z.string().url()).max(8).optional(),
 });
 
@@ -178,6 +191,7 @@ export const generateUploadUrlSchema = z.object({
     }),
   fileSize: z
     .number()
+    .int()
     .positive()
     .max(10 * 1024 * 1024, { message: 'Image size cannot exceed 10MB' }),
   itemId: z.string().uuid().optional(),

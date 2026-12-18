@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { BidlyFooter, BidlyHeader } from "@/components/bidly-chrome";
+import { ImageUploader, type UploadedImageItem } from "@/components/ui/image-uploader";
 import {
   apiRequest,
   logoutSession,
@@ -44,7 +45,7 @@ export default function DashboardPage() {
   const [minBidIncrement, setMinBidIncrement] = useState("10");
   const [buyNowPrice, setBuyNowPrice] = useState("");
   const [durationHours, setDurationHours] = useState("24");
-  const [imageUrl, setImageUrl] = useState("");
+  const [uploadedImages, setUploadedImages] = useState<UploadedImageItem[]>([]);
   const [creating, setCreating] = useState(false);
   const [assisting, setAssisting] = useState(false);
   const [assistHint, setAssistHint] = useState("");
@@ -160,14 +161,14 @@ export default function DashboardPage() {
           minBidIncrement: Number(minBidIncrement || 1),
           buyNowPrice: buyNowPrice ? Number(buyNowPrice) : null,
           endsAt,
-          imageUrls: imageUrl.trim() ? [imageUrl.trim()] : [],
+          imageKeys: uploadedImages.map((img) => img.fileKey),
           publishNow: true,
         }),
       });
       setTitle("");
       setDescription("");
       setBuyNowPrice("");
-      setImageUrl("");
+      setUploadedImages([]);
       setNotice("Listing published to the live marketplace!");
       await loadDashboardData(session);
     } catch (err) {
@@ -469,13 +470,10 @@ export default function DashboardPage() {
                   />
                 </div>
               </div>
-              <input
-                type="url"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="Image URL (optional)"
-                className="w-full rounded-lg px-3 py-2.5 text-sm outline-none"
-                style={{ border: "1px solid #d5ded2", background: "#f7f7f3" }}
+              <ImageUploader
+                value={uploadedImages}
+                onChange={setUploadedImages}
+                disabled={creating}
               />
               <button
                 type="submit"
