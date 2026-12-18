@@ -265,7 +265,7 @@ export default function AuctionsMarketplacePage() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => {
               const displayPrice = item.currentHighestBid ?? item.startingPrice;
-              const cover = item.images?.[0]?.imageUrl;
+              const cover = item.images?.[0]?.thumbnailUrl ?? item.images?.[0]?.imageUrl;
               return (
                 <Link
                   key={item.id}

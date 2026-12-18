@@ -22,8 +22,18 @@ export interface Session {
 export interface ItemImage {
   id: string;
   imageUrl: string;
+  fileKey?: string | null;
+  thumbnailUrl?: string | null;
   sortOrder: number;
   createdAt: string;
+}
+
+export interface UploadUrlResponse {
+  uploadUrl: string;
+  fileKey: string;
+  publicUrl: string;
+  bucket: string;
+  expiresIn: number;
 }
 
 export interface Item {
@@ -254,4 +264,34 @@ export function queryString(values: Record<string, string | number | undefined>)
   }
   const query = params.toString();
   return query ? `?${query}` : "";
+}
+
+export async function uploadItemImageToS3(
+  file: File,
+  itemId?: string,
+): Promise<UploadUrlResponse> {
+  const presigned = await apiRequest<UploadUrlResponse>("/storage/upload-url", {
+    method: "POST",
+    body: JSON.stringify({
+      bucket: "item-images",
+      fileName: file.name,
+      fileType: file.type,
+      fileSize: file.size,
+      ...(itemId ? { itemId } : {}),
+    }),
+  });
+
+  const putRes = await fetch(presigned.uploadUrl, {
+    method: "PUT",
+    headers: {
+      "Content-Type": file.type,
+    },
+    body: file,
+  });
+
+  if (!putRes.ok) {
+    throw new Error(`Direct S3 upload failed (${putRes.status})`);
+  }
+
+  return presigned;
 }

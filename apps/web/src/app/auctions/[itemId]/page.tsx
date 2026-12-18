@@ -50,6 +50,7 @@ export default function AuctionRoomPage() {
   const [connected, setConnected] = useState(false);
   const [extendedNotice, setExtendedNotice] = useState(false);
   const [similarItems, setSimilarItems] = useState<RecommendedItem[]>([]);
+  const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -256,11 +257,34 @@ export default function AuctionRoomPage() {
             style={{ background: "#fff", border: "1px solid #e6e9e3" }}
           >
             {item.images && item.images.length > 0 ? (
-              <img
-                src={item.images[0].imageUrl}
-                alt={item.title}
-                className="h-96 w-full object-cover"
-              />
+              <div>
+                <img
+                  src={item.images[selectedImageIdx]?.imageUrl ?? item.images[0].imageUrl}
+                  alt={item.title}
+                  className="h-96 w-full object-cover"
+                />
+                {item.images.length > 1 && (
+                  <div className="flex gap-2 overflow-x-auto p-3" style={{ background: "#f7f7f3" }}>
+                    {item.images.map((img, idx) => (
+                      <button
+                        key={img.id}
+                        type="button"
+                        onClick={() => setSelectedImageIdx(idx)}
+                        className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition"
+                        style={{
+                          borderColor: idx === selectedImageIdx ? "#42604e" : "transparent",
+                        }}
+                      >
+                        <img
+                          src={img.thumbnailUrl ?? img.imageUrl}
+                          alt={`${item.title} ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             ) : (
               <div
                 className="flex h-80 items-center justify-center text-sm font-extrabold uppercase tracking-widest"

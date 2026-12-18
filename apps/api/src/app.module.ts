@@ -23,7 +23,10 @@ import { BcryptHasherService } from './infrastructure/security/bcrypt-hasher.ser
 import { TOKEN_SERVICE } from './application/ports/token.port';
 import { JwtTokenService } from './infrastructure/security/jwt-token.service';
 import { AuditLogService } from './application/services/audit-log.service';
+import { ImageProcessingService } from './application/services/image-processing.service';
 import { AuctionGateway } from './infrastructure/realtime/auction.gateway';
+import { STORAGE_SERVICE } from './application/ports/storage.port';
+import { S3StorageService } from './infrastructure/storage/s3-storage.service';
 
 // Services - Goods Bidding
 import { ItemsService } from './application/services/items.service';
@@ -55,6 +58,7 @@ import { OrdersController } from './presentation/rest/controllers/orders.control
 import { AdminController } from './presentation/rest/controllers/admin.controller';
 import { WorkflowStatsController } from './presentation/rest/controllers/workflow-stats.controller';
 import { AiController } from './presentation/rest/controllers/ai.controller';
+import { StorageController } from './presentation/rest/controllers/storage.controller';
 
 @Module({
   imports: [
@@ -77,6 +81,7 @@ import { AiController } from './presentation/rest/controllers/ai.controller';
     AdminController,
     WorkflowStatsController,
     AiController,
+    StorageController,
   ],
   providers: [
     PrismaService,
@@ -87,6 +92,8 @@ import { AiController } from './presentation/rest/controllers/ai.controller';
     { provide: WORKFLOW_STATS_REPOSITORY, useClass: PrismaWorkflowStatsRepository },
     { provide: PASSWORD_HASHER, useClass: BcryptHasherService },
     { provide: TOKEN_SERVICE, useClass: JwtTokenService },
+    { provide: STORAGE_SERVICE, useClass: S3StorageService },
+    ImageProcessingService,
     AuditLogService,
     AuctionGateway,
     ItemsService,
