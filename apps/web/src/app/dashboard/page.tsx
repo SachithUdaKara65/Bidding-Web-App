@@ -19,10 +19,27 @@ import {
 } from "@/lib/api";
 
 type Tab = "selling" | "bids" | "orders" | "admin";
+type ListingView = "active" | "drafts";
+
+function formatTimeRemaining(endsAt: string) {
+  const remainingMs = new Date(endsAt).getTime() - Date.now();
+  if (remainingMs <= 0) return "Closed";
+
+  const totalHours = Math.floor(remainingMs / (1000 * 60 * 60));
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  return days > 0 ? `${days}d ${hours}h` : `${Math.max(1, totalHours)}h`;
+}
+
+function formatCategory(category: ItemCategory) {
+  return category.toLowerCase().replaceAll("_", " ");
+}
 
 export default function DashboardPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [tab, setTab] = useState<Tab>("selling");
+  const [listingView, setListingView] = useState<ListingView>("active");
+  const [createListingOpen, setCreateListingOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [authError, setAuthError] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
@@ -170,6 +187,7 @@ export default function DashboardPage() {
       setBuyNowPrice("");
       setUploadedImages([]);
       setNotice("Listing published to the live marketplace!");
+      setCreateListingOpen(false);
       await loadDashboardData(session);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create listing");
@@ -189,6 +207,38 @@ export default function DashboardPage() {
       setError(err instanceof Error ? err.message : "Could not cancel listing");
     }
   }
+
+  function handleExportSummary() {
+    const rows = [
+      ["Title", "Status", "Category", "Current price", "Bids", "Ends at"],
+      ...myListings.map((item) => [
+        item.title,
+        item.status,
+        item.category,
+        String(item.currentHighestBid ?? item.startingPrice),
+        String(item.bidCount ?? 0),
+        new Date(item.endsAt).toISOString(),
+      ]),
+    ];
+    const csv = rows
+      .map((row) => row.map((value) => `"${value.replaceAll('"', '""')}"`).join(","))
+      .join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "bidly-workspace-summary.csv";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  const activeListings = myListings.filter((item) => item.status === "ACTIVE");
+  const draftListings = myListings.filter((item) => item.status === "DRAFT");
+  const visibleListings = listingView === "active" ? activeListings : draftListings;
+  const activeBids = myBids.filter((bid) => bid.item?.status === "ACTIVE");
+  const activeLotValue = activeListings.reduce(
+    (total, item) => total + (item.currentHighestBid ?? item.startingPrice),
+    0
+  );
 
   if (!session) {
     return (
@@ -308,8 +358,49 @@ export default function DashboardPage() {
         }
       />
 
-      <section className="container py-10">
-        <div className="mb-8 flex flex-wrap gap-2">
+      <section className={tab === "selling" ? "workspace-dashboard" : "container py-10"}>
+        {tab === "selling" && (
+          <div className="workspace-heading">
+            <div>
+              <h2>Workspace</h2>
+            </div>
+            <div className="workspace-heading-actions">
+              <button type="button" className="workspace-export" onClick={handleExportSummary}>
+                <span aria-hidden="true">↓</span> Export summary
+              </button>
+              <button
+                type="button"
+                className="workspace-new-listing"
+                onClick={() => setCreateListingOpen(true)}
+              >
+                New listing <span aria-hidden="true">+</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {tab === "selling" && (
+          <div className="workspace-stats" aria-label="Workspace summary">
+            <article>
+              <span>Listed items</span>
+              <strong>{myListings.length}</strong>
+            </article>
+            <article>
+              <span>Live bids placed</span>
+              <strong>{activeBids.length}</strong>
+            </article>
+            <article>
+              <span>Active auctions</span>
+              <strong>{activeListings.length}</strong>
+            </article>
+            <article>
+              <span>Current auction value</span>
+              <strong>${activeLotValue.toLocaleString()}</strong>
+            </article>
+          </div>
+        )}
+
+        <div className={`mb-8 flex flex-wrap gap-2${tab === "selling" ? " workspace-primary-tabs" : ""}`}>
           {(
             [
               ["selling", `My Listings (${myListings.length})`],
@@ -324,9 +415,13 @@ export default function DashboardPage() {
               onClick={() => setTab(key)}
               className="rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition"
               style={
-                tab === key
-                  ? { background: "#18352b", color: "#b7d94c" }
-                  : { background: "#fff", color: "#42604e", border: "1px solid #d5ded2" }
+                tab === "selling"
+                  ? tab === key
+                    ? { background: "#2b3930", color: "#f4f4ef", border: "1px solid #39483e" }
+                    : { background: "#111512", color: "#aeb8b0", border: "1px solid #29312b" }
+                  : tab === key
+                    ? { background: "#18352b", color: "#b7d94c" }
+                    : { background: "#fff", color: "#42604e", border: "1px solid #d5ded2" }
               }
             >
               {label}
@@ -349,199 +444,245 @@ export default function DashboardPage() {
         )}
 
         {tab === "selling" && (
-          <div className="grid gap-8 lg:grid-cols-12">
-            <form
-              onSubmit={handleCreateItem}
-              className="space-y-4 rounded-2xl p-6 lg:col-span-5"
-              style={{ background: "#fff", border: "1px solid #e6e9e3" }}
-            >
-              <p className="eyebrow" style={{ marginBottom: "4px" }}>
-                NEW LISTING
-              </p>
-              <h2 className="text-xl font-bold" style={{ color: "#18352b" }}>
-                List an Item for Auction
-              </h2>
-              <input
-                required
-                minLength={3}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Item title (e.g. 2021 MacBook Pro 14)"
-                className="w-full rounded-lg px-3 py-2.5 text-sm outline-none"
-                style={{ border: "1px solid #d5ded2", background: "#f7f7f3" }}
-              />
-              <textarea
-                required
-                minLength={10}
-                rows={3}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe condition, specs, pickup/shipping details..."
-                className="w-full rounded-lg px-3 py-2.5 text-sm outline-none"
-                style={{ border: "1px solid #d5ded2", background: "#f7f7f3" }}
-              />
-              <div className="grid grid-cols-2 gap-3">
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as ItemCategory)}
-                  className="rounded-lg px-3 py-2.5 text-sm outline-none"
-                  style={{ border: "1px solid #d5ded2", background: "#f7f7f3" }}
-                >
-                  <option value="VEHICLES">Vehicles</option>
-                  <option value="ELECTRONICS">Electronics</option>
-                  <option value="HOUSEHOLD">Household</option>
-                  <option value="LIFESTYLE">Lifestyle</option>
-                  <option value="LAND">Land</option>
-                  <option value="OTHER">Other</option>
-                </select>
-                <select
-                  value={condition}
-                  onChange={(e) => setCondition(e.target.value as ItemCondition)}
-                  className="rounded-lg px-3 py-2.5 text-sm outline-none"
-                  style={{ border: "1px solid #d5ded2", background: "#f7f7f3" }}
-                >
-                  <option value="NEW">New</option>
-                  <option value="LIKE_NEW">Like New</option>
-                  <option value="USED">Used</option>
-                  <option value="FOR_PARTS">For Parts</option>
-                </select>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold" style={{ color: "#5e6b65" }}>
-                    Starting price ($)
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    step="any"
-                    required
-                    value={startingPrice}
-                    onChange={(e) => setStartingPrice(e.target.value)}
-                    className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-                    style={{ border: "1px solid #d5ded2", background: "#f7f7f3" }}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold" style={{ color: "#5e6b65" }}>
-                    Min increment ($)
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    step="any"
-                    required
-                    value={minBidIncrement}
-                    onChange={(e) => setMinBidIncrement(e.target.value)}
-                    className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-                    style={{ border: "1px solid #d5ded2", background: "#f7f7f3" }}
-                  />
+          <>
+            <section className="workspace-listings-panel">
+              <div className="workspace-panel-heading">
+                <h3>
+                  My active listings <span>{listingView === "active" ? activeListings.length : draftListings.length}</span>
+                </h3>
+                <div className="workspace-filter" aria-label="Filter listings">
+                  <button
+                    type="button"
+                    className={listingView === "active" ? "selected" : ""}
+                    onClick={() => setListingView("active")}
+                  >
+                    Active ({activeListings.length})
+                  </button>
+                  <button
+                    type="button"
+                    className={listingView === "drafts" ? "selected" : ""}
+                    onClick={() => setListingView("drafts")}
+                  >
+                    Drafts ({draftListings.length})
+                  </button>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold" style={{ color: "#5e6b65" }}>
-                    Buy Now price (optional)
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    step="any"
-                    value={buyNowPrice}
-                    onChange={(e) => setBuyNowPrice(e.target.value)}
-                    placeholder="Optional"
-                    className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-                    style={{ border: "1px solid #d5ded2", background: "#f7f7f3" }}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold" style={{ color: "#5e6b65" }}>
-                    Duration (hours)
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="720"
-                    required
-                    value={durationHours}
-                    onChange={(e) => setDurationHours(e.target.value)}
-                    className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-                    style={{ border: "1px solid #d5ded2", background: "#f7f7f3" }}
-                  />
-                </div>
-              </div>
-              <ImageUploader
-                value={uploadedImages}
-                onChange={setUploadedImages}
-                disabled={creating}
-              />
-              <button
-                type="submit"
-                disabled={creating}
-                className="w-full rounded-full py-3 text-sm font-bold transition"
-                style={{ background: "#ffb347", color: "#241a0b" }}
-              >
-                {creating ? "Publishing..." : "Publish Auction"}
-              </button>
-            </form>
 
-            <div className="space-y-3 lg:col-span-7">
-              <h2 className="text-xl font-bold" style={{ color: "#18352b" }}>
-                Your Listings
-              </h2>
-              {myListings.length === 0 ? (
-                <div
-                  className="rounded-2xl p-8 text-center text-sm"
-                  style={{ background: "#fff", border: "1px solid #e6e9e3", color: "#5e6b65" }}
-                >
-                  You haven&apos;t listed any items yet.
+              <div className="workspace-table-head" aria-hidden="true">
+                <span>Lot</span>
+                <span>Activity</span>
+                <span>Live bids</span>
+                <span>Closes in</span>
+                <span>Action</span>
+              </div>
+              {visibleListings.length === 0 ? (
+                <div className="workspace-empty">
+                  {listingView === "active"
+                    ? "No active listings yet. Create a listing to start selling."
+                    : "You don’t have any saved drafts."}
                 </div>
               ) : (
-                myListings.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex flex-col justify-between gap-3 rounded-2xl p-5 sm:flex-row sm:items-center"
-                    style={{ background: "#fff", border: "1px solid #e6e9e3" }}
-                  >
-                    <div>
-                      <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "#648139" }}>
-                        {item.status} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {item.category}
+                visibleListings.map((item) => {
+                  const image = item.images?.[0]?.thumbnailUrl || item.images?.[0]?.imageUrl;
+                  return (
+                    <article className="workspace-listing-row" key={item.id}>
+                      <div className="workspace-lot">
+                        {image ? (
+                          <img src={image} alt="" />
+                        ) : (
+                          <span className="workspace-lot-placeholder" aria-hidden="true">
+                            {item.title.slice(0, 1).toUpperCase()}
+                          </span>
+                        )}
+                        <div>
+                          <Link href={`/auctions/${item.id}`} className="workspace-lot-title">
+                            {item.title}
+                          </Link>
+                          <span className="workspace-lot-meta">
+                            LOT #{item.id.slice(-4).toUpperCase()} &middot; {formatCategory(item.category)}
+                          </span>
+                        </div>
                       </div>
-                      <Link
-                        href={`/auctions/${item.id}`}
-                        className="text-base font-bold hover:underline"
-                        style={{ color: "#18352b" }}
-                      >
-                        {item.title}
-                      </Link>
-                      <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
-                        Current: ${(item.currentHighestBid ?? item.startingPrice).toLocaleString()} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â·{" "}
-                        {item.bidCount ?? 0} bids ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Ends {new Date(item.endsAt).toLocaleString()}
+                      <div className="workspace-reserve">
+                        <span className="workspace-status-dot" />
+                        {(item.bidCount ?? 0) > 0 ? "Bidding live" : "No bids yet"}
                       </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <Link
-                        href={`/auctions/${item.id}`}
-                        className="rounded-full px-4 py-2 text-xs font-bold"
-                        style={{ background: "#18352b", color: "#fff" }}
-                      >
-                        View
-                      </Link>
-                      {item.status === "ACTIVE" && (item.bidCount ?? 0) === 0 && (
-                        <button
-                          type="button"
-                          onClick={() => handleCancelItem(item.id)}
-                          className="rounded-full border border-red-200 px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50"
-                        >
-                          Cancel
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))
+                      <strong className="workspace-bid-count">{item.bidCount ?? 0} bids</strong>
+                      <span className="workspace-closes">{formatTimeRemaining(item.endsAt)}</span>
+                      <div className="workspace-lot-actions">
+                        <Link href={`/auctions/${item.id}`}>Manage lot</Link>
+                        {item.status === "ACTIVE" && (item.bidCount ?? 0) === 0 && (
+                          <button type="button" onClick={() => handleCancelItem(item.id)}>
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })
               )}
-            </div>
-          </div>
+            </section>
+
+            <section className="workspace-outgoing-panel">
+              <div className="workspace-outgoing-heading">
+                <h3>My outgoing bids</h3>
+                <span>{activeBids.length} active {activeBids.length === 1 ? "offer" : "offers"}</span>
+              </div>
+              {activeBids.length === 0 ? (
+                <p className="workspace-empty-bids">You haven’t placed any live bids yet.</p>
+              ) : (
+                activeBids.slice(0, 4).map((bid) => {
+                  const image = bid.item?.images?.[0]?.thumbnailUrl || bid.item?.images?.[0]?.imageUrl;
+                  return (
+                    <article className="workspace-outgoing-row" key={bid.id}>
+                      {image ? (
+                        <img src={image} alt="" />
+                      ) : (
+                        <span className="workspace-lot-placeholder" aria-hidden="true">
+                          {(bid.item?.title || "A").slice(0, 1).toUpperCase()}
+                        </span>
+                      )}
+                      <div className="workspace-outgoing-copy">
+                        <Link href={`/auctions/${bid.itemId}`}>{bid.item?.title || "Auction item"}</Link>
+                        <span>
+                          Your bid: ${bid.amount.toLocaleString()} USD &middot; Closes in{" "}
+                          {bid.item?.endsAt ? formatTimeRemaining(bid.item.endsAt) : "—"}
+                        </span>
+                      </div>
+                      <span className="workspace-live-badge">
+                        <span className="workspace-status-dot" /> Live
+                      </span>
+                      <Link className="workspace-update-bid" href={`/auctions/${bid.itemId}`}>
+                        Update bid
+                      </Link>
+                    </article>
+                  );
+                })
+              )}
+            </section>
+
+            {createListingOpen && (
+              <div
+                className="workspace-modal-backdrop"
+                onMouseDown={(event) => {
+                  if (event.target === event.currentTarget && !creating) {
+                    setCreateListingOpen(false);
+                  }
+                }}
+              >
+                <form onSubmit={handleCreateItem} className="workspace-form">
+                  <div className="workspace-form-heading">
+                    <div>
+                      <p className="workspace-kicker">NEW LISTING</p>
+                      <h3>List an item for auction</h3>
+                    </div>
+                    <button
+                      type="button"
+                      className="workspace-close"
+                      onClick={() => setCreateListingOpen(false)}
+                      disabled={creating}
+                      aria-label="Close new listing form"
+                    >
+                      ×
+                    </button>
+                  </div>
+                  <input
+                    required
+                    minLength={3}
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Item title (e.g. 2021 MacBook Pro 14)"
+                  />
+                  <textarea
+                    required
+                    minLength={10}
+                    rows={3}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Describe condition, specs, pickup/shipping details..."
+                  />
+                  <div className="grid grid-cols-2 gap-3">
+                    <select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value as ItemCategory)}
+                    >
+                      <option value="VEHICLES">Vehicles</option>
+                      <option value="ELECTRONICS">Electronics</option>
+                      <option value="HOUSEHOLD">Household</option>
+                      <option value="LIFESTYLE">Lifestyle</option>
+                      <option value="LAND">Land</option>
+                      <option value="OTHER">Other</option>
+                    </select>
+                    <select
+                      value={condition}
+                      onChange={(e) => setCondition(e.target.value as ItemCondition)}
+                    >
+                      <option value="NEW">New</option>
+                      <option value="LIKE_NEW">Like New</option>
+                      <option value="USED">Used</option>
+                      <option value="FOR_PARTS">For Parts</option>
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label>
+                      Starting price ($)
+                      <input
+                        type="number"
+                        min="1"
+                        step="any"
+                        required
+                        value={startingPrice}
+                        onChange={(e) => setStartingPrice(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Min increment ($)
+                      <input
+                        type="number"
+                        min="1"
+                        step="any"
+                        required
+                        value={minBidIncrement}
+                        onChange={(e) => setMinBidIncrement(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label>
+                      Buy now price (optional)
+                      <input
+                        type="number"
+                        min="1"
+                        step="any"
+                        value={buyNowPrice}
+                        onChange={(e) => setBuyNowPrice(e.target.value)}
+                        placeholder="Optional"
+                      />
+                    </label>
+                    <label>
+                      Duration (hours)
+                      <input
+                        type="number"
+                        min="1"
+                        max="720"
+                        required
+                        value={durationHours}
+                        onChange={(e) => setDurationHours(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <ImageUploader
+                    value={uploadedImages}
+                    onChange={setUploadedImages}
+                    disabled={creating}
+                  />
+                  <button type="submit" className="workspace-publish" disabled={creating}>
+                    {creating ? "Publishing..." : "Publish auction"}
+                  </button>
+                </form>
+              </div>
+            )}
+          </>
         )}
 
         {tab === "bids" && (
