@@ -98,6 +98,8 @@ export interface JwtPayload {
 export interface ItemImageDto {
   id: string;
   imageUrl: string;
+  fileKey?: string | null;
+  thumbnailUrl?: string | null;
   sortOrder: number;
   createdAt: string;
 }
@@ -138,6 +140,7 @@ export interface CreateItemDto {
   minBidIncrement?: number;
   buyNowPrice?: number | null;
   endsAt: string; // ISO 8601 string
+  imageKeys?: string[];
   imageUrls?: string[];
   publishNow?: boolean;
 }
@@ -151,6 +154,7 @@ export interface UpdateItemDto {
   minBidIncrement?: number;
   buyNowPrice?: number | null;
   endsAt?: string;
+  imageKeys?: string[];
   imageUrls?: string[];
 }
 

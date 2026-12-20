@@ -70,14 +70,17 @@ model Item {
 }
 
 model ItemImage {
-  id        String   @id @default(uuid())
-  itemId    String
-  imageUrl  String
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
-  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  id           String   @id @default(uuid())
+  itemId       String
+  imageUrl     String
+  fileKey      String?
+  thumbnailUrl String?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  item         Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
 
   @@index([itemId])
+  @@index([fileKey])
 }
 
 model Bid {
