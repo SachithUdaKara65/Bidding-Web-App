@@ -33,7 +33,7 @@ export class RegisterUserUseCase {
       passwordHash,
       firstName: dto.firstName,
       lastName: dto.lastName,
-      role: UserRole.BIDDER,
+      role: UserRole.USER,
     });
 
     const tokens = await this.tokenService.generateAuthTokens({

@@ -1,14 +1,9 @@
-export type UserRole = "BUYER" | "BIDDER" | "ADMIN";
+export type UserRole = "USER" | "ADMIN";
 export type UserStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED";
-export type TenderStatus =
-  | "DRAFT"
-  | "PUBLISHED"
-  | "OPEN_FOR_BIDDING"
-  | "CLOSED"
-  | "UNDER_EVALUATION"
-  | "AWARDED"
-  | "COMPLETED"
-  | "CANCELLED";
+export type ItemCategory = "VEHICLES" | "ELECTRONICS" | "HOUSEHOLD" | "LIFESTYLE" | "LAND" | "OTHER";
+export type ItemCondition = "NEW" | "LIKE_NEW" | "USED" | "FOR_PARTS";
+export type AuctionStatus = "DRAFT" | "ACTIVE" | "ENDED" | "SOLD" | "CANCELLED";
+export type OrderStatus = "PENDING_PAYMENT" | "COMPLETED" | "CANCELLED";
 
 export interface User {
   id: string;
@@ -24,47 +19,129 @@ export interface Session {
   tokens: { accessToken: string; refreshToken: string };
 }
 
-export interface Tender {
+export interface ItemImage {
   id: string;
+  imageUrl: string;
+  fileKey?: string | null;
+  thumbnailUrl?: string | null;
+  sortOrder: number;
+  createdAt: string;
+}
+
+export interface UploadUrlResponse {
+  uploadUrl: string;
+  fileKey: string;
+  publicUrl: string;
+  bucket: string;
+  expiresIn: number;
+}
+
+export interface Item {
+  id: string;
+  sellerId: string;
+  seller?: { id: string; firstName: string; lastName: string };
   title: string;
   description: string;
-  category: string;
-  estimatedBudget?: number | null;
-  status: TenderStatus;
-  submissionDeadline: string;
-  openingDate: string;
-  buyerOrgId: string;
-  buyerOrg?: { id: string; name: string };
+  category: ItemCategory;
+  condition: ItemCondition;
+  startingPrice: number;
+  minBidIncrement: number;
+  currentHighestBid: number | null;
+  buyNowPrice: number | null;
+  status: AuctionStatus;
+  startsAt: string;
+  endsAt: string;
+  images?: ItemImage[];
+  bidCount?: number;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface Bid {
   id: string;
-  tenderId: string;
-  bidderOrgId: string;
-  bidderOrg?: { id: string; name: string };
-  technicalProposal?: string;
-  financialProposalAmount?: number;
-  isSealed?: boolean;
-  status: "SUBMITTED" | "UNDER_REVIEW" | "ACCEPTED" | "REJECTED" | "WITHDRAWN";
-  submittedAt: string;
+  itemId: string;
+  bidderId: string;
+  bidder?: { id: string; firstName: string; lastName: string };
+  amount: number;
+  createdAt: string;
+  item?: {
+    id: string;
+    title: string;
+    status: AuctionStatus;
+    currentHighestBid: number | null;
+    endsAt: string;
+    images?: ItemImage[];
+  };
 }
 
-export interface Organization {
+export interface AuctionOrder {
   id: string;
-  name: string;
-  registrationNumber: string;
-  type: "BUYER" | "VENDOR";
-  address?: string | null;
+  itemId: string;
+  winningBidId: string | null;
+  buyerId: string;
+  sellerId: string;
+  finalPrice: number;
+  status: OrderStatus;
+  createdAt: string;
+  item?: Item;
+  buyer?: { id: string; firstName: string; lastName: string };
+  seller?: { id: string; firstName: string; lastName: string };
 }
 
+export interface AuctionBidPlacedEvent {
+  itemId: string;
+  bid: Bid;
+  currentHighestBid: number;
+  bidCount: number;
+  endsAt: string;
+  extended: boolean;
+}
+
+export interface AuctionClosedEvent {
+  itemId: string;
+  status: AuctionStatus;
+  finalPrice: number | null;
+  winnerId: string | null;
+  winnerName: string | null;
+}
+
+
+export interface RecommendedItem {
+  itemId: string;
+  title: string;
+  category: ItemCategory;
+  condition: ItemCondition;
+  startingPrice: number;
+  currentHighestBid: number | null;
+  buyNowPrice: number | null;
+  endsAt: string | null;
+  bidCount: number;
+  coverImage: string | null;
+  score: number;
+  reason: string;
+}
+
+export interface ListingAssistResult {
+  suggestedCategory: ItemCategory;
+  confidence: number;
+  suggestedStartingPrice: number | null;
+  priceRange: { min: number; max: number } | null;
+  comparableCount: number;
+  source: "ai" | "fallback";
+}
 export interface ApiError extends Error {
   status?: number;
 }
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api/v1").replace(/\/$/, "");
 const SESSION_KEY = "bidly-session";
-const organizationKey = (userId?: string) => `bidly-organization-id:${userId || "default"}`;
+
+export function getSocketBaseUrl(): string {
+  if (process.env.NEXT_PUBLIC_WS_URL) {
+    return process.env.NEXT_PUBLIC_WS_URL.replace(/\/$/, "");
+  }
+  return API_BASE.replace(/\/api\/v1$/, "");
+}
 
 export function getSession(): Session | null {
   if (typeof window === "undefined") return null;
@@ -82,16 +159,23 @@ export function saveSession(session: Session) {
   window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
 }
 
-export function getOrganizationId(userId?: string) {
-  return typeof window === "undefined" ? "" : window.localStorage.getItem(organizationKey(userId)) || "";
-}
-
-export function saveOrganizationId(id: string, userId?: string) {
-  window.localStorage.setItem(organizationKey(userId), id);
-}
-
 export function clearSession() {
   window.localStorage.removeItem(SESSION_KEY);
+}
+
+export async function logoutSession() {
+  const current = getSession();
+  if (current?.tokens.accessToken) {
+    try {
+      await fetch(`${API_BASE}/auth/logout`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${current.tokens.accessToken}` },
+      });
+    } catch {
+      // Clear local session even if backend is unreachable
+    }
+  }
+  clearSession();
 }
 
 function getErrorMessage(body: unknown, fallback: string) {
@@ -180,4 +264,34 @@ export function queryString(values: Record<string, string | number | undefined>)
   }
   const query = params.toString();
   return query ? `?${query}` : "";
+}
+
+export async function uploadItemImageToS3(
+  file: File,
+  itemId?: string,
+): Promise<UploadUrlResponse> {
+  const presigned = await apiRequest<UploadUrlResponse>("/storage/upload-url", {
+    method: "POST",
+    body: JSON.stringify({
+      bucket: "item-images",
+      fileName: file.name,
+      fileType: file.type,
+      fileSize: file.size,
+      ...(itemId ? { itemId } : {}),
+    }),
+  });
+
+  const putRes = await fetch(presigned.uploadUrl, {
+    method: "PUT",
+    headers: {
+      "Content-Type": file.type,
+    },
+    body: file,
+  });
+
+  if (!putRes.ok) {
+    throw new Error(`Direct S3 upload failed (${putRes.status})`);
+  }
+
+  return presigned;
 }
