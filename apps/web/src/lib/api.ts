@@ -83,6 +83,7 @@ export interface AuctionOrder {
   finalPrice: number;
   status: OrderStatus;
   createdAt: string;
+  updatedAt?: string;
   item?: Item;
   buyer?: { id: string; firstName: string; lastName: string };
   seller?: { id: string; firstName: string; lastName: string };
@@ -294,4 +295,20 @@ export async function uploadItemImageToS3(
   }
 
   return presigned;
+}
+
+export function payOrder(orderId: string): Promise<AuctionOrder> {
+  return apiRequest<AuctionOrder>(`/orders/${orderId}/pay`, { method: "POST" });
+}
+
+export function completeOrder(orderId: string): Promise<AuctionOrder> {
+  return apiRequest<AuctionOrder>(`/orders/${orderId}/complete`, { method: "POST" });
+}
+
+export function cancelOrder(orderId: string, reason?: string): Promise<AuctionOrder> {
+  const trimmed = reason?.trim();
+  return apiRequest<AuctionOrder>(`/orders/${orderId}/cancel`, {
+    method: "POST",
+    body: JSON.stringify(trimmed ? { reason: trimmed } : {}),
+  });
 }

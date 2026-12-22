@@ -40,7 +40,15 @@ export class AuctionSchedulerService {
 
   private async settleSingleItem(itemId: string, sellerId: string) {
     const result = await this.prisma.$transaction(async (tx) => {
-      const current = await tx.item.findUnique({ where: { id: itemId } });
+      const lockedRows = await tx.$queryRaw<
+        Array<{
+          id: string;
+          sellerId: string;
+          status: string;
+          endsAt: Date;
+        }>
+      >`SELECT "id", "sellerId", "status", "endsAt" FROM "Item" WHERE "id" = ${itemId} FOR UPDATE SKIP LOCKED`;
+      const current = lockedRows[0];
       if (!current || current.status !== 'ACTIVE' || current.endsAt > new Date()) {
         return null;
       }

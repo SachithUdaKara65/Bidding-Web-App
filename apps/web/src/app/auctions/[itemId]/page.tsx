@@ -9,6 +9,7 @@ import {
   apiRequest,
   getSession,
   getSocketBaseUrl,
+  type ApiError,
   type AuctionBidPlacedEvent,
   type AuctionClosedEvent,
   type Bid,
@@ -158,6 +159,22 @@ export default function AuctionRoomPage() {
     };
   }, [itemId, item?.minBidIncrement]);
 
+  async function refreshItem() {
+    if (!itemId) return;
+    try {
+      const res = await apiRequest<{ item: Item; bids: Bid[] }>(`/items/${itemId}`);
+      setItem(res.item);
+      setBids(res.bids);
+      const minNext =
+        res.item.currentHighestBid !== null
+          ? res.item.currentHighestBid + res.item.minBidIncrement
+          : res.item.startingPrice;
+      setBidAmount(String(minNext));
+    } catch {
+      // Preserve existing state if background refresh fails
+    }
+  }
+
   async function handlePlaceBid(e: FormEvent) {
     e.preventDefault();
     if (!itemId) return;
@@ -172,6 +189,9 @@ export default function AuctionRoomPage() {
       setActionMessage("Your bid was placed!");
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Could not place bid");
+      if ((err as ApiError)?.status === 400) {
+        await refreshItem();
+      }
     } finally {
       setSubmitting(false);
     }
@@ -187,6 +207,9 @@ export default function AuctionRoomPage() {
       setActionMessage("Item purchased via Buy Now!");
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Could not complete Buy Now");
+      if ((err as ApiError)?.status === 400) {
+        await refreshItem();
+      }
     } finally {
       setSubmitting(false);
     }

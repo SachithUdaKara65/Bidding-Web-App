@@ -179,6 +179,17 @@ export const placeBidSchema = z.object({
 
 export type PlaceBidInput = z.infer<typeof placeBidSchema>;
 
+// Order Validation Schemas
+export const cancelOrderSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .max(500, { message: 'Cancellation reason cannot exceed 500 characters' })
+    .optional(),
+});
+
+export type CancelOrderInput = z.infer<typeof cancelOrderSchema>;
+
 // Storage Upload Schema
 export const generateUploadUrlSchema = z.object({
   bucket: z.enum([StorageBucket.ITEM_IMAGES]),

@@ -6,8 +6,11 @@ import { BidlyFooter, BidlyHeader } from "@/components/bidly-chrome";
 import { ImageUploader, type UploadedImageItem } from "@/components/ui/image-uploader";
 import {
   apiRequest,
+  cancelOrder,
+  completeOrder,
   logoutSession,
   getSession,
+  payOrder,
   saveSession,
   type AuctionOrder,
   type Bid,
@@ -15,8 +18,22 @@ import {
   type ItemCategory,
   type ItemCondition,
   type ListingAssistResult,
+  type OrderStatus,
   type Session,
 } from "@/lib/api";
+
+function getOrderStatusBadge(status: OrderStatus): {
+  label: string;
+  style: { background: string; color: string };
+} {
+  if (status === "COMPLETED") {
+    return { label: "Completed", style: { background: "#b7d94c", color: "#182312" } };
+  }
+  if (status === "CANCELLED") {
+    return { label: "Cancelled", style: { background: "#fee2e2", color: "#991b1b" } };
+  }
+  return { label: "Pending payment", style: { background: "#fff1d6", color: "#7a4a00" } };
+}
 
 type Tab = "selling" | "bids" | "orders" | "admin";
 type ListingView = "active" | "drafts";
@@ -50,6 +67,9 @@ export default function DashboardPage() {
     won: [],
     sold: [],
   });
+  const [orderBusyId, setOrderBusyId] = useState<string | null>(null);
+  const [cancellingOrderId, setCancellingOrderId] = useState<string | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
   const [adminStats, setAdminStats] = useState<Record<string, number> | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -96,6 +116,43 @@ export default function DashboardPage() {
       void loadDashboardData(session);
     }
   }, [session]);
+
+  async function handleOrderAction(
+    orderId: string,
+    action: "pay" | "complete" | "cancel",
+    reason?: string
+  ) {
+    setError("");
+    setNotice("");
+    setOrderBusyId(orderId);
+    try {
+      const updated =
+        action === "pay"
+          ? await payOrder(orderId)
+          : action === "complete"
+            ? await completeOrder(orderId)
+            : await cancelOrder(orderId, reason);
+
+      setMyOrders((prev) => ({
+        won: prev.won.map((o) => (o.id === updated.id ? { ...o, ...updated } : o)),
+        sold: prev.sold.map((o) => (o.id === updated.id ? { ...o, ...updated } : o)),
+      }));
+
+      if (action === "cancel") {
+        setCancellingOrderId(null);
+        setCancelReason("");
+        setNotice("Order cancelled.");
+      } else if (action === "pay") {
+        setNotice("Payment confirmed — order marked as completed.");
+      } else {
+        setNotice("Order marked as completed.");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update order");
+    } finally {
+      setOrderBusyId(null);
+    }
+  }
 
   async function handleAuth(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -717,7 +774,7 @@ export default function DashboardPage() {
                         {bid.item?.title || "Auction Item"}
                       </Link>
                       <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
-                        Placed {new Date(bid.createdAt).toLocaleString()} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Status: {bid.item?.status}
+                        Placed {new Date(bid.createdAt).toLocaleString()} · Status: {bid.item?.status}
                       </div>
                     </div>
                     <div className="text-right">
@@ -748,45 +805,231 @@ export default function DashboardPage() {
               <h2 className="text-xl font-bold" style={{ color: "#18352b" }}>
                 Won Auctions ({myOrders.won.length})
               </h2>
-              {myOrders.won.map((o) => (
+              {myOrders.won.length === 0 ? (
                 <div
-                  key={o.id}
-                  className="rounded-2xl p-5"
-                  style={{ background: "#fff", border: "1px solid #e6e9e3" }}
+                  className="rounded-2xl p-6 text-sm"
+                  style={{ background: "#fff", border: "1px solid #e6e9e3", color: "#5e6b65" }}
                 >
-                  <div className="font-bold" style={{ color: "#18352b" }}>
-                    {o.item?.title || o.itemId}
-                  </div>
-                  <div className="mt-1 text-sm font-bold" style={{ color: "#648139" }}>
-                    Final price: ${o.finalPrice.toLocaleString()}
-                  </div>
-                  <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
-                    Seller: {o.seller?.firstName} {o.seller?.lastName} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {o.status}
-                  </div>
+                  You haven&apos;t won any auctions yet.
                 </div>
-              ))}
+              ) : (
+                myOrders.won.map((o) => {
+                  const badge = getOrderStatusBadge(o.status);
+                  const isBusy = orderBusyId === o.id;
+                  const isCancelling = cancellingOrderId === o.id;
+                  return (
+                    <div
+                      key={o.id}
+                      className="rounded-2xl p-5"
+                      style={{ background: "#fff", border: "1px solid #e6e9e3" }}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <Link
+                            href={`/auctions/${o.itemId}`}
+                            className="font-bold hover:underline"
+                            style={{ color: "#18352b" }}
+                          >
+                            {o.item?.title || o.itemId}
+                          </Link>
+                          <div className="mt-1 text-sm font-bold" style={{ color: "#648139" }}>
+                            Final price: ${o.finalPrice.toLocaleString()}
+                          </div>
+                          <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
+                            Seller: {o.seller?.firstName} {o.seller?.lastName}
+                          </div>
+                        </div>
+                        <span
+                          className="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                          style={badge.style}
+                        >
+                          {badge.label}
+                        </span>
+                      </div>
+
+                      {o.status === "PENDING_PAYMENT" && (
+                        <div className="mt-4 border-t pt-3" style={{ borderColor: "#e6e9e3" }}>
+                          {isCancelling ? (
+                            <div className="space-y-2">
+                              <input
+                                type="text"
+                                maxLength={500}
+                                value={cancelReason}
+                                onChange={(e) => setCancelReason(e.target.value)}
+                                placeholder="Optional cancellation reason"
+                                className="w-full rounded-xl border px-3 py-2 text-xs outline-none"
+                                style={{ borderColor: "#d5ded2", color: "#18352b" }}
+                              />
+                              <div className="flex flex-wrap gap-2">
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() =>
+                                    void handleOrderAction(o.id, "cancel", cancelReason)
+                                  }
+                                  className="rounded-full bg-red-600 px-4 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                                >
+                                  {isBusy ? "Cancelling..." : "Confirm Cancel"}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => {
+                                    setCancellingOrderId(null);
+                                    setCancelReason("");
+                                  }}
+                                  className="rounded-full border px-4 py-1.5 text-xs font-bold disabled:opacity-50"
+                                  style={{ borderColor: "#d5ded2", color: "#42604e" }}
+                                >
+                                  Keep Order
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => void handleOrderAction(o.id, "pay")}
+                                className="rounded-full px-4 py-1.5 text-xs font-bold disabled:opacity-50"
+                                style={{ background: "#18352b", color: "#fff" }}
+                              >
+                                {isBusy ? "Processing..." : "Pay Now"}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => {
+                                  setCancellingOrderId(o.id);
+                                  setCancelReason("");
+                                }}
+                                className="rounded-full border border-red-200 bg-red-50 px-4 py-1.5 text-xs font-bold text-red-700 disabled:opacity-50"
+                              >
+                                Cancel Order
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
             </div>
             <div className="space-y-3">
               <h2 className="text-xl font-bold" style={{ color: "#18352b" }}>
                 Sold Items ({myOrders.sold.length})
               </h2>
-              {myOrders.sold.map((o) => (
+              {myOrders.sold.length === 0 ? (
                 <div
-                  key={o.id}
-                  className="rounded-2xl p-5"
-                  style={{ background: "#fff", border: "1px solid #e6e9e3" }}
+                  className="rounded-2xl p-6 text-sm"
+                  style={{ background: "#fff", border: "1px solid #e6e9e3", color: "#5e6b65" }}
                 >
-                  <div className="font-bold" style={{ color: "#18352b" }}>
-                    {o.item?.title || o.itemId}
-                  </div>
-                  <div className="mt-1 text-sm font-bold" style={{ color: "#648139" }}>
-                    Sold for: ${o.finalPrice.toLocaleString()}
-                  </div>
-                  <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
-                    Buyer: {o.buyer?.firstName} {o.buyer?.lastName} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {o.status}
-                  </div>
+                  You haven&apos;t sold any items yet.
                 </div>
-              ))}
+              ) : (
+                myOrders.sold.map((o) => {
+                  const badge = getOrderStatusBadge(o.status);
+                  const isBusy = orderBusyId === o.id;
+                  const isCancelling = cancellingOrderId === o.id;
+                  return (
+                    <div
+                      key={o.id}
+                      className="rounded-2xl p-5"
+                      style={{ background: "#fff", border: "1px solid #e6e9e3" }}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <Link
+                            href={`/auctions/${o.itemId}`}
+                            className="font-bold hover:underline"
+                            style={{ color: "#18352b" }}
+                          >
+                            {o.item?.title || o.itemId}
+                          </Link>
+                          <div className="mt-1 text-sm font-bold" style={{ color: "#648139" }}>
+                            Sold for: ${o.finalPrice.toLocaleString()}
+                          </div>
+                          <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
+                            Buyer: {o.buyer?.firstName} {o.buyer?.lastName}
+                          </div>
+                        </div>
+                        <span
+                          className="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                          style={badge.style}
+                        >
+                          {badge.label}
+                        </span>
+                      </div>
+
+                      {o.status === "PENDING_PAYMENT" && (
+                        <div className="mt-4 border-t pt-3" style={{ borderColor: "#e6e9e3" }}>
+                          {isCancelling ? (
+                            <div className="space-y-2">
+                              <input
+                                type="text"
+                                maxLength={500}
+                                value={cancelReason}
+                                onChange={(e) => setCancelReason(e.target.value)}
+                                placeholder="Optional cancellation reason"
+                                className="w-full rounded-xl border px-3 py-2 text-xs outline-none"
+                                style={{ borderColor: "#d5ded2", color: "#18352b" }}
+                              />
+                              <div className="flex flex-wrap gap-2">
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() =>
+                                    void handleOrderAction(o.id, "cancel", cancelReason)
+                                  }
+                                  className="rounded-full bg-red-600 px-4 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                                >
+                                  {isBusy ? "Cancelling..." : "Confirm Cancel"}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => {
+                                    setCancellingOrderId(null);
+                                    setCancelReason("");
+                                  }}
+                                  className="rounded-full border px-4 py-1.5 text-xs font-bold disabled:opacity-50"
+                                  style={{ borderColor: "#d5ded2", color: "#42604e" }}
+                                >
+                                  Keep Order
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => void handleOrderAction(o.id, "complete")}
+                                className="rounded-full px-4 py-1.5 text-xs font-bold disabled:opacity-50"
+                                style={{ background: "#18352b", color: "#fff" }}
+                              >
+                                {isBusy ? "Updating..." : "Mark Completed"}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => {
+                                  setCancellingOrderId(o.id);
+                                  setCancelReason("");
+                                }}
+                                className="rounded-full border border-red-200 bg-red-50 px-4 py-1.5 text-xs font-bold text-red-700 disabled:opacity-50"
+                              >
+                                Cancel Order
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
         )}
