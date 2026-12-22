@@ -9,6 +9,7 @@ import {
   UsePipes,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ConfigService } from '@nestjs/config';
 import * as crypto from 'crypto';
 import {
   IStorageService,
@@ -40,10 +41,18 @@ const MIME_TO_EXT: Record<string, string> = {
 @Controller('storage')
 @UseGuards(JwtAuthGuard)
 export class StorageController {
+  private readonly keyPrefix: string;
+
   constructor(
     @Inject(STORAGE_SERVICE) private readonly storageService: IStorageService,
-    private readonly prisma: PrismaService
-  ) {}
+    private readonly prisma: PrismaService,
+    private readonly configService: ConfigService
+  ) {
+    this.keyPrefix =
+      this.configService
+        .get<string>('S3_KEY_PREFIX', 'items')
+        .replace(/^\/+|\/+$/g, '') || 'items';
+  }
 
   @Post('upload-url')
   @ApiBearerAuth('JWT-auth')
@@ -70,7 +79,7 @@ export class StorageController {
 
     const normalizedMime = body.fileType.toLowerCase();
     const ext = MIME_TO_EXT[normalizedMime] ?? 'jpg';
-    const fileKey = `items/${user.sub}/raw/${crypto.randomUUID()}.${ext}`;
+    const fileKey = `${this.keyPrefix}/${user.sub}/raw/${crypto.randomUUID()}.${ext}`;
     const expiresIn = 300; // 5 minutes
 
     const uploadUrl = await this.storageService.generateUploadUrl({
