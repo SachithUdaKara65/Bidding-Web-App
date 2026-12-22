@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BidlyFooter, BidlyHeader } from "@/components/bidly-chrome";
+import { formatLkrAmount } from "@/lib/currency";
 import {
   apiRequest,
   getSession,
@@ -216,7 +217,7 @@ export default function AuctionsMarketplacePage() {
                   </div>
                   <div className="mt-3 flex items-center justify-between text-xs">
                     <span className="font-bold text-[#ffb347]">
-                      ${(rec.currentHighestBid ?? rec.startingPrice).toLocaleString()}
+                      {formatLkrAmount(rec.currentHighestBid ?? rec.startingPrice)}
                     </span>
                     <span className="text-[#8e9ab5]">{rec.bidCount} bids</span>
                   </div>
@@ -325,14 +326,14 @@ export default function AuctionsMarketplacePage() {
                           {item.currentHighestBid !== null ? "Current bid" : "Starting bid"}
                         </div>
                         <div className="text-xl font-extrabold" style={{ color: "#18352b" }}>
-                          ${displayPrice.toLocaleString()}
+                          {formatLkrAmount(displayPrice)}
                         </div>
                       </div>
                       <div className="text-right text-xs">
                         <div style={{ color: "#5e6b65" }}>{item.bidCount ?? 0} bids</div>
                         {item.buyNowPrice && (
                           <div className="font-bold" style={{ color: "#648139" }}>
-                            Buy Now ${item.buyNowPrice.toLocaleString()}
+                            Buy Now {formatLkrAmount(item.buyNowPrice)}
                           </div>
                         )}
                       </div>

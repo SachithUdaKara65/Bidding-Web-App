@@ -58,7 +58,7 @@ export class BidsService {
 
       if (amount < minRequired) {
         throw new BadRequestException(
-          `Bid must be at least ${minRequired.toFixed(2)}`
+          `Bid must be at least LKR ${minRequired.toFixed(2)}`
         );
       }
 

@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { BidlyFooter, BidlyHeader } from "@/components/bidly-chrome";
 import { ImageUploader, type UploadedImageItem } from "@/components/ui/image-uploader";
+import { formatLkrAmount } from "@/lib/currency";
 import {
   apiRequest,
   logoutSession,
@@ -62,8 +63,11 @@ export default function DashboardPage() {
   const [minBidIncrement, setMinBidIncrement] = useState("10");
   const [buyNowPrice, setBuyNowPrice] = useState("");
   const [durationHours, setDurationHours] = useState("24");
+  const [durationChoice, setDurationChoice] = useState("24");
   const [uploadedImages, setUploadedImages] = useState<UploadedImageItem[]>([]);
   const [creating, setCreating] = useState(false);
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [advancedSettingsOpen, setAdvancedSettingsOpen] = useState(false);
   const [assisting, setAssisting] = useState(false);
   const [assistHint, setAssistHint] = useState("");
 
@@ -146,7 +150,7 @@ export default function DashboardPage() {
         setStartingPrice(String(res.suggestedStartingPrice));
       }
       const rangeText = res.priceRange
-        ? ` · Comparable range: $${res.priceRange.min.toLocaleString()}–$${res.priceRange.max.toLocaleString()}`
+        ? ` · Comparable range: ${formatLkrAmount(res.priceRange.min)}–${formatLkrAmount(res.priceRange.max)}`
         : "";
       setAssistHint(
         `AI suggested ${res.suggestedCategory} (${res.confidence}% match)${rangeText}`
@@ -158,12 +162,12 @@ export default function DashboardPage() {
     }
   }
 
-  async function handleCreateItem(e: FormEvent) {
-    e.preventDefault();
+  async function handleCreateItem(publishNow: boolean) {
     if (!session) return;
     setError("");
     setNotice("");
     setCreating(true);
+    setSavingDraft(!publishNow);
     const endsAt = new Date(Date.now() + Number(durationHours) * 3600 * 1000).toISOString();
 
     try {
@@ -179,20 +183,25 @@ export default function DashboardPage() {
           buyNowPrice: buyNowPrice ? Number(buyNowPrice) : null,
           endsAt,
           imageKeys: uploadedImages.map((img) => img.fileKey),
-          publishNow: true,
+          publishNow,
         }),
       });
       setTitle("");
       setDescription("");
       setBuyNowPrice("");
       setUploadedImages([]);
-      setNotice("Listing published to the live marketplace!");
+      setNotice(
+        publishNow
+          ? "Listing published to the live marketplace!"
+          : "Listing saved as a draft."
+      );
       setCreateListingOpen(false);
       await loadDashboardData(session);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create listing");
     } finally {
       setCreating(false);
+      setSavingDraft(false);
     }
   }
 
@@ -210,7 +219,7 @@ export default function DashboardPage() {
 
   function handleExportSummary() {
     const rows = [
-      ["Title", "Status", "Category", "Current price", "Bids", "Ends at"],
+      ["Title", "Status", "Category", "Current price (LKR)", "Bids", "Ends at"],
       ...myListings.map((item) => [
         item.title,
         item.status,
@@ -361,9 +370,6 @@ export default function DashboardPage() {
       <section className={tab === "selling" ? "workspace-dashboard" : "container py-10"}>
         {tab === "selling" && (
           <div className="workspace-heading">
-            <div>
-              <h2>Workspace</h2>
-            </div>
             <div className="workspace-heading-actions">
               <button type="button" className="workspace-export" onClick={handleExportSummary}>
                 <span aria-hidden="true">↓</span> Export summary
@@ -395,7 +401,7 @@ export default function DashboardPage() {
             </article>
             <article>
               <span>Current auction value</span>
-              <strong>${activeLotValue.toLocaleString()}</strong>
+              <strong>{formatLkrAmount(activeLotValue)}</strong>
             </article>
           </div>
         )}
@@ -545,7 +551,7 @@ export default function DashboardPage() {
                       <div className="workspace-outgoing-copy">
                         <Link href={`/auctions/${bid.itemId}`}>{bid.item?.title || "Auction item"}</Link>
                         <span>
-                          Your bid: ${bid.amount.toLocaleString()} USD &middot; Closes in{" "}
+                          Your bid: {formatLkrAmount(bid.amount)} &middot; Closes in{" "}
                           {bid.item?.endsAt ? formatTimeRemaining(bid.item.endsAt) : "—"}
                         </span>
                       </div>
@@ -564,17 +570,30 @@ export default function DashboardPage() {
             {createListingOpen && (
               <div
                 className="workspace-modal-backdrop"
+                role="presentation"
                 onMouseDown={(event) => {
                   if (event.target === event.currentTarget && !creating) {
                     setCreateListingOpen(false);
                   }
                 }}
               >
-                <form onSubmit={handleCreateItem} className="workspace-form">
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void handleCreateItem(true);
+                  }}
+                  className="workspace-form"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="create-listing-title"
+                >
                   <div className="workspace-form-heading">
                     <div>
-                      <p className="workspace-kicker">NEW LISTING</p>
-                      <h3>List an item for auction</h3>
+                      <p className="workspace-kicker">CREATE AUCTION LISTING</p>
+                      <h3 id="create-listing-title">List an item for auction</h3>
+                      <p className="workspace-form-intro">
+                        Set your starting price and auction window. Bidders place live bids until closing.
+                      </p>
                     </div>
                     <button
                       type="button"
@@ -586,46 +605,72 @@ export default function DashboardPage() {
                       ×
                     </button>
                   </div>
-                  <input
-                    required
-                    minLength={3}
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Item title (e.g. 2021 MacBook Pro 14)"
-                  />
-                  <textarea
-                    required
-                    minLength={10}
-                    rows={3}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Describe condition, specs, pickup/shipping details..."
-                  />
-                  <div className="grid grid-cols-2 gap-3">
-                    <select
-                      value={category}
-                      onChange={(e) => setCategory(e.target.value as ItemCategory)}
-                    >
-                      <option value="VEHICLES">Vehicles</option>
-                      <option value="ELECTRONICS">Electronics</option>
-                      <option value="HOUSEHOLD">Household</option>
-                      <option value="LIFESTYLE">Lifestyle</option>
-                      <option value="LAND">Land</option>
-                      <option value="OTHER">Other</option>
-                    </select>
-                    <select
-                      value={condition}
-                      onChange={(e) => setCondition(e.target.value as ItemCondition)}
-                    >
-                      <option value="NEW">New</option>
-                      <option value="LIKE_NEW">Like New</option>
-                      <option value="USED">Used</option>
-                      <option value="FOR_PARTS">For Parts</option>
-                    </select>
+                  {error && <div className="workspace-form-error">{error}</div>}
+                  <div className="workspace-form-grid">
+                    <label className="workspace-form-field">
+                      Item title
+                      <input
+                        required
+                        minLength={3}
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder="e.g. 2021 MacBook Pro 14"
+                      />
+                    </label>
+                    <label className="workspace-form-field">
+                      Category
+                      <select
+                        value={category}
+                        onChange={(e) => setCategory(e.target.value as ItemCategory)}
+                      >
+                        <option value="VEHICLES">Vehicles</option>
+                        <option value="ELECTRONICS">Electronics</option>
+                        <option value="HOUSEHOLD">Household</option>
+                        <option value="LIFESTYLE">Lifestyle</option>
+                        <option value="LAND">Land</option>
+                        <option value="OTHER">Other</option>
+                      </select>
+                    </label>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <label>
-                      Starting price ($)
+
+                  <div className="workspace-form-grid workspace-form-details">
+                    <label className="workspace-form-field">
+                      Item description
+                      <textarea
+                        required
+                        minLength={10}
+                        rows={3}
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        placeholder="Describe condition, specs, pickup/shipping details..."
+                      />
+                    </label>
+                    <label className="workspace-form-field">
+                      Condition
+                      <select
+                        value={condition}
+                        onChange={(e) => setCondition(e.target.value as ItemCondition)}
+                      >
+                        <option value="NEW">New</option>
+                        <option value="LIKE_NEW">Like New</option>
+                        <option value="USED">Used</option>
+                        <option value="FOR_PARTS">For parts</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <div className="workspace-form-photos">
+                    <span className="workspace-form-label">Photos</span>
+                    <ImageUploader
+                      value={uploadedImages}
+                      onChange={setUploadedImages}
+                      disabled={creating}
+                    />
+                  </div>
+
+                  <div className="workspace-form-grid">
+                    <label className="workspace-form-field">
+                      Starting price (LKR)
                       <input
                         type="number"
                         min="1"
@@ -635,32 +680,28 @@ export default function DashboardPage() {
                         onChange={(e) => setStartingPrice(e.target.value)}
                       />
                     </label>
-                    <label>
-                      Min increment ($)
-                      <input
-                        type="number"
-                        min="1"
-                        step="any"
-                        required
-                        value={minBidIncrement}
-                        onChange={(e) => setMinBidIncrement(e.target.value)}
-                      />
+                    <label className="workspace-form-field">
+                      Auction duration
+                      <select
+                        value={durationChoice}
+                        onChange={(e) => {
+                          const choice = e.target.value;
+                          setDurationChoice(choice);
+                          if (choice !== "custom") setDurationHours(choice);
+                        }}
+                      >
+                        <option value="24">1 day</option>
+                        <option value="72">3 days</option>
+                        <option value="168">7 days (Recommended)</option>
+                        <option value="336">14 days</option>
+                        <option value="custom">Custom duration</option>
+                      </select>
                     </label>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <label>
-                      Buy now price (optional)
-                      <input
-                        type="number"
-                        min="1"
-                        step="any"
-                        value={buyNowPrice}
-                        onChange={(e) => setBuyNowPrice(e.target.value)}
-                        placeholder="Optional"
-                      />
-                    </label>
-                    <label>
-                      Duration (hours)
+
+                  {durationChoice === "custom" && (
+                    <label className="workspace-form-field workspace-form-custom-duration">
+                      Custom duration (hours)
                       <input
                         type="number"
                         min="1"
@@ -670,15 +711,59 @@ export default function DashboardPage() {
                         onChange={(e) => setDurationHours(e.target.value)}
                       />
                     </label>
+                  )}
+
+                  <details
+                    className="workspace-form-advanced"
+                    onToggle={(event) => setAdvancedSettingsOpen(event.currentTarget.open)}
+                  >
+                    <summary>Additional auction settings</summary>
+                    <div className="workspace-form-grid">
+                      <label className="workspace-form-field">
+                        Minimum bid increment (LKR)
+                        <input
+                          type="number"
+                          min="1"
+                          step="any"
+                          required={advancedSettingsOpen}
+                          disabled={!advancedSettingsOpen}
+                          value={minBidIncrement}
+                          onChange={(e) => setMinBidIncrement(e.target.value)}
+                        />
+                      </label>
+                      <label className="workspace-form-field">
+                        Buy now price (optional, LKR)
+                        <input
+                          type="number"
+                          min="1"
+                          step="any"
+                          disabled={!advancedSettingsOpen}
+                          value={buyNowPrice}
+                          onChange={(e) => setBuyNowPrice(e.target.value)}
+                          placeholder="Optional"
+                        />
+                      </label>
+                    </div>
+                  </details>
+
+                  <div className="workspace-form-actions">
+                    <button
+                      type="button"
+                      className="workspace-save-draft"
+                      disabled={creating}
+                      onClick={(event) => {
+                        if (event.currentTarget.form?.reportValidity()) {
+                          void handleCreateItem(false);
+                        }
+                      }}
+                    >
+                      {savingDraft ? "Saving..." : "Save draft"}
+                    </button>
+                    <button type="submit" className="workspace-publish" disabled={creating}>
+                      {creating && !savingDraft ? "Publishing..." : "Publish auction"}
+                      <span aria-hidden="true">→</span>
+                    </button>
                   </div>
-                  <ImageUploader
-                    value={uploadedImages}
-                    onChange={setUploadedImages}
-                    disabled={creating}
-                  />
-                  <button type="submit" className="workspace-publish" disabled={creating}>
-                    {creating ? "Publishing..." : "Publish auction"}
-                  </button>
                 </form>
               </div>
             )}
@@ -722,7 +807,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="text-right">
                       <div className="text-lg font-extrabold" style={{ color: "#18352b" }}>
-                        ${bid.amount.toLocaleString()}
+                        {formatLkrAmount(bid.amount)}
                       </div>
                       <span
                         className="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold"
@@ -758,7 +843,7 @@ export default function DashboardPage() {
                     {o.item?.title || o.itemId}
                   </div>
                   <div className="mt-1 text-sm font-bold" style={{ color: "#648139" }}>
-                    Final price: ${o.finalPrice.toLocaleString()}
+                    Final price: {formatLkrAmount(o.finalPrice)}
                   </div>
                   <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
                     Seller: {o.seller?.firstName} {o.seller?.lastName} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {o.status}
@@ -780,7 +865,7 @@ export default function DashboardPage() {
                     {o.item?.title || o.itemId}
                   </div>
                   <div className="mt-1 text-sm font-bold" style={{ color: "#648139" }}>
-                    Sold for: ${o.finalPrice.toLocaleString()}
+                    Sold for: {formatLkrAmount(o.finalPrice)}
                   </div>
                   <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
                     Buyer: {o.buyer?.firstName} {o.buyer?.lastName} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {o.status}
