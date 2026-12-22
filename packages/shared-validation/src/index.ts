@@ -76,7 +76,7 @@ export const s3ImageKeySchema = z
   .string()
   .trim()
   .regex(
-    /^items\/[0-9a-f-]{36}\/(?:raw\/)?[0-9a-f-]{36}\.(jpg|jpeg|png|webp|gif)$/i,
+    /^[a-z0-9][a-z0-9-]*\/[0-9a-f-]{36}\/(?:raw\/)?[0-9a-f-]{36}\.(jpg|jpeg|png|webp|gif)$/i,
     { message: 'Invalid S3 image key format' }
   );
 
