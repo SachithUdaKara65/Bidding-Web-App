@@ -208,9 +208,14 @@ export interface AuctionOrderDto {
   finalPrice: number;
   status: OrderStatus;
   createdAt: string;
+  updatedAt?: string;
   item?: ItemDto;
   buyer?: ItemSellerDto;
   seller?: ItemSellerDto;
+}
+
+export interface CancelOrderDto {
+  reason?: string;
 }
 
 // Real-time WebSocket Event Payloads
@@ -264,6 +269,9 @@ export const AuditAction = {
   BID_PLACE: 'BID_PLACE',
   BUY_NOW: 'BUY_NOW',
   AUCTION_END: 'AUCTION_END',
+  ORDER_PAY: 'ORDER_PAY',
+  ORDER_COMPLETE: 'ORDER_COMPLETE',
+  ORDER_CANCEL: 'ORDER_CANCEL',
   USER_STATUS_CHANGE: 'USER_STATUS_CHANGE',
 } as const;
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];

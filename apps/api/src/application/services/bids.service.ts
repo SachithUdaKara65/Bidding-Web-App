@@ -34,7 +34,18 @@ export class BidsService {
     extended: boolean;
   }> {
     const result = await this.prisma.$transaction(async (tx) => {
-      const item = await tx.item.findUnique({ where: { id: itemId } });
+      const lockedRows = await tx.$queryRaw<
+        Array<{
+          id: string;
+          sellerId: string;
+          status: string;
+          endsAt: Date;
+          startingPrice: Prisma.Decimal;
+          minBidIncrement: Prisma.Decimal;
+          currentHighestBid: Prisma.Decimal | null;
+        }>
+      >`SELECT "id", "sellerId", "status", "endsAt", "startingPrice", "minBidIncrement", "currentHighestBid" FROM "Item" WHERE "id" = ${itemId} FOR UPDATE`;
+      const item = lockedRows[0];
       if (!item) {
         throw new NotFoundException('Item not found');
       }
@@ -133,7 +144,16 @@ export class BidsService {
 
   async buyNow(itemId: string, buyerId: string): Promise<AuctionOrderDto> {
     const { order, buyerName } = await this.prisma.$transaction(async (tx) => {
-      const item = await tx.item.findUnique({ where: { id: itemId } });
+      const lockedRows = await tx.$queryRaw<
+        Array<{
+          id: string;
+          sellerId: string;
+          status: string;
+          endsAt: Date;
+          buyNowPrice: Prisma.Decimal | null;
+        }>
+      >`SELECT "id", "sellerId", "status", "endsAt", "buyNowPrice" FROM "Item" WHERE "id" = ${itemId} FOR UPDATE`;
+      const item = lockedRows[0];
       if (!item) {
         throw new NotFoundException('Item not found');
       }

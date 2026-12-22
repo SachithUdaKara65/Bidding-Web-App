@@ -31,6 +31,7 @@ import { S3StorageService } from './infrastructure/storage/s3-storage.service';
 // Services - Goods Bidding
 import { ItemsService } from './application/services/items.service';
 import { BidsService } from './application/services/bids.service';
+import { OrdersService } from './application/services/orders.service';
 import { AuctionSchedulerService } from './application/services/auction-scheduler.service';
 import { AiService } from './application/services/ai.service';
 
@@ -98,6 +99,7 @@ import { StorageController } from './presentation/rest/controllers/storage.contr
     AuctionGateway,
     ItemsService,
     BidsService,
+    OrdersService,
     AuctionSchedulerService,
     AiService,
     RegisterUserUseCase,
