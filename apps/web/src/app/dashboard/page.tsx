@@ -8,7 +8,6 @@ import {
   apiRequest,
   cancelOrder,
   completeOrder,
-  logoutSession,
   getSession,
   payOrder,
   saveSession,
@@ -88,6 +87,16 @@ export default function DashboardPage() {
   const [assistHint, setAssistHint] = useState("");
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedTab = params.get("tab");
+    if (
+      requestedTab === "selling" ||
+      requestedTab === "bids" ||
+      requestedTab === "orders" ||
+      requestedTab === "admin"
+    ) {
+      setTab(requestedTab);
+    }
     setSession(getSession());
   }, []);
 
@@ -401,18 +410,6 @@ export default function DashboardPage() {
         subtitle="Manage your live item listings, track your active bids, and review won or sold items."
         ctaLabel="Explore Auctions"
         ctaHref="/auctions"
-        rightSlot={
-          <button
-            type="button"
-            onClick={async () => {
-              await logoutSession();
-              setSession(null);
-            }}
-            className="auction-language"
-          >
-            Sign out
-          </button>
-        }
       />
 
       <section className={tab === "selling" ? "workspace-dashboard" : "container py-10"}>

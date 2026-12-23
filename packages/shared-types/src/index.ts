@@ -52,10 +52,43 @@ export interface UserDto {
   email: string;
   firstName: string;
   lastName: string;
+  phone: string | null;
+  address: string | null;
+  city: string | null;
+  country: string | null;
+  postalCode: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
   role: UserRole;
   status: UserStatus;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface UpdateProfileDto {
+  firstName?: string;
+  lastName?: string;
+  phone?: string | null;
+  address?: string | null;
+  city?: string | null;
+  country?: string | null;
+  postalCode?: string | null;
+  bio?: string | null;
+  avatarUrl?: string | null;
+}
+
+export interface ChangePasswordDto {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface UserProfileSummaryDto {
+  listedCount: number;
+  bidsCount: number;
+  activeBidsCount: number;
+  wonCount: number;
+  soldCount: number;
+  rating: number | null;
 }
 
 export interface AuthTokensDto {
@@ -262,6 +295,8 @@ export const AuditAction = {
   USER_REGISTER: 'USER_REGISTER',
   USER_LOGIN: 'USER_LOGIN',
   LOGIN_FAILED: 'LOGIN_FAILED',
+  PROFILE_UPDATE: 'PROFILE_UPDATE',
+  PASSWORD_CHANGE: 'PASSWORD_CHANGE',
   ITEM_CREATE: 'ITEM_CREATE',
   ITEM_UPDATE: 'ITEM_UPDATE',
   ITEM_PUBLISH: 'ITEM_PUBLISH',

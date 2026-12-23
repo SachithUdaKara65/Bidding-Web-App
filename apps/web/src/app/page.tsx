@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { apiRequest, getSession, logoutSession, saveSession, type Session } from "@/lib/api";
+import { apiRequest, getSession, saveSession, type Session } from "@/lib/api";
+import { ProfileDropdown } from "@/components/profile-dropdown";
 
 type Language = "en" | "si";
 type AuthMode = "login" | "register";
@@ -284,23 +285,15 @@ export default function HomePage() {
               <a href="/dashboard">Workspace</a>
             </div>
             <div className="auction-utility-actions">
+              <button className="auction-language" type="button" onClick={switchLanguage}>EN / සිං</button>
               {session ? (
-                <>
-                  <a href="/dashboard">{session.user.firstName}</a>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await logoutSession();
-                      setSession(null);
-                    }}
-                  >
-                    Sign out
-                  </button>
-                </>
+                <ProfileDropdown
+                  session={session}
+                  onSignOut={() => setSession(null)}
+                />
               ) : (
                 <button type="button" onClick={() => { setAuthError(""); setAuthMode("login"); }}>{t.signIn}</button>
               )}
-              <button className="auction-language" type="button" onClick={switchLanguage}>EN / සිං</button>
             </div>
           </div>
         </nav>

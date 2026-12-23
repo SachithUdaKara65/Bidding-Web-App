@@ -40,6 +40,9 @@ import { RegisterUserUseCase } from './application/use-cases/auth/register-user.
 import { LoginUserUseCase } from './application/use-cases/auth/login-user.use-case';
 import { RefreshTokenUseCase } from './application/use-cases/auth/refresh-token.use-case';
 import { GetCurrentUserUseCase } from './application/use-cases/auth/get-current-user.use-case';
+import { UpdateProfileUseCase } from './application/use-cases/auth/update-profile.use-case';
+import { GetProfileSummaryUseCase } from './application/use-cases/auth/get-profile-summary.use-case';
+import { ChangePasswordUseCase } from './application/use-cases/auth/change-password.use-case';
 import { GetPlatformStatsUseCase } from './application/use-cases/admin/get-platform-stats.use-case';
 import { GetAdminUsersUseCase } from './application/use-cases/admin/get-admin-users.use-case';
 import { UpdateUserStatusUseCase } from './application/use-cases/admin/update-user-status.use-case';
@@ -106,6 +109,9 @@ import { StorageController } from './presentation/rest/controllers/storage.contr
     LoginUserUseCase,
     RefreshTokenUseCase,
     GetCurrentUserUseCase,
+    UpdateProfileUseCase,
+    GetProfileSummaryUseCase,
+    ChangePasswordUseCase,
     GetPlatformStatsUseCase,
     GetAdminUsersUseCase,
     UpdateUserStatusUseCase,

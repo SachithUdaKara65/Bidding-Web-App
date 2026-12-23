@@ -2,6 +2,7 @@ import {
   Controller,
   Post,
   Get,
+  Patch,
   Body,
   UsePipes,
   UseGuards,
@@ -20,6 +21,9 @@ import { RegisterUserUseCase } from '../../../application/use-cases/auth/registe
 import { LoginUserUseCase } from '../../../application/use-cases/auth/login-user.use-case';
 import { RefreshTokenUseCase } from '../../../application/use-cases/auth/refresh-token.use-case';
 import { GetCurrentUserUseCase } from '../../../application/use-cases/auth/get-current-user.use-case';
+import { UpdateProfileUseCase } from '../../../application/use-cases/auth/update-profile.use-case';
+import { GetProfileSummaryUseCase } from '../../../application/use-cases/auth/get-profile-summary.use-case';
+import { ChangePasswordUseCase } from '../../../application/use-cases/auth/change-password.use-case';
 import {
   REFRESH_TOKEN_REPOSITORY,
   IRefreshTokenRepository,
@@ -31,11 +35,21 @@ import {
   registerSchema,
   loginSchema,
   refreshTokenSchema,
+  updateProfileSchema,
+  changePasswordSchema,
   RegisterInput,
   LoginInput,
   RefreshTokenInput,
+  UpdateProfileInput,
+  ChangePasswordInput,
 } from '@procurement/shared-validation';
-import { AuthResponseDto, AuthTokensDto, UserDto, JwtPayload } from '@procurement/shared-types';
+import {
+  AuthResponseDto,
+  AuthTokensDto,
+  UserDto,
+  UserProfileSummaryDto,
+  JwtPayload,
+} from '@procurement/shared-types';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -45,6 +59,9 @@ export class AuthController {
     private readonly loginUserUseCase: LoginUserUseCase,
     private readonly refreshTokenUseCase: RefreshTokenUseCase,
     private readonly getCurrentUserUseCase: GetCurrentUserUseCase,
+    private readonly updateProfileUseCase: UpdateProfileUseCase,
+    private readonly getProfileSummaryUseCase: GetProfileSummaryUseCase,
+    private readonly changePasswordUseCase: ChangePasswordUseCase,
     @Inject(REFRESH_TOKEN_REPOSITORY)
     private readonly refreshTokenRepository: IRefreshTokenRepository
   ) {}
@@ -129,5 +146,44 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   async getProfile(@CurrentUser() user: JwtPayload): Promise<UserDto> {
     return this.getCurrentUserUseCase.execute(user.sub);
+  }
+
+  @Patch('me')
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Update current authenticated user profile details' })
+  @ApiResponse({ status: 200, description: 'Updated profile data' })
+  @ApiResponse({ status: 400, description: 'Validation failed' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @UseGuards(JwtAuthGuard)
+  async updateProfile(
+    @CurrentUser() user: JwtPayload,
+    @Body(new ZodValidationPipe(updateProfileSchema)) body: UpdateProfileInput
+  ): Promise<UserDto> {
+    return this.updateProfileUseCase.execute(user.sub, body);
+  }
+
+  @Get('me/summary')
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Retrieve activity summary counts for current user' })
+  @ApiResponse({ status: 200, description: 'Profile summary stats' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @UseGuards(JwtAuthGuard)
+  async getProfileSummary(@CurrentUser() user: JwtPayload): Promise<UserProfileSummaryDto> {
+    return this.getProfileSummaryUseCase.execute(user.sub);
+  }
+
+  @Post('change-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Change password for current authenticated user' })
+  @ApiResponse({ status: 200, description: 'Password updated successfully' })
+  @ApiResponse({ status: 400, description: 'Validation failed' })
+  @ApiResponse({ status: 401, description: 'Current password is incorrect or unauthorized' })
+  @UseGuards(JwtAuthGuard)
+  async changePassword(
+    @CurrentUser() user: JwtPayload,
+    @Body(new ZodValidationPipe(changePasswordSchema)) body: ChangePasswordInput
+  ): Promise<{ message: string }> {
+    return this.changePasswordUseCase.execute(user.sub, body);
   }
 }

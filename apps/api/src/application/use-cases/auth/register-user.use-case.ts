@@ -6,7 +6,8 @@ import {
 } from '../../../domain/repositories/refresh-token.repository.interface';
 import { PASSWORD_HASHER, IPasswordHasher } from '../../ports/password-hasher.port';
 import { TOKEN_SERVICE, ITokenService } from '../../ports/token.port';
-import { RegisterDto, AuthResponseDto, UserDto, UserRole } from '@procurement/shared-types';
+import { RegisterDto, AuthResponseDto, UserRole } from '@procurement/shared-types';
+import { toUserDto } from './user-dto.mapper';
 
 @Injectable()
 export class RegisterUserUseCase {
@@ -51,19 +52,8 @@ export class RegisterUserUseCase {
       expiresAt,
     });
 
-    const userDto: UserDto = {
-      id: user.id,
-      email: user.email,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      role: user.role,
-      status: user.status,
-      createdAt: user.createdAt.toISOString(),
-      updatedAt: user.updatedAt.toISOString(),
-    };
-
     return {
-      user: userDto,
+      user: toUserDto(user),
       tokens,
     };
   }
