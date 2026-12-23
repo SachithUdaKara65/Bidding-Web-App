@@ -1,91 +1,42 @@
+from fastapi import FastAPI, HTTPException, Query
+from pydantic import BaseModel
 
-from fastapi import FastAPI, HTTPException, UploadFile, File
-
-from app.tender_analyzer.analyzer import analyze_tender_document
-from app.recommender import generate_recommendations
-from app.bid_compliance.router import router as bid_compliance_router
-from app.tender_eligibility.router import router as tender_eligibility_router
-from pathlib import Path
-import tempfile
-
-app = FastAPI(
-    title="Bidding AI Recommendation Service"
+from app.recommender import (
+    recommend_for_user,
+    recommend_similar_items,
+    suggest_listing_metadata,
 )
 
-app.include_router(bid_compliance_router)
-app.include_router(tender_eligibility_router)
+app = FastAPI(title="Bidly Goods Auction AI Service")
+
+
+class ListingAssistRequest(BaseModel):
+    title: str
+    description: str = ""
+
 
 @app.get("/")
-def home():
-    return {
-        "message": "Bidding AI Service is running"
-    }
+@app.get("/health")
+def health():
+    return {"status": "ok", "service": "bidly-ai-service"}
 
-@app.get("/recommendations/{vendor_id}")
-def get_vendor_recommendations(vendor_id: str):
 
-    recommendations = generate_recommendations(
-        vendor_id=vendor_id,
-        top_k=5
+@app.get("/recommendations/users/{user_id}")
+def get_user_recommendations(user_id: str, top_k: int = Query(default=6, ge=1, le=20)):
+    return recommend_for_user(user_id=user_id, top_k=top_k)
+
+
+@app.get("/recommendations/items/{item_id}")
+def get_similar_items(item_id: str, top_k: int = Query(default=4, ge=1, le=12)):
+    result = recommend_similar_items(item_id=item_id, top_k=top_k)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return result
+
+
+@app.post("/ai/listing-assist")
+def listing_assist(payload: ListingAssistRequest):
+    return suggest_listing_metadata(
+        title=payload.title,
+        description=payload.description,
     )
-
-    if recommendations is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Vendor not found"
-        )
-
-    return recommendations
-
-@app.post("/tenders/analyze")
-async def analyze_tender(file: UploadFile = File(...)):
-
-    filename = file.filename or ""
-    extension = Path(filename).suffix.lower()
-
-    # Check file format
-    if extension not in [".pdf", ".docx"]:
-        raise HTTPException(
-            status_code=400,
-            detail="Only PDF and DOCX files are supported"
-        )
-
-    # Read uploaded file
-    contents = await file.read()
-
-    if not contents:
-        raise HTTPException(
-            status_code=400,
-            detail="Uploaded file is empty"
-        )
-
-    temp_path = None
-
-    try:
-        # Temporarily save uploaded document
-        with tempfile.NamedTemporaryFile(
-            delete=False,
-            suffix=extension
-        ) as temp_file:
-
-            temp_file.write(contents)
-            temp_path = temp_file.name
-
-        # Analyze the document
-        result = analyze_tender_document(temp_path)
-
-        # Return the original uploaded filename
-        result["file_name"] = Path(filename).name
-
-        return result
-
-    except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error)
-        )
-
-    finally:
-        # Delete temporary file
-        if temp_path and Path(temp_path).exists():
-            Path(temp_path).unlink()

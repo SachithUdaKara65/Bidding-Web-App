@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { UserRole, UserStatus, OrganizationType, TenderStatus } from '@procurement/shared-types';
+import {
+  UserRole,
+  UserStatus,
+  ItemCategory,
+  ItemCondition,
+  AuctionStatus,
+  StorageBucket,
+} from '@procurement/shared-types';
 
 // Auth Validation Schemas
 export const registerSchema = z.object({
@@ -48,190 +55,151 @@ export const refreshTokenSchema = z.object({
 
 export type RefreshTokenInput = z.infer<typeof refreshTokenSchema>;
 
-// Organization Validation Schemas
-export const createOrganizationSchema = z.object({
-  name: z
+// Item / Auction Validation Schemas
+const categoryEnum = z.enum([
+  ItemCategory.VEHICLES,
+  ItemCategory.ELECTRONICS,
+  ItemCategory.HOUSEHOLD,
+  ItemCategory.LIFESTYLE,
+  ItemCategory.LAND,
+  ItemCategory.OTHER,
+]);
+
+const conditionEnum = z.enum([
+  ItemCondition.NEW,
+  ItemCondition.LIKE_NEW,
+  ItemCondition.USED,
+  ItemCondition.FOR_PARTS,
+]);
+
+export const s3ImageKeySchema = z
+  .string()
+  .trim()
+  .regex(
+    /^[a-z0-9][a-z0-9-]*\/[0-9a-f-]{36}\/(?:raw\/)?[0-9a-f-]{36}\.(jpg|jpeg|png|webp|gif)$/i,
+    { message: 'Invalid S3 image key format' }
+  );
+
+export const createItemSchema = z.object({
+  title: z
     .string()
     .trim()
-    .min(2, { message: 'Organization name must be at least 2 characters long' })
+    .min(3, { message: 'Item title must be at least 3 characters long' })
     .max(200),
   description: z
     .string()
     .trim()
-    .min(10, { message: 'Organization description must be at least 10 characters long' })
-    .max(1000),
-  registrationNumber: z
-    .string()
-    .trim()
-    .min(2, { message: 'Registration number is required' })
-    .max(100),
-  type: z.enum([OrganizationType.BUYER, OrganizationType.VENDOR], {
-    errorMap: () => ({ message: 'Organization type must be BUYER or VENDOR' }),
-  }),
-  address: z.string().trim().max(500).optional(),
-});
-
-export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
-
-export const updateOrganizationSchema = z.object({
-  name: z.string().trim().min(2).max(200).optional(),
-  address: z.string().trim().max(500).optional(),
-});
-
-export type UpdateOrganizationInput = z.infer<typeof updateOrganizationSchema>;
-
-// Tender Validation Schemas
-export const createTenderSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(5, { message: 'Tender title must be at least 5 characters long' })
-    .max(255),
-  description: z
-    .string()
-    .trim()
-    .min(20, { message: 'Tender description must be at least 20 characters long' }),
-  category: z
-    .string()
-    .trim()
-    .min(2, { message: 'Category is required' })
-    .max(100),
-  estimatedBudget: z
+    .min(10, { message: 'Description must be at least 10 characters long' })
+    .max(5000),
+  category: categoryEnum,
+  condition: conditionEnum,
+  startingPrice: z
     .number()
-    .positive({ message: 'Estimated budget must be a positive number' })
+    .positive({ message: 'Starting price must be greater than 0' }),
+  minBidIncrement: z
+    .number()
+    .positive({ message: 'Minimum bid increment must be greater than 0' })
     .optional(),
-  submissionDeadline: z
+  buyNowPrice: z
+    .number()
+    .positive({ message: 'Buy Now price must be greater than 0' })
+    .nullable()
+    .optional(),
+  endsAt: z
     .string()
-    .datetime({ message: 'Submission deadline must be a valid ISO 8601 date string' }),
-  openingDate: z
-    .string()
-    .datetime({ message: 'Opening date must be a valid ISO 8601 date string' }),
-  buyerOrgId: z
-    .string()
-    .uuid({ message: 'Valid buyer organization ID is required' }),
+    .datetime({ message: 'Auction end time must be a valid ISO 8601 date string' }),
+  imageKeys: z
+    .array(s3ImageKeySchema)
+    .max(8, { message: 'Maximum 8 images allowed per item' })
+    .optional(),
+  imageUrls: z
+    .array(z.string().url({ message: 'Each image must be a valid URL' }))
+    .max(8, { message: 'Maximum 8 images allowed per item' })
+    .optional(),
+  publishNow: z.boolean().optional(),
 }).refine(
-  (data) => new Date(data.openingDate) >= new Date(data.submissionDeadline),
+  (data) => new Date(data.endsAt) > new Date(),
   {
-    message: 'Bid opening date must be on or after the submission deadline',
-    path: ['openingDate'],
+    message: 'Auction end time must be in the future',
+    path: ['endsAt'],
   }
 ).refine(
-  (data) => new Date(data.submissionDeadline) > new Date(),
+  (data) => data.buyNowPrice == null || data.buyNowPrice > data.startingPrice,
   {
-    message: 'Submission deadline must be set in the future',
-    path: ['submissionDeadline'],
+    message: 'Buy Now price must be greater than the starting price',
+    path: ['buyNowPrice'],
   }
 );
 
-export type CreateTenderInput = z.infer<typeof createTenderSchema>;
+export type CreateItemInput = z.infer<typeof createItemSchema>;
 
-export const updateTenderSchema = z.object({
-  title: z.string().trim().min(5).max(255).optional(),
-  description: z.string().trim().min(20).optional(),
-  category: z.string().trim().min(2).max(100).optional(),
-  estimatedBudget: z.number().positive().optional(),
-  submissionDeadline: z.string().datetime().optional(),
-  openingDate: z.string().datetime().optional(),
+export const updateItemSchema = z.object({
+  title: z.string().trim().min(3).max(200).optional(),
+  description: z.string().trim().min(10).max(5000).optional(),
+  category: categoryEnum.optional(),
+  condition: conditionEnum.optional(),
+  startingPrice: z.number().positive().optional(),
+  minBidIncrement: z.number().positive().optional(),
+  buyNowPrice: z.number().positive().nullable().optional(),
+  endsAt: z.string().datetime().optional(),
+  imageKeys: z.array(s3ImageKeySchema).max(8).optional(),
+  imageUrls: z.array(z.string().url()).max(8).optional(),
 });
 
-export type UpdateTenderInput = z.infer<typeof updateTenderSchema>;
+export type UpdateItemInput = z.infer<typeof updateItemSchema>;
 
-export const publicTenderQuerySchema = z.object({
+export const publicItemQuerySchema = z.object({
   search: z.string().trim().optional(),
-  category: z.string().trim().optional(),
-  minBudget: z.coerce.number().positive().optional(),
-  maxBudget: z.coerce.number().positive().optional(),
+  category: categoryEnum.optional(),
+  condition: conditionEnum.optional(),
   status: z
     .enum([
-      TenderStatus.OPEN_FOR_BIDDING,
-      TenderStatus.PUBLISHED,
-      TenderStatus.CLOSED,
+      AuctionStatus.ACTIVE,
+      AuctionStatus.ENDED,
+      AuctionStatus.SOLD,
     ])
+    .optional(),
+  minPrice: z.coerce.number().positive().optional(),
+  maxPrice: z.coerce.number().positive().optional(),
+  sort: z
+    .enum(['ending_soon', 'newest', 'price_asc', 'price_desc'])
     .optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
   offset: z.coerce.number().int().min(0).optional(),
 });
 
-export type PublicTenderQueryInput = z.infer<typeof publicTenderQuerySchema>;
+export type PublicItemQueryInput = z.infer<typeof publicItemQuerySchema>;
 
 // Bid Validation Schemas
-export const submitBidSchema = z.object({
-  bidderOrgId: z
-    .string()
-    .uuid({ message: 'Valid bidder organization ID is required' }),
-  technicalProposal: z
-    .string()
-    .trim()
-    .min(20, { message: 'Technical proposal must be at least 20 characters long' }),
-  financialProposalAmount: z
+export const placeBidSchema = z.object({
+  amount: z
     .number()
-    .positive({ message: 'Financial proposal amount must be greater than 0' }),
+    .positive({ message: 'Bid amount must be greater than 0' }),
 });
 
-export type SubmitBidInput = z.infer<typeof submitBidSchema>;
+export type PlaceBidInput = z.infer<typeof placeBidSchema>;
 
-// Evaluation Validation Schemas (Phase 4)
-export const submitEvaluationSchema = z.object({
-  technicalScore: z
-    .number()
-    .min(0, { message: 'Technical score must be between 0 and 100' })
-    .max(100, { message: 'Technical score must be between 0 and 100' }),
-  financialScore: z
-    .number()
-    .min(0, { message: 'Financial score must be between 0 and 100' })
-    .max(100, { message: 'Financial score must be between 0 and 100' }),
-  comments: z.string().trim().max(2000).optional(),
-});
-
-export type SubmitEvaluationInput = z.infer<typeof submitEvaluationSchema>;
-
-// Award Validation Schema (Phase 4)
-export const awardTenderSchema = z.object({
-  winningBidId: z
-    .string()
-    .uuid({ message: 'Valid winning bid ID is required' }),
-  awardNotes: z.string().trim().max(2000).optional(),
-});
-
-export type AwardTenderInput = z.infer<typeof awardTenderSchema>;
-
-// Phase 5: Document Management Validation Schemas
+// Storage Upload Schema
 export const generateUploadUrlSchema = z.object({
-  bucket: z.enum(['tender-documents', 'bid-submissions'], {
-    errorMap: () => ({ message: 'Bucket must be tender-documents or bid-submissions' }),
-  }),
-  fileName: z
-    .string()
-    .trim()
-    .min(1, { message: 'File name is required' })
-    .max(255),
+  bucket: z.enum([StorageBucket.ITEM_IMAGES]),
+  fileName: z.string().trim().min(1).max(255),
   fileType: z
     .string()
     .trim()
-    .min(1, { message: 'File type is required' })
-    .max(100),
+    .regex(/^image\/(jpeg|jpg|png|webp|gif)$/i, {
+      message: 'Only JPEG, PNG, WebP, or GIF images are allowed',
+    }),
   fileSize: z
     .number()
-    .positive({ message: 'File size must be positive' })
-    .max(50 * 1024 * 1024, { message: 'File size cannot exceed 50MB' }),
-  tenderId: z.string().uuid({ message: 'Valid tender ID is required' }).optional(),
-  bidId: z.string().uuid({ message: 'Valid bid ID is required' }).optional(),
-  documentType: z.string().trim().max(100).optional(),
-}).refine(
-  (data) => {
-    if (data.bucket === 'tender-documents') return !!data.tenderId;
-    if (data.bucket === 'bid-submissions') return !!data.bidId;
-    return false;
-  },
-  {
-    message: 'tenderId is required for tender-documents, bidId is required for bid-submissions',
-    path: ['tenderId'],
-  }
-);
+    .int()
+    .positive()
+    .max(10 * 1024 * 1024, { message: 'Image size cannot exceed 10MB' }),
+  itemId: z.string().uuid().optional(),
+});
 
 export type GenerateUploadUrlInput = z.infer<typeof generateUploadUrlSchema>;
 
-// Phase 5: Admin Validation Schemas
+// Admin Validation Schemas
 export const updateUserStatusSchema = z.object({
   status: z.enum([UserStatus.ACTIVE, UserStatus.INACTIVE, UserStatus.SUSPENDED], {
     errorMap: () => ({ message: 'Status must be ACTIVE, INACTIVE, or SUSPENDED' }),
@@ -241,7 +209,7 @@ export const updateUserStatusSchema = z.object({
 export type UpdateUserStatusInput = z.infer<typeof updateUserStatusSchema>;
 
 export const adminUserQuerySchema = z.object({
-  role: z.enum([UserRole.BUYER, UserRole.BIDDER, UserRole.ADMIN]).optional(),
+  role: z.enum([UserRole.USER, UserRole.ADMIN]).optional(),
   status: z.enum([UserStatus.ACTIVE, UserStatus.INACTIVE, UserStatus.SUSPENDED]).optional(),
   search: z.string().trim().optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),

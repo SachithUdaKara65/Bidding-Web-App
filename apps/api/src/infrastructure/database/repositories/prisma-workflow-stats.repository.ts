@@ -10,13 +10,13 @@ export class PrismaWorkflowStatsRepository implements IWorkflowStatsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async getCounts(): Promise<WorkflowCounts> {
-    const [tenders, bids, evaluations, awards] = await Promise.all([
-      this.prisma.tender.count({ where: { status: { not: 'DRAFT' } } }),
+    const [items, bids, activeAuctions, soldItems] = await Promise.all([
+      this.prisma.item.count({ where: { status: { not: 'DRAFT' } } }),
       this.prisma.bid.count(),
-      this.prisma.bidEvaluation.count(),
-      this.prisma.tenderAward.count(),
+      this.prisma.item.count({ where: { status: 'ACTIVE' } }),
+      this.prisma.item.count({ where: { status: 'SOLD' } }),
     ]);
 
-    return { tenders, bids, evaluations, awards };
+    return { items, bids, activeAuctions, soldItems };
   }
 }
