@@ -10,8 +10,43 @@ export interface User {
   email: string;
   firstName: string;
   lastName: string;
+  phone?: string | null;
+  address?: string | null;
+  city?: string | null;
+  country?: string | null;
+  postalCode?: string | null;
+  bio?: string | null;
+  avatarUrl?: string | null;
   role: UserRole;
   status: UserStatus;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface UpdateProfilePayload {
+  firstName?: string;
+  lastName?: string;
+  phone?: string | null;
+  address?: string | null;
+  city?: string | null;
+  country?: string | null;
+  postalCode?: string | null;
+  bio?: string | null;
+  avatarUrl?: string | null;
+}
+
+export interface ChangePasswordPayload {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface UserProfileSummary {
+  listedCount: number;
+  bidsCount: number;
+  activeBidsCount: number;
+  wonCount: number;
+  soldCount: number;
+  rating: number | null;
 }
 
 export interface Session {
@@ -158,6 +193,13 @@ export function getSession(): Session | null {
 
 export function saveSession(session: Session) {
   window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+}
+
+export function updateSessionUser(user: User) {
+  const current = getSession();
+  if (!current) return;
+  saveSession({ ...current, user: { ...current.user, ...user } });
+  window.dispatchEvent(new CustomEvent("bidly-session-updated", { detail: user }));
 }
 
 export function clearSession() {
@@ -310,5 +352,27 @@ export function cancelOrder(orderId: string, reason?: string): Promise<AuctionOr
   return apiRequest<AuctionOrder>(`/orders/${orderId}/cancel`, {
     method: "POST",
     body: JSON.stringify(trimmed ? { reason: trimmed } : {}),
+  });
+}
+
+export function getCurrentProfile(): Promise<User> {
+  return apiRequest<User>("/auth/me");
+}
+
+export function updateProfile(payload: UpdateProfilePayload): Promise<User> {
+  return apiRequest<User>("/auth/me", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getProfileSummary(): Promise<UserProfileSummary> {
+  return apiRequest<UserProfileSummary>("/auth/me/summary");
+}
+
+export function changePassword(payload: ChangePasswordPayload): Promise<{ message: string }> {
+  return apiRequest<{ message: string }>("/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
   });
 }

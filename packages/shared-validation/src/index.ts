@@ -55,6 +55,82 @@ export const refreshTokenSchema = z.object({
 
 export type RefreshTokenInput = z.infer<typeof refreshTokenSchema>;
 
+const nullableTrimmed = (max: number, message: string) =>
+  z
+    .union([z.string().trim().max(max, { message }), z.null()])
+    .optional()
+    .transform((value) => {
+      if (value === undefined) return undefined;
+      if (value === null || value === '') return null;
+      return value;
+    });
+
+export const updateProfileSchema = z.object({
+  firstName: z
+    .string()
+    .trim()
+    .min(1, { message: 'First name is required' })
+    .max(100, { message: 'First name cannot exceed 100 characters' })
+    .optional(),
+  lastName: z
+    .string()
+    .trim()
+    .min(1, { message: 'Last name is required' })
+    .max(100, { message: 'Last name cannot exceed 100 characters' })
+    .optional(),
+  phone: z
+    .union([
+      z
+        .string()
+        .trim()
+        .max(30, { message: 'Phone number cannot exceed 30 characters' })
+        .refine(
+          (val) => val === '' || /^[+\d()\-\s]{6,30}$/.test(val),
+          { message: 'Please provide a valid phone number' }
+        ),
+      z.null(),
+    ])
+    .optional()
+    .transform((value) => {
+      if (value === undefined) return undefined;
+      if (value === null || value === '') return null;
+      return value;
+    }),
+  address: nullableTrimmed(255, 'Address cannot exceed 255 characters'),
+  city: nullableTrimmed(100, 'City cannot exceed 100 characters'),
+  country: nullableTrimmed(100, 'Country cannot exceed 100 characters'),
+  postalCode: nullableTrimmed(20, 'Postal code cannot exceed 20 characters'),
+  bio: nullableTrimmed(500, 'Bio cannot exceed 500 characters'),
+  avatarUrl: z
+    .union([
+      z.string().trim().url({ message: 'Avatar URL must be a valid URL' }).max(500),
+      z.literal(''),
+      z.null(),
+    ])
+    .optional()
+    .transform((value) => {
+      if (value === undefined) return undefined;
+      if (value === null || value === '') return null;
+      return value;
+    }),
+});
+
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+
+export const changePasswordSchema = z.object({
+  currentPassword: z
+    .string()
+    .min(1, { message: 'Current password is required' }),
+  newPassword: z
+    .string()
+    .min(8, { message: 'New password must be at least 8 characters long' })
+    .max(128, { message: 'New password cannot exceed 128 characters' })
+    .regex(/[A-Z]/, { message: 'New password must contain at least one uppercase letter' })
+    .regex(/[0-9]/, { message: 'New password must contain at least one number' }),
+});
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
 // Item / Auction Validation Schemas
 const categoryEnum = z.enum([
   ItemCategory.VEHICLES,

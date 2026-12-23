@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { getSession, logoutSession, type Session } from "@/lib/api";
+import { getSession, type Session } from "@/lib/api";
+import { ProfileDropdown } from "@/components/profile-dropdown";
 
 function ArrowIcon() {
   return (
@@ -33,10 +34,14 @@ export function BidlyHeader({
 
   useEffect(() => {
     setSession(getSession());
+    function syncSession() {
+      setSession(getSession());
+    }
+    window.addEventListener("bidly-session-updated", syncSession);
+    return () => window.removeEventListener("bidly-session-updated", syncSession);
   }, []);
 
-  async function handleSignOut() {
-    await logoutSession();
+  function handleSignOut() {
     setSession(null);
     window.location.assign("/");
   }
@@ -58,21 +63,7 @@ export function BidlyHeader({
           <div className="auction-utility-actions">
             {rightSlot}
             {session ? (
-              <>
-                <Link
-                  href="/dashboard"
-                  style={{ color: "#f3f1ec", fontSize: "13px", opacity: 0.9 }}
-                >
-                  {session.user.firstName}
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="auction-language"
-                >
-                  Sign out
-                </button>
-              </>
+              <ProfileDropdown session={session} onSignOut={handleSignOut} />
             ) : (
               <Link
                 href="/dashboard"
