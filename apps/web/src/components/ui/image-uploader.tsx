@@ -134,13 +134,32 @@ export function ImageUploader({
           onChange={handleInputChange}
           className="hidden"
         />
-        <p className="text-xs font-semibold" style={{ color: "#2d4035" }}>
+        <span className="workspace-upload-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4.5 6.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"
+              stroke="currentColor"
+              strokeWidth="1.7"
+            />
+            <path
+              d="m3.5 16 4-4 3 3 2-2 3 3M18 4v6m-3-3h6"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.7"
+            />
+          </svg>
+        </span>
+        <p className="workspace-upload-title">
           {uploadingCount > 0
             ? `Uploading ${uploadingCount} image${uploadingCount > 1 ? "s" : ""} to S3...`
-            : `Drop item images here or click to browse (${value.length}/${maxImages})`}
+            : "Upload high-resolution photos"}
         </p>
-        <p className="mt-1 text-[11px]" style={{ color: "#5e6b65" }}>
-          JPEG, PNG, WebP, or GIF up to 10 MB · EXIF metadata stripped automatically
+        <p className="workspace-upload-help">
+          JPG, PNG, WebP or GIF up to 10 MB each. The first photo is your cover image.
+        </p>
+        <p className="workspace-upload-count">
+          Click to browse or drag files here · {value.length}/{maxImages} added
         </p>
       </div>
 

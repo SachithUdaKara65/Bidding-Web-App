@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { io, type Socket } from "socket.io-client";
 import { BidlyFooter, BidlyHeader } from "@/components/bidly-chrome";
+import { formatLkrAmount } from "@/lib/currency";
 import {
   apiRequest,
   getSession,
@@ -147,7 +148,9 @@ export default function AuctionRoomPage() {
       );
       setActionMessage(
         event.winnerName
-          ? `Auction closed — won by ${event.winnerName} for $${event.finalPrice?.toLocaleString()}`
+          ? event.finalPrice !== null
+            ? `Auction closed — won by ${event.winnerName} for ${formatLkrAmount(event.finalPrice)}`
+            : `Auction closed — won by ${event.winnerName}`
           : "Auction ended with no bids."
       );
     });
@@ -344,10 +347,10 @@ export default function AuctionRoomPage() {
                   {item.currentHighestBid !== null ? "CURRENT HIGHEST BID" : "STARTING PRICE"}
                 </p>
                 <div className="text-3xl font-extrabold tracking-tight text-white">
-                  ${(item.currentHighestBid ?? item.startingPrice).toLocaleString()}
+                  {formatLkrAmount(item.currentHighestBid ?? item.startingPrice)}
                 </div>
                 <div className="mt-1 text-xs text-[#8e9ab5]">
-                  {item.bidCount ?? bids.length} bids · Min increment ${item.minBidIncrement}
+                  {item.bidCount ?? bids.length} bids · Min increment {formatLkrAmount(item.minBidIncrement)}
                 </div>
               </div>
               <div className="text-right">
@@ -400,7 +403,7 @@ export default function AuctionRoomPage() {
                 <form onSubmit={handlePlaceBid} className="space-y-3">
                   <div>
                     <label className="mb-1.5 block text-xs font-semibold text-[#d6d9e6]">
-                      Your bid (minimum ${minNextBid.toLocaleString()})
+                      Your bid (minimum {formatLkrAmount(minNextBid)})
                     </label>
                     <input
                       type="number"
@@ -430,7 +433,7 @@ export default function AuctionRoomPage() {
                     className="w-full rounded-full py-3 text-sm font-bold transition disabled:opacity-50"
                     style={{ background: "#b7d94c", color: "#182312" }}
                   >
-                    Buy Now for ${item.buyNowPrice.toLocaleString()}
+                    Buy Now for {formatLkrAmount(item.buyNowPrice)}
                   </button>
                 )}
               </div>
@@ -477,7 +480,7 @@ export default function AuctionRoomPage() {
                       )}
                     </div>
                     <div className="text-right">
-                      <div>${b.amount.toLocaleString()}</div>
+                      <div>{formatLkrAmount(b.amount)}</div>
                       <div className="text-[11px] font-normal" style={{ color: "#748078" }}>
                         {new Date(b.createdAt).toLocaleTimeString()}
                       </div>
@@ -522,7 +525,7 @@ export default function AuctionRoomPage() {
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-black/5 pt-2.5 text-xs">
                   <span className="font-extrabold" style={{ color: "#18352b" }}>
-                    ${(sim.currentHighestBid ?? sim.startingPrice).toLocaleString()}
+                    {formatLkrAmount(sim.currentHighestBid ?? sim.startingPrice)}
                   </span>
                   <span style={{ color: "#748078" }}>{sim.bidCount} bids</span>
                 </div>
