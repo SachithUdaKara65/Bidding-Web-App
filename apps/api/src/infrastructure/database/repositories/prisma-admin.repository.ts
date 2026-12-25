@@ -17,37 +17,29 @@ export class PrismaAdminRepository implements IAdminRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async getStats(): Promise<PlatformStatsDto> {
-    const totalTenders = await this.prisma.tender.count();
-    const openTenders = await this.prisma.tender.count({ where: { status: 'OPEN_FOR_BIDDING' } });
-    const underEvaluationTenders = await this.prisma.tender.count({ where: { status: 'UNDER_EVALUATION' } });
-    const awardedTenders = await this.prisma.tender.count({ where: { status: 'AWARDED' } });
-    const totalBids = await this.prisma.bid.count();
-    const totalUsers = await this.prisma.user.count();
-    const totalBuyers = await this.prisma.user.count({ where: { role: 'BUYER' } });
-    const totalBidders = await this.prisma.user.count({ where: { role: 'BIDDER' } });
-    const awardedBids = await this.prisma.tenderAward.findMany({
-      include: {
-        winningBid: {
-          select: { financialProposalAmount: true },
-        },
-      },
-    });
+    const [totalItems, activeAuctions, soldItems, endedItems, totalBids, totalUsers, orders] =
+      await Promise.all([
+        this.prisma.item.count(),
+        this.prisma.item.count({ where: { status: 'ACTIVE' } }),
+        this.prisma.item.count({ where: { status: 'SOLD' } }),
+        this.prisma.item.count({ where: { status: 'ENDED' } }),
+        this.prisma.bid.count(),
+        this.prisma.user.count(),
+        this.prisma.auctionOrder.findMany({
+          select: { finalPrice: true },
+        }),
+      ]);
 
-    const totalAwardedValue = awardedBids.reduce(
-      (sum, item) => sum + Number(item.winningBid.financialProposalAmount),
-      0
-    );
+    const totalSalesValue = orders.reduce((sum, order) => sum + Number(order.finalPrice), 0);
 
     return {
-      totalTenders,
-      openTenders,
-      underEvaluationTenders,
-      awardedTenders,
+      totalItems,
+      activeAuctions,
+      soldItems,
+      endedItems,
       totalBids,
       totalUsers,
-      totalBuyers,
-      totalBidders,
-      totalAwardedValue,
+      totalSalesValue,
     };
   }
 
@@ -80,6 +72,13 @@ export class PrismaAdminRepository implements IAdminRepository {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
+        phone: user.phone ?? null,
+        address: user.address ?? null,
+        city: user.city ?? null,
+        country: user.country ?? null,
+        postalCode: user.postalCode ?? null,
+        bio: user.bio ?? null,
+        avatarUrl: user.avatarUrl ?? null,
         role: user.role as UserRole,
         status: user.status as UserStatus,
         createdAt: user.createdAt.toISOString(),
@@ -101,6 +100,13 @@ export class PrismaAdminRepository implements IAdminRepository {
       email: user.email,
       firstName: user.firstName,
       lastName: user.lastName,
+      phone: user.phone ?? null,
+      address: user.address ?? null,
+      city: user.city ?? null,
+      country: user.country ?? null,
+      postalCode: user.postalCode ?? null,
+      bio: user.bio ?? null,
+      avatarUrl: user.avatarUrl ?? null,
       role: user.role as UserRole,
       status: user.status as UserStatus,
       createdAt: user.createdAt.toISOString(),
