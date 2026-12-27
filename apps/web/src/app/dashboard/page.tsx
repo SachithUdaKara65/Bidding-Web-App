@@ -166,12 +166,17 @@ export default function DashboardPage() {
   async function handleAuth(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setAuthError("");
-    setAuthBusy(true);
     const form = new FormData(e.currentTarget);
     const email = String(form.get("email") || "");
     const password = String(form.get("password") || "");
-    const firstName = String(form.get("firstName") || "");
-    const lastName = String(form.get("lastName") || "");
+    const fullName = String(form.get("fullName") || "").trim();
+    const [firstName = "", ...lastNameParts] = fullName.split(/\s+/);
+    const lastName = lastNameParts.join(" ");
+    if (authMode === "register" && (!firstName || !lastName)) {
+      setAuthError("Enter your first and last name.");
+      return;
+    }
+    setAuthBusy(true);
 
     try {
       const res = await apiRequest<Session>(
@@ -308,59 +313,47 @@ export default function DashboardPage() {
 
   if (!session) {
     return (
-      <main className="auction-page min-h-screen">
-        <BidlyHeader
-          kicker="BIDLY WORKSPACE"
-          title="Sell goods & bid live."
-          subtitle="One account lets you list items for auction and place real-time bids."
-        />
+      <main className="auth-page">
+        <header className="auth-page-header">
+          <Link className="auth-brand" href="/">Bidly</Link>
+          {authMode === "login" ? (
+            <Link className="auth-header-link" href="/auctions">← <span>Browse auctions</span></Link>
+          ) : (
+            <button
+              type="button"
+              className="auth-header-link"
+              onClick={() => {
+                setAuthError("");
+                setAuthMode("login");
+              }}
+            >
+              Sign in instead
+            </button>
+          )}
+        </header>
 
-        <section className="container flex justify-center py-14">
-          <section className="auth-modal" aria-labelledby="dashboard-auth-title">
-            <div className="auth-tabs">
-              <button
-                className={authMode === "login" ? "active" : ""}
-                type="button"
-                onClick={() => {
-                  setAuthError("");
-                  setAuthMode("login");
-                }}
-              >
-                Log in
-              </button>
-              <button
-                className={authMode === "register" ? "active" : ""}
-                type="button"
-                onClick={() => {
-                  setAuthError("");
-                  setAuthMode("register");
-                }}
-              >
-                Register
-              </button>
-            </div>
+        <section className="auth-page-content">
+          <section className="auth-card" aria-labelledby="dashboard-auth-title">
+            <p className="auth-card-kicker">{authMode === "login" ? "WELCOME BACK" : "JOIN BIDLY"}</p>
+            <h1 id="dashboard-auth-title">
+              {authMode === "login" ? "Sign in to Bidly" : "Create your account"}
+            </h1>
+            <p className="auth-card-description">
+              {authMode === "login"
+                ? "Access your bids, active listings, and auction orders."
+                : "Start bidding on live auctions or list an item for sale."}
+            </p>
 
-            <p className="auction-kicker">{authMode === "login" ? "Log in" : "Register"}</p>
-            <h2 id="dashboard-auth-title">
-              {authMode === "login" ? "Welcome back" : "Create your account"}
-            </h2>
-
-            <form onSubmit={handleAuth}>
+            <form onSubmit={handleAuth} className="auth-card-form">
               {authMode === "register" && (
-                <>
-                  <label>
-                    First name
-                    <input type="text" name="firstName" autoComplete="given-name" required />
-                  </label>
-                  <label>
-                    Last name
-                    <input type="text" name="lastName" autoComplete="family-name" required />
-                  </label>
-                </>
+                <label>
+                  Full name
+                  <input type="text" name="fullName" autoComplete="name" placeholder="Your first and last name" required />
+                </label>
               )}
               <label>
                 Email address
-                <input type="email" name="email" autoComplete="email" required />
+                <input type="email" name="email" autoComplete="email" placeholder="you@domain.com" required />
               </label>
               <label>
                 Password
@@ -369,21 +362,20 @@ export default function DashboardPage() {
                   name="password"
                   autoComplete={authMode === "login" ? "current-password" : "new-password"}
                   minLength={authMode === "register" ? 8 : undefined}
+                  placeholder={authMode === "register" ? "At least 8 characters" : "Enter your password"}
                   required
                 />
               </label>
-              {authError && (
-                <p className="auth-error" role="alert">
-                  {authError}
-                </p>
-              )}
-              <button className="auth-submit" type="submit" disabled={authBusy}>
-                {authBusy ? "Please wait..." : authMode === "login" ? "Log in" : "Create account"}
+              {authError && <p className="auth-error" role="alert">{authError}</p>}
+              <button className="auth-card-submit" type="submit" disabled={authBusy}>
+                <span>{authBusy ? "Please wait..." : authMode === "login" ? "Sign in" : "Create account"}</span>
+                <span className="auth-submit-arrow" aria-hidden="true">→</span>
               </button>
             </form>
 
-            <p className="auth-switch">
-              {authMode === "login" ? "New to Bidly? " : "Already have an account? "}
+            <div className="auth-card-divider"><span>SECURE ACCOUNT ACCESS</span></div>
+            <p className="auth-card-switch">
+              {authMode === "login" ? "New to Bidly?" : "Already have an account?"}
               <button
                 type="button"
                 onClick={() => {
@@ -391,13 +383,12 @@ export default function DashboardPage() {
                   setAuthMode(authMode === "login" ? "register" : "login");
                 }}
               >
-                {authMode === "login" ? "Register" : "Log in"}
+                {authMode === "login" ? "Create an account" : "Sign in"}
               </button>
             </p>
           </section>
         </section>
-
-        <BidlyFooter />
+        <p className="auth-page-footer">Your account is protected with secure authentication.</p>
       </main>
     );
   }
