@@ -244,6 +244,14 @@ export default function HomePage() {
     setAuthSubmitting(true);
     const form = new FormData(event.currentTarget);
     const payload = Object.fromEntries(form.entries());
+    const fullName = String(payload.fullName ?? "").trim();
+    const [firstName = "", ...lastNameParts] = fullName.split(/\s+/);
+    const lastName = lastNameParts.join(" ");
+    if (authMode === "register" && (!firstName || !lastName)) {
+      setAuthError("Enter your first and last name.");
+      setAuthSubmitting(false);
+      return;
+    }
 
     try {
       const session = await apiRequest<Session>(`/auth/${authMode === "register" ? "register" : "login"}`, {
@@ -253,8 +261,8 @@ export default function HomePage() {
             ? {
                 email: payload.email,
                 password: payload.password,
-                firstName: payload.firstName,
-                lastName: payload.lastName,
+                firstName,
+                lastName,
               }
             : { email: payload.email, password: payload.password },
         ),
@@ -544,19 +552,25 @@ export default function HomePage() {
             <div className="auth-tabs"><button className={authMode === "login" ? "active" : ""} type="button" onClick={() => { setAuthError(""); setAuthMode("login"); }}>{t.login}</button><button className={authMode === "register" ? "active" : ""} type="button" onClick={() => { setAuthError(""); setAuthMode("register"); }}>{t.register}</button></div>
             <p className="auction-kicker">{authMode === "login" ? t.login : t.register}</p>
             <h2 id="auth-title">{authMode === "login" ? t.welcomeBack : t.createAccount}</h2>
-            <form onSubmit={submitAuth}>
+            <p className="auth-card-description">
+              {authMode === "login"
+                ? "Access your bids, active listings, and auction orders."
+                : "Start bidding on live auctions or list an item for sale."}
+            </p>
+            <form onSubmit={submitAuth} className="auth-card-form">
               {authMode === "register" && (
-                <>
-                  <label>First name<input type="text" name="firstName" autoComplete="given-name" required /></label>
-                  <label>Last name<input type="text" name="lastName" autoComplete="family-name" required /></label>
-                </>
+                <label>Full name<input type="text" name="fullName" autoComplete="name" placeholder="Your first and last name" required /></label>
               )}
-              <label>{t.email}<input type="email" name="email" autoComplete="email" required /></label>
-              <label>{t.password}<input type="password" name="password" autoComplete={authMode === "login" ? "current-password" : "new-password"} minLength={authMode === "register" ? 8 : undefined} required /></label>
+              <label>{t.email}<input type="email" name="email" autoComplete="email" placeholder="you@domain.com" required /></label>
+              <label>{t.password}<input type="password" name="password" autoComplete={authMode === "login" ? "current-password" : "new-password"} minLength={authMode === "register" ? 8 : undefined} placeholder={authMode === "register" ? "At least 8 characters" : "Enter your password"} required /></label>
               {authError && <p className="auth-error" role="alert">{authError}</p>}
-              <button className="auth-submit" type="submit" disabled={authSubmitting}>{authSubmitting ? "Please wait..." : authMode === "login" ? t.continueLogin : t.continueRegister}</button>
+              <button className="auth-card-submit" type="submit" disabled={authSubmitting}>
+                <span>{authSubmitting ? "Please wait..." : authMode === "login" ? "Sign in" : "Create account"}</span>
+                <span className="auth-submit-arrow" aria-hidden="true">→</span>
+              </button>
             </form>
-            <p className="auth-switch">{authMode === "login" ? t.noAccount : t.haveAccount} <button type="button" onClick={() => { setAuthError(""); setAuthMode(authMode === "login" ? "register" : "login"); }}>{authMode === "login" ? t.register : t.login}</button></p>
+            <div className="auth-card-divider"><span>SECURE ACCOUNT ACCESS</span></div>
+            <p className="auth-card-switch">{authMode === "login" ? t.noAccount : t.haveAccount} <button type="button" onClick={() => { setAuthError(""); setAuthMode(authMode === "login" ? "register" : "login"); }}>{authMode === "login" ? "Create an account" : "Sign in"}</button></p>
           </section>
         </div>
       )}

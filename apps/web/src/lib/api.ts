@@ -333,7 +333,13 @@ export async function uploadItemImageToS3(
   });
 
   if (!putRes.ok) {
-    throw new Error(`Direct S3 upload failed (${putRes.status})`);
+    const responseBody = await putRes.text();
+    const errorCode = responseBody.match(/<Code>([^<]+)<\/Code>/i)?.[1];
+    const errorMessage = responseBody.match(/<Message>([^<]+)<\/Message>/i)?.[1];
+    const detail = errorCode
+      ? `: ${errorCode}${errorMessage ? ` - ${errorMessage}` : ""}`
+      : "";
+    throw new Error(`Direct S3 upload failed (${putRes.status})${detail}`);
   }
 
   return presigned;
