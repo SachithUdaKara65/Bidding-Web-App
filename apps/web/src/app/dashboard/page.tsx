@@ -463,7 +463,7 @@ export default function DashboardPage() {
                 tab === "selling"
                   ? tab === key
                     ? { background: "#2b3930", color: "#f4f4ef", border: "1px solid #39483e" }
-                    : { background: "#111512", color: "#aeb8b0", border: "1px solid #29312b" }
+                    : { background: "#fff", color: "#42604e", border: "1px solid #d5ded2" }
                   : tab === key
                     ? { background: "#18352b", color: "#b7d94c" }
                     : { background: "#fff", color: "#42604e", border: "1px solid #d5ded2" }
