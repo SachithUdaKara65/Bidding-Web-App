@@ -254,7 +254,7 @@ export default function AuctionRoomPage() {
       : item.startingPrice;
 
   return (
-    <main className="auction-page min-h-screen">
+    <main className="min-h-screen bg-[#f3f1ec] text-[#f3f5f2]">
       <BidlyHeader
         kicker={`${item.category} · ${item.condition.replace("_", " ")}`}
         title={item.title}
@@ -263,21 +263,17 @@ export default function AuctionRoomPage() {
         ctaHref="/auctions"
         rightSlot={
           <span className="flex items-center gap-2 text-xs font-semibold text-[#f3f1ec]">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                connected ? "bg-[#b7d94c]" : "bg-[#ffb347]"
-              }`}
-            />
+            <span className={`h-2 w-2 rounded-full ${connected ? "bg-[#b7d94c]" : "bg-[#ffb347]"}`} />
             {connected ? "Live WebSocket" : "Connecting..."}
           </span>
         }
       />
 
-      <section className="container grid gap-8 py-10 lg:grid-cols-12">
+      <section className="mx-auto grid max-w-[1120px] gap-6 px-5 py-8 sm:px-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
           <div
-            className="overflow-hidden rounded-2xl"
-            style={{ background: "#fff", border: "1px solid #e6e9e3" }}
+            className="overflow-hidden rounded-2xl border border-white/10"
+            style={{ background: "#141e19" }}
           >
             {item.images && item.images.length > 0 ? (
               <div>
@@ -287,7 +283,7 @@ export default function AuctionRoomPage() {
                   className="h-96 w-full object-cover"
                 />
                 {item.images.length > 1 && (
-                  <div className="flex gap-2 overflow-x-auto p-3" style={{ background: "#f7f7f3" }}>
+                  <div className="flex gap-2 overflow-x-auto p-3" style={{ background: "#141e19" }}>
                     {item.images.map((img, idx) => (
                       <button
                         key={img.id}
@@ -295,7 +291,7 @@ export default function AuctionRoomPage() {
                         onClick={() => setSelectedImageIdx(idx)}
                         className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition"
                         style={{
-                          borderColor: idx === selectedImageIdx ? "#42604e" : "transparent",
+                          borderColor: idx === selectedImageIdx ? "#d99127" : "transparent",
                         }}
                       >
                         <img
@@ -311,7 +307,7 @@ export default function AuctionRoomPage() {
             ) : (
               <div
                 className="flex h-80 items-center justify-center text-sm font-extrabold uppercase tracking-widest"
-                style={{ background: "#e9eee2", color: "#42604e" }}
+                style={{ background: "#1a2921", color: "#c2cbc5" }}
               >
                 {item.category}
               </div>
@@ -319,46 +315,43 @@ export default function AuctionRoomPage() {
           </div>
 
           <div
-            className="rounded-2xl p-6"
-            style={{ background: "#fff", border: "1px solid #e6e9e3" }}
+            className="rounded-2xl border border-white/10 p-6"
+            style={{ background: "#141e19" }}
           >
             <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider">
               <span
                 className="rounded-full px-3 py-1"
-                style={{ background: "#e9eee2", color: "#42604e" }}
+                style={{ background: "#253b30", color: "#c2cbc5" }}
               >
                 {item.category}
               </span>
               <span
                 className="rounded-full px-3 py-1"
-                style={{ background: "#f7f7f3", color: "#5e6b65" }}
+                style={{ background: "#202a23", color: "#c2cbc5" }}
               >
                 {item.condition.replace("_", " ")}
               </span>
               <span
                 className="rounded-full px-3 py-1"
-                style={{ background: "#18352b", color: "#b7d94c" }}
+                style={{ background: "#253b30", color: "#95d5ae" }}
               >
                 {item.status}
               </span>
             </div>
-            <h2 className="text-xl font-bold" style={{ color: "#18352b" }}>
+            <h2 className="text-xl font-bold text-white">
               Item Description
             </h2>
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed" style={{ color: "#52605a" }}>
+            <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#aeb9b1]">
               {item.description}
             </p>
           </div>
         </div>
 
         <div className="space-y-6 lg:col-span-5">
-          {/* Dark glass bid card matching page.tsx hero bid card */}
           <div
-            className="rounded-2xl p-6 text-[#f3f1ec]"
+            className="rounded-2xl border border-white/10 p-6 text-[#f3f5f2]"
             style={{
-              background: "#15182b",
-              border: "1px solid #ffffff24",
-              boxShadow: "0 15px 40px #10122533",
+              background: "#141e19",
             }}
           >
             <div className="flex items-start justify-between border-b border-white/15 pb-4">
@@ -369,19 +362,19 @@ export default function AuctionRoomPage() {
                 <div className="text-3xl font-extrabold tracking-tight text-white">
                   ${(item.currentHighestBid ?? item.startingPrice).toLocaleString()}
                 </div>
-                <div className="mt-1 text-xs text-[#8e9ab5]">
+                <div className="mt-1 text-xs text-[#aeb9b1]">
                   {item.bidCount ?? bids.length} bids · Min increment ${item.minBidIncrement}
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#8e9ab5]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#aeb9b1]">
                   Time left
                 </div>
-                <div className="mt-1 text-lg font-bold text-[#ffb347]">
+                <div className="mt-1 text-lg font-bold text-[#e7a12d]">
                   {formatCountdown(item.endsAt, nowMs)}
                 </div>
                 {extendedNotice && (
-                  <div className="mt-1 rounded bg-[#ffb347] px-2 py-0.5 text-[11px] font-bold text-[#241a0b]">
+                  <div className="mt-1 rounded bg-[#e7a12d] px-2 py-0.5 text-[11px] font-bold text-[#241a0b]">
                     Auto-extended +30s!
                   </div>
                 )}
@@ -400,29 +393,29 @@ export default function AuctionRoomPage() {
             )}
 
             {!session ? (
-              <div className="mt-5 rounded-xl bg-white/10 p-4 text-center text-sm">
-                <p className="mb-3 text-[#d6d9e6]">Sign in to place a live bid on this item.</p>
+              <div className="mt-5 rounded-xl bg-[#202a23] p-4 text-center text-sm">
+                <p className="mb-3 text-[#c2cbc5]">Sign in to place a live bid on this item.</p>
                 <Link
                   href="/dashboard"
                   className="inline-block rounded-full px-5 py-2.5 text-xs font-bold"
-                  style={{ background: "#ffb347", color: "#241a0b" }}
+                  style={{ background: "#e7a12d", color: "#241a0b" }}
                 >
                   Sign in / Register
                 </Link>
               </div>
             ) : isSeller ? (
-              <div className="mt-5 rounded-xl bg-white/10 p-4 text-center text-xs text-[#d6d9e6]">
+              <div className="mt-5 rounded-xl bg-[#202a23] p-4 text-center text-xs text-[#c2cbc5]">
                 This is your listing. Watch live bids arrive here in real time.
               </div>
             ) : isEnded ? (
-              <div className="mt-5 rounded-xl bg-white/10 p-4 text-center text-sm font-semibold text-[#d6d9e6]">
+              <div className="mt-5 rounded-xl bg-[#202a23] p-4 text-center text-sm font-semibold text-[#c2cbc5]">
                 Bidding has closed ({item.status}).
               </div>
             ) : (
               <div className="mt-5 space-y-3">
                 <form onSubmit={handlePlaceBid} className="space-y-3">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#d6d9e6]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#c2cbc5]">
                       Your bid (minimum ${minNextBid.toLocaleString()})
                     </label>
                     <input
@@ -432,14 +425,14 @@ export default function AuctionRoomPage() {
                       required
                       value={bidAmount}
                       onChange={(e) => setBidAmount(e.target.value)}
-                      className="w-full rounded-lg border border-white/25 bg-white/10 px-3 py-2.5 text-base font-bold text-white outline-none focus:border-[#ffb347]"
+                      className="w-full rounded-lg border border-white/20 bg-[#0c0f0d] px-3 py-2.5 text-base font-bold text-white outline-none focus:border-[#e7a12d]"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={submitting}
                     className="w-full rounded-full py-3 text-sm font-bold transition disabled:opacity-50"
-                    style={{ background: "#ffb347", color: "#241a0b" }}
+                    style={{ background: "#d99127", color: "#17130d" }}
                   >
                     {submitting ? "Placing bid..." : "Place Live Bid"}
                   </button>
@@ -451,7 +444,7 @@ export default function AuctionRoomPage() {
                     disabled={submitting}
                     onClick={handleBuyNow}
                     className="w-full rounded-full py-3 text-sm font-bold transition disabled:opacity-50"
-                    style={{ background: "#b7d94c", color: "#182312" }}
+                    style={{ background: "#253b30", color: "#95d5ae" }}
                   >
                     Buy Now for ${item.buyNowPrice.toLocaleString()}
                   </button>
@@ -461,17 +454,17 @@ export default function AuctionRoomPage() {
           </div>
 
           <div
-            className="rounded-2xl p-6"
-            style={{ background: "#fff", border: "1px solid #e6e9e3" }}
+            className="rounded-2xl border border-white/10 p-6"
+            style={{ background: "#141e19" }}
           >
             <p className="eyebrow" style={{ marginBottom: "8px" }}>
               REAL-TIME FEED
             </p>
-            <h3 className="mb-4 text-lg font-bold" style={{ color: "#18352b" }}>
+            <h3 className="mb-4 text-lg font-bold text-white">
               Live Bid History
             </h3>
             {bids.length === 0 ? (
-              <p className="text-sm" style={{ color: "#5e6b65" }}>
+              <p className="text-sm text-[#aeb9b1]">
                 No bids yet. Be the first to bid!
               </p>
             ) : (
@@ -482,8 +475,8 @@ export default function AuctionRoomPage() {
                     className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm"
                     style={
                       idx === 0
-                        ? { background: "#e9eee2", color: "#18352b", fontWeight: 700 }
-                        : { background: "#f7f7f3", color: "#172620" }
+                        ? { background: "#253b30", color: "#f3f5f2", fontWeight: 700 }
+                        : { background: "#1a2921", color: "#d5ddd7" }
                     }
                   >
                     <div>
@@ -493,7 +486,7 @@ export default function AuctionRoomPage() {
                       {idx === 0 && (
                         <span
                           className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase"
-                          style={{ background: "#b7d94c", color: "#182312" }}
+                          style={{ background: "#d99127", color: "#17130d" }}
                         >
                           Highest
                         </span>
@@ -501,7 +494,7 @@ export default function AuctionRoomPage() {
                     </div>
                     <div className="text-right">
                       <div>${b.amount.toLocaleString()}</div>
-                      <div className="text-[11px] font-normal" style={{ color: "#748078" }}>
+                      <div className="text-[11px] font-normal text-[#9ba79f]">
                         {new Date(b.createdAt).toLocaleTimeString()}
                       </div>
                     </div>
@@ -514,13 +507,13 @@ export default function AuctionRoomPage() {
       </section>
 
       {similarItems.length > 0 && (
-        <section className="container pb-12">
+        <section className="mx-auto max-w-[1120px] px-5 pb-12 sm:px-8">
           <p className="eyebrow" style={{ marginBottom: "6px" }}>
             YOU MIGHT ALSO LIKE
           </p>
           <h2
             className="mb-5 text-2xl font-bold"
-            style={{ color: "#18352b" }}
+            style={{ color: "#f3f5f2" }}
           >
             Similar Auctions
           </h2>
@@ -530,24 +523,24 @@ export default function AuctionRoomPage() {
                 key={sim.itemId}
                 href={`/auctions/${sim.itemId}`}
                 className="flex flex-col justify-between rounded-2xl p-4 transition hover:-translate-y-0.5 hover:shadow-md"
-                style={{ background: "#fff", border: "1px solid #e6e9e3" }}
+                style={{ background: "#141e19", border: "1px solid #ffffff1a" }}
               >
                 <div>
                   <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "#648139" }}>
                     {sim.category}
                   </div>
-                  <div className="mt-1 line-clamp-1 font-bold" style={{ color: "#18352b" }}>
+                  <div className="mt-1 line-clamp-1 font-bold text-white">
                     {sim.title}
                   </div>
-                  <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
+                  <div className="mt-1 text-xs text-[#aeb9b1]">
                     {sim.reason}
                   </div>
                 </div>
-                <div className="mt-3 flex items-center justify-between border-t border-black/5 pt-2.5 text-xs">
-                  <span className="font-extrabold" style={{ color: "#18352b" }}>
+                <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
+                  <span className="font-extrabold text-white">
                     ${(sim.currentHighestBid ?? sim.startingPrice).toLocaleString()}
                   </span>
-                  <span style={{ color: "#748078" }}>{sim.bidCount} bids</span>
+                  <span className="text-[#9ba79f]">{sim.bidCount} bids</span>
                 </div>
               </Link>
             ))}
