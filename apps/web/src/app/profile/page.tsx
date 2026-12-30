@@ -16,6 +16,7 @@ import {
   type User,
   type UserProfileSummary,
 } from "@/lib/api";
+import { formatLkr } from "@/lib/currency";
 
 type ProfileTab = "profile" | "settings";
 
@@ -372,7 +373,7 @@ export default function ProfilePage() {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-xs font-bold text-white">{bid.item?.title ?? "Auction item"}</span>
                         <span className="mt-1 block text-[10px] text-[#9ba79f]">
-                          Bid: ${bid.amount.toLocaleString()} · {bid.item?.status === "ACTIVE" ? "Live auction" : bid.item?.status ?? "Status unavailable"}
+                          Bid: {formatLkr(bid.amount)} · {bid.item?.status === "ACTIVE" ? "Live auction" : bid.item?.status ?? "Status unavailable"}
                         </span>
                       </span>
                       <span className="text-xs font-bold text-[#e7a12d]">View →</span>

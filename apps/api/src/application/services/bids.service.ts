@@ -69,7 +69,7 @@ export class BidsService {
 
       if (amount < minRequired) {
         throw new BadRequestException(
-          `Bid must be at least ${minRequired.toFixed(2)}`
+          `Bid must be at least LKR ${minRequired.toFixed(2)}`
         );
       }
 
@@ -122,7 +122,7 @@ export class BidsService {
       'Bid',
       result.bid.id,
       bidderId,
-      `Placed bid of ${amount} on item ${itemId}`
+      `Placed bid of LKR ${amount} on item ${itemId}`
     );
 
     this.auctionGateway.emitBidPlaced(itemId, {
@@ -202,7 +202,7 @@ export class BidsService {
       'AuctionOrder',
       order.id,
       buyerId,
-      `Bought item ${itemId} via Buy Now for ${Number(order.finalPrice)}`
+      `Bought item ${itemId} via Buy Now for LKR ${Number(order.finalPrice)}`
     );
 
     this.auctionGateway.emitAuctionClosed(itemId, {

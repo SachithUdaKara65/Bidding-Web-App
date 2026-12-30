@@ -159,7 +159,7 @@ export class OrdersService {
       'AuctionOrder',
       orderId,
       buyerId,
-      `Simulated payment completed for order ${orderId} ($${Number(updated.finalPrice).toFixed(2)})`
+      `Simulated payment completed for order ${orderId} (LKR ${Number(updated.finalPrice).toFixed(2)})`
     );
 
     return this.mapOrder(updated);

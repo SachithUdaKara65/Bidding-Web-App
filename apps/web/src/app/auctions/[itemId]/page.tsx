@@ -17,6 +17,7 @@ import {
   type RecommendedItem,
   type Session,
 } from "@/lib/api";
+import { formatLkr } from "@/lib/currency";
 
 function formatCountdown(endsAt: string, nowMs: number) {
   const diff = new Date(endsAt).getTime() - nowMs;
@@ -128,7 +129,7 @@ export default function AuctionRoomPage() {
         window.setTimeout(() => setExtendedNotice(false), 5000);
       }
       setBidAmount((prevVal) => {
-        const minInc = item?.minBidIncrement ?? 1;
+        const minInc = item?.minBidIncrement ?? 330;
         const nextMin = event.currentHighestBid + minInc;
         const parsed = Number(prevVal);
         return !parsed || parsed < nextMin ? String(nextMin) : prevVal;
@@ -148,7 +149,7 @@ export default function AuctionRoomPage() {
       );
       setActionMessage(
         event.winnerName
-          ? `Auction closed — won by ${event.winnerName} for $${event.finalPrice?.toLocaleString()}`
+          ? `Auction closed — won by ${event.winnerName} for ${event.finalPrice != null ? formatLkr(event.finalPrice) : "an unavailable final price"}`
           : "Auction ended with no bids."
       );
     });
@@ -248,6 +249,8 @@ export default function AuctionRoomPage() {
 
   const isSeller = session?.user.id === item.sellerId;
   const isEnded = item.status !== "ACTIVE" || new Date(item.endsAt).getTime() <= nowMs;
+  const myBid = session ? bids.find((bid) => bid.bidderId === session.user.id) : undefined;
+  const hasActiveMyBid = Boolean(myBid) && !isEnded;
   const minNextBid =
     item.currentHighestBid !== null
       ? item.currentHighestBid + item.minBidIncrement
@@ -268,6 +271,57 @@ export default function AuctionRoomPage() {
           </span>
         }
       />
+
+      {myBid && (
+        <section
+          className="mx-auto max-w-[1120px] px-5 pt-6 sm:px-8"
+          aria-labelledby="outgoing-bids-heading"
+        >
+          <div className="rounded-3xl border border-[#dfe5dc] bg-white p-5 text-[#1b2922] sm:p-8">
+            <div className="flex items-center justify-between gap-4">
+              <h2 id="outgoing-bids-heading" className="text-2xl font-semibold">
+                My outgoing bids
+              </h2>
+              <span className="text-sm text-[#758078]">
+                {hasActiveMyBid ? "1 active offer" : "0 active offers"}
+              </span>
+            </div>
+            <div className="mt-6 grid items-center gap-5 rounded-3xl border border-[#e1e6de] bg-[#f7f8f4] p-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:p-6">
+              <div className="flex min-w-0 items-center gap-5">
+                {item.images?.[0] ? (
+                  <img
+                    src={item.images[0].thumbnailUrl ?? item.images[0].imageUrl}
+                    alt=""
+                    className="h-20 w-20 shrink-0 rounded-2xl object-cover"
+                  />
+                ) : (
+                  <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#e9eee2] text-3xl font-bold text-[#b98a42]">
+                    {item.title.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <h3 className="truncate text-lg font-bold">{item.title}</h3>
+                  <p className="mt-2 font-mono text-sm text-[#758078]">
+                    Your bid: {formatLkr(myBid.amount)} · Closes in {formatCountdown(item.endsAt, nowMs)}
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-2 justify-self-start rounded-full bg-[#ecefea] px-5 py-3 text-sm font-bold text-[#46534b] sm:justify-self-auto">
+                <span className="h-2 w-2 rounded-full bg-white ring-1 ring-[#758078]" />
+                {hasActiveMyBid ? "Live" : "Ended"}
+              </span>
+              {hasActiveMyBid && !isSeller && (
+                <a
+                  href="#bid-amount"
+                  className="rounded-full bg-[#b98a42] px-7 py-4 text-center text-base font-extrabold text-[#17130d] transition hover:bg-[#c99c55]"
+                >
+                  Update bid
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="mx-auto grid max-w-[1120px] gap-6 px-5 py-8 sm:px-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
@@ -333,7 +387,7 @@ export default function AuctionRoomPage() {
               </span>
               <span
                 className="rounded-full px-3 py-1"
-                style={{ background: "#253b30", color: "#95d5ae" }}
+                style={{ background: "#fff", color: "#17130d" }}
               >
                 {item.status}
               </span>
@@ -360,10 +414,10 @@ export default function AuctionRoomPage() {
                   {item.currentHighestBid !== null ? "CURRENT HIGHEST BID" : "STARTING PRICE"}
                 </p>
                 <div className="text-3xl font-extrabold tracking-tight text-white">
-                  ${(item.currentHighestBid ?? item.startingPrice).toLocaleString()}
+                  {formatLkr(item.currentHighestBid ?? item.startingPrice)}
                 </div>
                 <div className="mt-1 text-xs text-[#aeb9b1]">
-                  {item.bidCount ?? bids.length} bids · Min increment ${item.minBidIncrement}
+                  {item.bidCount ?? bids.length} bids · Min increment {formatLkr(item.minBidIncrement)}
                 </div>
               </div>
               <div className="text-right">
@@ -416,9 +470,10 @@ export default function AuctionRoomPage() {
                 <form onSubmit={handlePlaceBid} className="space-y-3">
                   <div>
                     <label className="mb-1.5 block text-xs font-semibold text-[#c2cbc5]">
-                      Your bid (minimum ${minNextBid.toLocaleString()})
+                      Your bid (minimum {formatLkr(minNextBid)})
                     </label>
                     <input
+                      id="bid-amount"
                       type="number"
                       step="any"
                       min={minNextBid}
@@ -444,9 +499,9 @@ export default function AuctionRoomPage() {
                     disabled={submitting}
                     onClick={handleBuyNow}
                     className="w-full rounded-full py-3 text-sm font-bold transition disabled:opacity-50"
-                    style={{ background: "#253b30", color: "#95d5ae" }}
+                    style={{ background: "#fff", color: "#17130d" }}
                   >
-                    Buy Now for ${item.buyNowPrice.toLocaleString()}
+                    Buy Now for {formatLkr(item.buyNowPrice)}
                   </button>
                 )}
               </div>
@@ -457,7 +512,7 @@ export default function AuctionRoomPage() {
             className="rounded-2xl border border-white/10 p-6"
             style={{ background: "#141e19" }}
           >
-            <p className="eyebrow" style={{ marginBottom: "8px" }}>
+            <p className="eyebrow" style={{ marginBottom: "8px", color: "#fff" }}>
               REAL-TIME FEED
             </p>
             <h3 className="mb-4 text-lg font-bold text-white">
@@ -493,7 +548,7 @@ export default function AuctionRoomPage() {
                       )}
                     </div>
                     <div className="text-right">
-                      <div>${b.amount.toLocaleString()}</div>
+                      <div>{formatLkr(b.amount)}</div>
                       <div className="text-[11px] font-normal text-[#9ba79f]">
                         {new Date(b.createdAt).toLocaleTimeString()}
                       </div>
@@ -538,7 +593,7 @@ export default function AuctionRoomPage() {
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
                   <span className="font-extrabold text-white">
-                    ${(sim.currentHighestBid ?? sim.startingPrice).toLocaleString()}
+                    {formatLkr(sim.currentHighestBid ?? sim.startingPrice)}
                   </span>
                   <span className="text-[#9ba79f]">{sim.bidCount} bids</span>
                 </div>
