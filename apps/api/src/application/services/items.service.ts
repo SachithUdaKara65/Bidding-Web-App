@@ -122,7 +122,7 @@ export class ItemsService {
         category: dto.category as any,
         condition: dto.condition as any,
         startingPrice: new Prisma.Decimal(dto.startingPrice),
-        minBidIncrement: new Prisma.Decimal(dto.minBidIncrement ?? 1),
+        minBidIncrement: new Prisma.Decimal(dto.minBidIncrement ?? 330),
         buyNowPrice: dto.buyNowPrice ? new Prisma.Decimal(dto.buyNowPrice) : null,
         status: status as any,
         startsAt: new Date(),

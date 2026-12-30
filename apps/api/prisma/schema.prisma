@@ -56,10 +56,11 @@ model Item {
   description       String
   category          ItemCategory
   condition         ItemCondition
-  startingPrice     Decimal       @db.Decimal(12, 2)
-  minBidIncrement   Decimal       @default(1) @db.Decimal(12, 2)
-  currentHighestBid Decimal?      @db.Decimal(12, 2)
-  buyNowPrice       Decimal?      @db.Decimal(12, 2)
+  /// Monetary values are stored in LKR.
+  startingPrice     Decimal       @db.Decimal(15, 2)
+  minBidIncrement   Decimal       @default(330) @db.Decimal(15, 2)
+  currentHighestBid Decimal?      @db.Decimal(15, 2)
+  buyNowPrice       Decimal?      @db.Decimal(15, 2)
   status            AuctionStatus @default(DRAFT)
   startsAt          DateTime      @default(now())
   endsAt            DateTime
@@ -94,7 +95,8 @@ model Bid {
   id           String        @id @default(uuid())
   itemId       String
   bidderId     String
-  amount       Decimal       @db.Decimal(12, 2)
+  /// Monetary values are stored in LKR.
+  amount       Decimal       @db.Decimal(15, 2)
   createdAt    DateTime      @default(now())
   item         Item          @relation(fields: [itemId], references: [id], onDelete: Cascade)
   bidder       User          @relation(fields: [bidderId], references: [id])
@@ -110,7 +112,8 @@ model AuctionOrder {
   winningBidId String?     @unique
   buyerId      String
   sellerId     String
-  finalPrice   Decimal     @db.Decimal(12, 2)
+  /// Monetary values are stored in LKR.
+  finalPrice   Decimal     @db.Decimal(15, 2)
   status       OrderStatus @default(PENDING_PAYMENT)
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt

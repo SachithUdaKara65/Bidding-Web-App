@@ -20,6 +20,7 @@ import {
   type OrderStatus,
   type Session,
 } from "@/lib/api";
+import { formatLkr } from "@/lib/currency";
 
 function getOrderStatusBadge(status: OrderStatus): {
   label: string;
@@ -77,8 +78,8 @@ export default function DashboardPage() {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<ItemCategory>("ELECTRONICS");
   const [condition, setCondition] = useState<ItemCondition>("USED");
-  const [startingPrice, setStartingPrice] = useState("100");
-  const [minBidIncrement, setMinBidIncrement] = useState("10");
+  const [startingPrice, setStartingPrice] = useState("33000");
+  const [minBidIncrement, setMinBidIncrement] = useState("3300");
   const [buyNowPrice, setBuyNowPrice] = useState("");
   const [durationHours, setDurationHours] = useState("24");
   const [uploadedImages, setUploadedImages] = useState<UploadedImageItem[]>([]);
@@ -217,7 +218,7 @@ export default function DashboardPage() {
         setStartingPrice(String(res.suggestedStartingPrice));
       }
       const rangeText = res.priceRange
-        ? ` · Comparable range: $${res.priceRange.min.toLocaleString()}–$${res.priceRange.max.toLocaleString()}`
+        ? ` · Comparable range: ${formatLkr(res.priceRange.min)}–${formatLkr(res.priceRange.max)}`
         : "";
       setAssistHint(
         `AI suggested ${res.suggestedCategory} (${res.confidence}% match)${rangeText}`
@@ -246,7 +247,7 @@ export default function DashboardPage() {
           category,
           condition,
           startingPrice: Number(startingPrice),
-          minBidIncrement: Number(minBidIncrement || 1),
+          minBidIncrement: Number(minBidIncrement || 330),
           buyNowPrice: buyNowPrice ? Number(buyNowPrice) : null,
           endsAt,
           imageKeys: uploadedImages.map((img) => img.fileKey),
@@ -440,7 +441,7 @@ export default function DashboardPage() {
             </article>
             <article>
               <span>Current auction value</span>
-              <strong>${activeLotValue.toLocaleString()}</strong>
+              <strong>{formatLkr(activeLotValue)}</strong>
             </article>
           </div>
         )}
@@ -590,7 +591,7 @@ export default function DashboardPage() {
                       <div className="workspace-outgoing-copy">
                         <Link href={`/auctions/${bid.itemId}`}>{bid.item?.title || "Auction item"}</Link>
                         <span>
-                          Your bid: ${bid.amount.toLocaleString()} USD &middot; Closes in{" "}
+                          Your bid: {formatLkr(bid.amount)} &middot; Closes in{" "}
                           {bid.item?.endsAt ? formatTimeRemaining(bid.item.endsAt) : "—"}
                         </span>
                       </div>
@@ -670,7 +671,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <label>
-                      Starting price ($)
+                      Starting price (LKR)
                       <input
                         type="number"
                         min="1"
@@ -681,7 +682,7 @@ export default function DashboardPage() {
                       />
                     </label>
                     <label>
-                      Min increment ($)
+                      Min increment (LKR)
                       <input
                         type="number"
                         min="1"
@@ -767,7 +768,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="text-right">
                       <div className="text-lg font-extrabold" style={{ color: "#18352b" }}>
-                        ${bid.amount.toLocaleString()}
+                        {formatLkr(bid.amount)}
                       </div>
                       <span
                         className="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold"
@@ -821,7 +822,7 @@ export default function DashboardPage() {
                             {o.item?.title || o.itemId}
                           </Link>
                           <div className="mt-1 text-sm font-bold" style={{ color: "#648139" }}>
-                            Final price: ${o.finalPrice.toLocaleString()}
+                            Final price: {formatLkr(o.finalPrice)}
                           </div>
                           <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
                             Seller: {o.seller?.firstName} {o.seller?.lastName}
@@ -936,7 +937,7 @@ export default function DashboardPage() {
                             {o.item?.title || o.itemId}
                           </Link>
                           <div className="mt-1 text-sm font-bold" style={{ color: "#648139" }}>
-                            Sold for: ${o.finalPrice.toLocaleString()}
+                            Sold for: {formatLkr(o.finalPrice)}
                           </div>
                           <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
                             Buyer: {o.buyer?.firstName} {o.buyer?.lastName}
