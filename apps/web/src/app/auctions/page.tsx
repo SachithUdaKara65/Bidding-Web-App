@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BidlyFooter, BidlyHeader } from "@/components/bidly-chrome";
+import { AuctionBackgroundGraphics } from "@/components/auction-background-graphics";
 import {
   apiRequest,
   getSession,
@@ -103,7 +104,8 @@ export default function AuctionsMarketplacePage() {
   }, [search, category, condition, sort]);
 
   return (
-    <main className="auction-page min-h-screen">
+    <main className="auction-page auction-room-main min-h-screen">
+      <AuctionBackgroundGraphics />
       <BidlyHeader
         kicker="LIVE GOODS MARKETPLACE"
         title="Bid on what matters to you."

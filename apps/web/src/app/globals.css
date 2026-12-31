@@ -1061,3 +1061,468 @@ em { color: #7d9e2d; font-family: Georgia, serif; font-weight: 400; }
     padding: 24px 20px;
   }
 }
+
+.auction-room-main {
+  isolation: isolate;
+  position: relative;
+}
+
+.auction-room-graphics {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+.auction-room-art {
+  color: #1b2340;
+  height: auto;
+  opacity: .24;
+  position: absolute;
+  width: clamp(110px, 14vw, 190px);
+}
+
+.auction-room-art-left {
+  animation: auction-room-hammer-swing 7s ease-in-out infinite;
+  left: 1%;
+  top: 28%;
+  transform-origin: 65% 45%;
+}
+
+.auction-room-art-right {
+  right: 1%;
+  top: 56%;
+}
+
+.auction-room-art-tag {
+  animation: auction-room-tag-sway 6s ease-in-out infinite;
+  color: #3a2f55;
+  left: 1%;
+  top: 51%;
+  width: clamp(90px, 10vw, 136px);
+}
+
+.auction-room-art-star {
+  animation: auction-room-star-turn 9s ease-in-out infinite;
+  color: #d9825b;
+  right: 1%;
+  top: 29%;
+  width: clamp(90px, 10vw, 136px);
+}
+
+.auction-room-art-coins {
+  animation: auction-room-coins-rise 7s ease-in-out infinite;
+  color: #1b2340;
+  right: 2%;
+  top: 78%;
+  width: clamp(90px, 10vw, 136px);
+}
+
+.auction-room-art-clock {
+  animation: auction-room-clock-bob 7s ease-in-out infinite;
+  color: #3a2f55;
+  left: 2%;
+  top: 70%;
+  width: clamp(86px, 9vw, 124px);
+}
+
+.auction-room-clock-hand {
+  animation: auction-room-clock-tick 8s linear infinite;
+  transform-box: view-box;
+  transform-origin: 70px 76px;
+}
+
+.auction-room-art-bid-arrow {
+  animation: auction-room-arrow-float 6s ease-in-out infinite;
+  color: #1b2340;
+  right: 1%;
+  top: 43%;
+  width: clamp(88px, 9vw, 128px);
+}
+
+.auction-room-arrow-line {
+  animation: auction-room-arrow-draw 5s ease-in-out infinite alternate;
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+}
+
+.auction-room-art-medal {
+  animation: auction-room-medal-sway 8s ease-in-out infinite;
+  color: #3a2f55;
+  left: 1%;
+  top: 88%;
+  width: clamp(88px, 9vw, 128px);
+}
+
+.auction-room-art-paddle {
+  animation: auction-room-paddle-sway 7s ease-in-out infinite;
+  color: #1b2340;
+  right: 3%;
+  top: 90%;
+  width: clamp(88px, 9vw, 128px);
+}
+
+.auction-room-paddle {
+  transform-box: fill-box;
+  transform-origin: 50% 20%;
+  animation: auction-room-paddle-tap 4s ease-in-out infinite;
+}
+
+.auction-room-art-bell {
+  color: #3a2f55;
+  left: 35%;
+  top: 86%;
+  width: clamp(88px, 9vw, 128px);
+}
+
+.auction-room-bell {
+  transform-box: fill-box;
+  transform-origin: 50% 30%;
+  animation: auction-room-bell-ring 3.5s ease-in-out infinite;
+}
+
+.auction-room-art-bars {
+  color: #1b2340;
+  right: 35%;
+  top: 18%;
+  width: clamp(88px, 9vw, 128px);
+}
+
+.auction-room-bar {
+  animation: auction-room-bar-rise 3.2s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.auction-room-bar-two {
+  animation-delay: 250ms;
+}
+
+.auction-room-bar-three {
+  animation-delay: 500ms;
+}
+
+.auction-page.auction-room-main .auction-room-art-left {
+  left: 3%;
+  top: 17%;
+}
+
+.auction-page.auction-room-main .auction-room-art-right {
+  left: 67%;
+  right: auto;
+  top: 54%;
+}
+
+.auction-page.auction-room-main .auction-room-art-tag {
+  left: 74%;
+  top: 33%;
+}
+
+.auction-page.auction-room-main .auction-room-art-star {
+  left: 12%;
+  right: auto;
+  top: 74%;
+}
+
+.auction-page.auction-room-main .auction-room-art-coins {
+  left: 52%;
+  right: auto;
+  top: 18%;
+}
+
+.auction-page.auction-room-main .auction-room-art-clock {
+  left: 43%;
+  top: 63%;
+}
+
+.auction-page.auction-room-main .auction-room-art-bid-arrow {
+  left: 25%;
+  right: auto;
+  top: 40%;
+}
+
+.auction-page.auction-room-main .auction-room-art-medal {
+  left: 80%;
+  top: 83%;
+}
+
+.auction-page.auction-room-main .auction-room-art-paddle {
+  left: 55%;
+  right: auto;
+  top: 31%;
+}
+
+.auction-page.auction-room-main .auction-room-art-bell {
+  left: 8%;
+  top: 89%;
+}
+
+.auction-page.auction-room-main .auction-room-art-bars {
+  left: 70%;
+  right: auto;
+  top: 72%;
+}
+
+.auction-room-hammer {
+  transform-box: fill-box;
+  transform-origin: 65% 65%;
+  animation: auction-room-hammer-tap 5s ease-in-out infinite;
+}
+
+.auction-room-impact-ring {
+  animation: auction-room-impact 5s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.auction-room-impact-ring-late {
+  animation-delay: 180ms;
+}
+
+.auction-room-coin {
+  animation: auction-room-coin-float 6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.auction-room-floating-coin {
+  animation: auction-room-coin-float 5s ease-in-out infinite reverse;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.auction-room-chart-line {
+  animation: auction-room-chart-draw 5s ease-in-out infinite alternate;
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+}
+
+.auction-room-chart-point {
+  animation: auction-room-point-pop 3.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.auction-room-chart-point-two {
+  animation-delay: 350ms;
+}
+
+.auction-room-chart-point-three {
+  animation-delay: 700ms;
+}
+
+.auction-room-sparkle {
+  animation: auction-room-sparkle 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes auction-room-hammer-swing {
+  0%, 100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+
+@keyframes auction-room-hammer-tap {
+  0%, 100% {
+    transform: rotate(0);
+  }
+  48%, 58% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes auction-room-coin-float {
+  0%, 100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-14px) rotate(8deg);
+  }
+}
+
+@keyframes auction-room-chart-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes auction-room-impact {
+  0%, 62%, 100% {
+    opacity: 0;
+    transform: scale(.6);
+  }
+  70% {
+    opacity: .7;
+  }
+  92% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+@keyframes auction-room-point-pop {
+  0%, 100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.55);
+  }
+  65% {
+    transform: scale(.9);
+  }
+}
+
+@keyframes auction-room-sparkle {
+  0%, 100% {
+    opacity: .25;
+    transform: scale(.7) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(45deg);
+  }
+}
+
+@keyframes auction-room-tag-sway {
+  0%, 100% {
+    transform: translateY(0) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(4deg);
+  }
+}
+
+@keyframes auction-room-star-turn {
+  0%, 100% {
+    transform: rotate(-8deg) scale(.92);
+  }
+  50% {
+    transform: rotate(12deg) scale(1.05);
+  }
+}
+
+@keyframes auction-room-coins-rise {
+  0%, 100% {
+    transform: translateY(8px);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes auction-room-clock-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-11px);
+  }
+}
+
+@keyframes auction-room-clock-tick {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes auction-room-arrow-float {
+  0%, 100% {
+    transform: translateY(7px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes auction-room-arrow-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes auction-room-medal-sway {
+  0%, 100% {
+    transform: translateY(0) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-13px) rotate(6deg);
+  }
+}
+
+@keyframes auction-room-paddle-sway {
+  0%, 100% {
+    transform: translateY(0) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(5deg);
+  }
+}
+
+@keyframes auction-room-paddle-tap {
+  0%, 82%, 100% {
+    transform: rotate(0);
+  }
+  88%, 94% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes auction-room-bell-ring {
+  0%, 100% {
+    transform: rotate(0);
+  }
+  10%, 30%, 50% {
+    transform: rotate(8deg);
+  }
+  20%, 40%, 60% {
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes auction-room-bar-rise {
+  from {
+    transform: scaleY(.72);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auction-room-art-left,
+  .auction-room-art-tag,
+  .auction-room-art-star,
+  .auction-room-art-coins,
+  .auction-room-art-clock,
+  .auction-room-art-bid-arrow,
+  .auction-room-art-medal,
+  .auction-room-art-paddle,
+  .auction-room-art-bell,
+  .auction-room-art-bars,
+  .auction-room-hammer,
+  .auction-room-paddle,
+  .auction-room-bell,
+  .auction-room-bar,
+  .auction-room-coin,
+  .auction-room-floating-coin,
+  .auction-room-chart-line,
+  .auction-room-impact-ring,
+  .auction-room-chart-point,
+  .auction-room-sparkle,
+  .auction-room-clock-hand,
+  .auction-room-arrow-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .auction-room-graphics {
+    display: none;
+  }
+}

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { io, type Socket } from "socket.io-client";
 import { BidlyFooter, BidlyHeader } from "@/components/bidly-chrome";
+import { AuctionBackgroundGraphics } from "@/components/auction-background-graphics";
 import {
   apiRequest,
   getSession,
@@ -257,7 +258,8 @@ export default function AuctionRoomPage() {
       : item.startingPrice;
 
   return (
-    <main className="min-h-screen bg-[#f3f1ec] text-[#f3f5f2]">
+    <main className="auction-room-main min-h-screen bg-[#f3f1ec] text-[#f3f5f2]">
+      <AuctionBackgroundGraphics />
       <BidlyHeader
         kicker={`${item.category} · ${item.condition.replace("_", " ")}`}
         title={item.title}
@@ -361,7 +363,7 @@ export default function AuctionRoomPage() {
             ) : (
               <div
                 className="flex h-80 items-center justify-center text-sm font-extrabold uppercase tracking-widest"
-                style={{ background: "#1a2921", color: "#c2cbc5" }}
+                style={{ background: "#fff", color: "#18352b" }}
               >
                 {item.category}
               </div>
