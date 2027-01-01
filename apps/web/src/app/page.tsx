@@ -69,7 +69,7 @@ const copy = {
     intro: "Find vehicles, electronics, household essentials, lifestyle items, and land in one trusted marketplace. Discover it, bid on it, own it.",
     current: "Current bid", bids: "bids", ends: "Ends in", activity: "Recent activity", sold: "SOLD",
     closes: "Live auction", featured: "Featured auctions", view: "View all auctions", bidNow: "Bid now",
-    language: "සිංහල", getStarted: "Get started", ctaTitle: "Ready to place your bid?", ctaDescription: "Explore live auctions and win the goods you want.", ctaAction: "Browse auctions", footerCtaTitle: "Find your next great deal", footerCtaAction: "Explore auctions", footerDescription: "A trusted marketplace for discovering, bidding, and owning what matters to you.", marketplace: "Marketplace",
+    language: "සිංහල", getStarted: "Get started", toWorkspace: "To Workspace", ctaTitle: "Ready to place your bid?", ctaDescription: "Explore live auctions and win the goods you want.", ctaAction: "Browse auctions", footerCtaTitle: "Find your next great deal", footerCtaAction: "Explore auctions", footerDescription: "A trusted marketplace for discovering, bidding, and owning what matters to you.", marketplace: "Marketplace",
     company: "Company", support: "Support", categories: "Categories", about: "About us", contact: "Contact us", help: "Help center",
     vehicles: "Vehicles", electronics: "Electronics", household: "Household", lifestyle: "Lifestyle", land: "Land", rights: "All rights reserved.",
     login: "Log in", register: "Register", welcomeBack: "Welcome back", createAccount: "Create your account", name: "Full name", email: "Email address", password: "Password", continueLogin: "Log in", continueRegister: "Create account", noAccount: "New to Bidly?", haveAccount: "Already have an account?", close: "Close",
@@ -115,7 +115,7 @@ const copy = {
     intro: "වාහන, ඉලෙක්ට්‍රොනික භාණ්ඩ, ගෘහ උපකරණ, ජීවන රටා භාණ්ඩ සහ ඉඩම් එකම විශ්වාසදායක වෙළඳපොළකින් සොයාගන්න. සොයන්න, ලංසු තබන්න, හිමිකරගන්න.",
     current: "වත්මන් ලංසුව", bids: "ලංසු", ends: "අවසන් වීමට", activity: "මෑත ක්‍රියාකාරකම්", sold: "විකුණන ලදී",
     closes: "සජීවී වෙන්දේසිය", featured: "විශේෂ වෙන්දේසි", view: "සියලුම වෙන්දේසි බලන්න", bidNow: "දැන් ලංසු තබන්න",
-    language: "English", getStarted: "ආරම්භ කරන්න", ctaTitle: "ඔබේ ලංසුව ඉදිරිපත් කිරීමට සූදානම්ද?", ctaDescription: "සජීවී වෙන්දේසි ගවේෂණය කර ඔබ කැමති භාණ්ඩ දිනාගන්න.", ctaAction: "වෙන්දේසි සොයන්න", footerCtaTitle: "ඔබේ මීළඟ අවස්ථාව සොයාගන්න", footerCtaAction: "වෙන්දේසි ගවේෂණය කරන්න", footerDescription: "ඔබට වැදගත් දේ සොයාගැනීමට, ලංසු තැබීමට සහ හිමිකරගැනීමට විශ්වාසදායක වෙළඳපොළක්.", marketplace: "වෙළඳපොළ",
+    language: "English", getStarted: "ආරම්භ කරන්න", toWorkspace: "Workspace වෙත", ctaTitle: "ඔබේ ලංසුව ඉදිරිපත් කිරීමට සූදානම්ද?", ctaDescription: "සජීවී වෙන්දේසි ගවේෂණය කර ඔබ කැමති භාණ්ඩ දිනාගන්න.", ctaAction: "වෙන්දේසි සොයන්න", footerCtaTitle: "ඔබේ මීළඟ අවස්ථාව සොයාගන්න", footerCtaAction: "වෙන්දේසි ගවේෂණය කරන්න", footerDescription: "ඔබට වැදගත් දේ සොයාගැනීමට, ලංසු තැබීමට සහ හිමිකරගැනීමට විශ්වාසදායක වෙළඳපොළක්.", marketplace: "වෙළඳපොළ",
     company: "සමාගම", support: "සහාය", categories: "කාණ්ඩ", about: "අප ගැන", contact: "අප හා සම්බන්ධ වන්න", help: "උදවු මධ්‍යස්ථානය",
     vehicles: "වාහන", electronics: "ඉලෙක්ට්‍රොනික", household: "ගෘහ භාණ්ඩ", lifestyle: "ජීවන රටාව", land: "ඉඩම්", rights: "සියලුම හිමිකම් ඇවිරිණි.",
     login: "ඇතුළු වන්න", register: "ලියාපදිංචි වන්න", welcomeBack: "නැවත සාදරයෙන් පිළිගනිමු", createAccount: "ඔබේ ගිණුම සාදන්න", name: "සම්පූර්ණ නම", email: "විද්‍යුත් තැපෑල", password: "මුරපදය", continueLogin: "ඇතුළු වන්න", continueRegister: "ගිණුම සාදන්න", noAccount: "Bidly වෙත අලුත්ද?", haveAccount: "දැනටමත් ගිණුමක් තිබේද?", close: "වසන්න",
@@ -160,6 +160,8 @@ export default function HomePage() {
 
   useEffect(() => {
     setSession(getSession());
+    const syncSession = () => setSession(getSession());
+    window.addEventListener("bidly-session-updated", syncSession);
     const saved = window.localStorage.getItem("bidly-language");
     if (saved === "en" || saved === "si") setLanguage(saved);
     if (window.localStorage.getItem("bidly-pending-bid-url")) setAuthMode("login");
@@ -168,7 +170,10 @@ export default function HomePage() {
       setActiveHeroImage((current) => (current + 1) % heroImages.length);
     }, 5000);
 
-    return () => window.clearInterval(intervalId);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("bidly-session-updated", syncSession);
+    };
   }, []);
 
   useEffect(() => {
@@ -244,6 +249,14 @@ export default function HomePage() {
     setAuthSubmitting(true);
     const form = new FormData(event.currentTarget);
     const payload = Object.fromEntries(form.entries());
+    const fullName = String(payload.fullName ?? "").trim();
+    const [firstName = "", ...lastNameParts] = fullName.split(/\s+/);
+    const lastName = lastNameParts.join(" ");
+    if (authMode === "register" && (!firstName || !lastName)) {
+      setAuthError("Enter your first and last name.");
+      setAuthSubmitting(false);
+      return;
+    }
 
     try {
       const session = await apiRequest<Session>(`/auth/${authMode === "register" ? "register" : "login"}`, {
@@ -253,8 +266,8 @@ export default function HomePage() {
             ? {
                 email: payload.email,
                 password: payload.password,
-                firstName: payload.firstName,
-                lastName: payload.lastName,
+                firstName,
+                lastName,
               }
             : { email: payload.email, password: payload.password },
         ),
@@ -309,10 +322,17 @@ export default function HomePage() {
           <div className="auction-headline">
             <p className="auction-kicker">{t.kicker}</p>
             <h1>{t.title}</h1>
-            <button className="auction-hero-cta" type="button" onClick={() => { setAuthError(""); setAuthMode("register"); }}>
-              {t.getStarted}
-              <ArrowIcon />
-            </button>
+            {session ? (
+              <a className="auction-hero-cta" href="/dashboard">
+                {t.toWorkspace}
+                <ArrowIcon />
+              </a>
+            ) : (
+              <button className="auction-hero-cta" type="button" onClick={() => { setAuthError(""); setAuthMode("register"); }}>
+                {t.getStarted}
+                <ArrowIcon />
+              </button>
+            )}
           </div>
         </div>
         <div className="auction-skyline" aria-hidden="true"><span>▥</span><span>▦</span><span>▥</span><span>▦</span><span>▥</span></div>
@@ -544,19 +564,25 @@ export default function HomePage() {
             <div className="auth-tabs"><button className={authMode === "login" ? "active" : ""} type="button" onClick={() => { setAuthError(""); setAuthMode("login"); }}>{t.login}</button><button className={authMode === "register" ? "active" : ""} type="button" onClick={() => { setAuthError(""); setAuthMode("register"); }}>{t.register}</button></div>
             <p className="auction-kicker">{authMode === "login" ? t.login : t.register}</p>
             <h2 id="auth-title">{authMode === "login" ? t.welcomeBack : t.createAccount}</h2>
-            <form onSubmit={submitAuth}>
+            <p className="auth-card-description">
+              {authMode === "login"
+                ? "Access your bids, active listings, and auction orders."
+                : "Start bidding on live auctions or list an item for sale."}
+            </p>
+            <form onSubmit={submitAuth} className="auth-card-form">
               {authMode === "register" && (
-                <>
-                  <label>First name<input type="text" name="firstName" autoComplete="given-name" required /></label>
-                  <label>Last name<input type="text" name="lastName" autoComplete="family-name" required /></label>
-                </>
+                <label>Full name<input type="text" name="fullName" autoComplete="name" placeholder="Your first and last name" required /></label>
               )}
-              <label>{t.email}<input type="email" name="email" autoComplete="email" required /></label>
-              <label>{t.password}<input type="password" name="password" autoComplete={authMode === "login" ? "current-password" : "new-password"} minLength={authMode === "register" ? 8 : undefined} required /></label>
+              <label>{t.email}<input type="email" name="email" autoComplete="email" placeholder="you@domain.com" required /></label>
+              <label>{t.password}<input type="password" name="password" autoComplete={authMode === "login" ? "current-password" : "new-password"} minLength={authMode === "register" ? 8 : undefined} placeholder={authMode === "register" ? "At least 8 characters" : "Enter your password"} required /></label>
               {authError && <p className="auth-error" role="alert">{authError}</p>}
-              <button className="auth-submit" type="submit" disabled={authSubmitting}>{authSubmitting ? "Please wait..." : authMode === "login" ? t.continueLogin : t.continueRegister}</button>
+              <button className="auth-card-submit" type="submit" disabled={authSubmitting}>
+                <span>{authSubmitting ? "Please wait..." : authMode === "login" ? "Sign in" : "Create account"}</span>
+                <span className="auth-submit-arrow" aria-hidden="true">→</span>
+              </button>
             </form>
-            <p className="auth-switch">{authMode === "login" ? t.noAccount : t.haveAccount} <button type="button" onClick={() => { setAuthError(""); setAuthMode(authMode === "login" ? "register" : "login"); }}>{authMode === "login" ? t.register : t.login}</button></p>
+            <div className="auth-card-divider"><span>SECURE ACCOUNT ACCESS</span></div>
+            <p className="auth-card-switch">{authMode === "login" ? t.noAccount : t.haveAccount} <button type="button" onClick={() => { setAuthError(""); setAuthMode(authMode === "login" ? "register" : "login"); }}>{authMode === "login" ? "Create an account" : "Sign in"}</button></p>
           </section>
         </div>
       )}

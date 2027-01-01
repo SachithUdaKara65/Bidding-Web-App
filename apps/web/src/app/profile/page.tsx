@@ -2,8 +2,9 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { BidlyFooter, BidlyHeader } from "@/components/bidly-chrome";
 import {
+  apiRequest,
+  logoutSession,
   changePassword,
   getCurrentProfile,
   getProfileSummary,
@@ -11,9 +12,11 @@ import {
   updateProfile,
   updateSessionUser,
   type Session,
+  type Bid,
   type User,
   type UserProfileSummary,
 } from "@/lib/api";
+import { formatLkr } from "@/lib/currency";
 
 type ProfileTab = "profile" | "settings";
 
@@ -58,6 +61,7 @@ export default function ProfilePage() {
   const [tab, setTab] = useState<ProfileTab>("profile");
   const [profile, setProfile] = useState<User | null>(null);
   const [summary, setSummary] = useState<UserProfileSummary | null>(null);
+  const [recentBids, setRecentBids] = useState<Bid[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -99,12 +103,17 @@ export default function ProfilePage() {
     setLoading(true);
     setError("");
 
-    Promise.all([getCurrentProfile(), getProfileSummary()])
-      .then(([userData, summaryData]) => {
+    Promise.all([
+      getCurrentProfile(),
+      getProfileSummary(),
+      apiRequest<Bid[]>("/bids/my"),
+    ])
+      .then(([userData, summaryData, bids]) => {
         if (cancelled) return;
         setProfile(userData);
         setForm(toFormState(userData));
         setSummary(summaryData);
+        setRecentBids(bids);
         updateSessionUser(userData);
       })
       .catch((err) => {
@@ -235,150 +244,181 @@ export default function ProfilePage() {
   const fullName = displayUser
     ? `${displayUser.firstName ?? ""} ${displayUser.lastName ?? ""}`.trim() || displayUser.email
     : "";
+  const memberLocation = [displayUser?.city, displayUser?.country].filter(Boolean).join(", ");
+  const latestBids = [...recentBids]
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 3);
+
+  async function handleSignOut() {
+    await logoutSession();
+    setSession(null);
+    window.location.assign("/");
+  }
 
   return (
-    <main className="auction-page min-h-screen">
-      <BidlyHeader
-        kicker="ACCOUNT"
-        title={tab === "settings" ? "Account Settings" : "My Profile"}
-        subtitle="Manage your personal information, contact details, and account security."
-        ctaLabel="Workspace"
-        ctaHref="/dashboard"
-      />
+    <main className="min-h-screen bg-[#0c120f] text-[#f3f5f2]">
+      <nav className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-5 pt-5 sm:px-8" aria-label="Main navigation">
+        <div className="flex items-center gap-8 rounded-full border border-white/10 bg-[#121b16] px-5 py-3">
+          <Link className="text-lg font-black tracking-tight text-white" href="/">Bidly</Link>
+          <div className="hidden items-center gap-6 text-xs font-semibold text-[#aeb9b1] sm:flex">
+            <Link className="transition hover:text-white" href="/auctions">Auctions</Link>
+            <Link className="transition hover:text-white" href="/dashboard">Workspace</Link>
+          </div>
+        </div>
+        {session && (
+          <div className="flex items-center gap-3 rounded-full border border-white/10 bg-[#121b16] px-3 py-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#3158c9] text-xs font-bold text-white" aria-hidden="true">
+              {initial}
+            </span>
+            <span className="hidden text-xs font-semibold text-white sm:inline">{displayUser?.firstName}</span>
+            <button type="button" onClick={() => void handleSignOut()} className="px-2 text-xs font-semibold text-[#c2cbc5] transition hover:text-white">
+              Sign out
+            </button>
+            <Link href="/dashboard" className="rounded-full bg-white px-4 py-2 text-xs font-bold text-[#162019] transition hover:bg-[#e6ebe7]">
+              Sell an item
+            </Link>
+          </div>
+        )}
+      </nav>
 
-      <section className="container py-10">
+      <section className="mx-auto max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
         {!ready ? (
-          <div className="rounded-2xl border border-[#dce1d7] bg-white p-8 text-sm text-[#52605a]">
+          <div className="rounded-2xl border border-white/10 bg-[#141e19] p-8 text-sm text-[#c2cbc5]">
             Loading account...
           </div>
         ) : !session ? (
-          <div className="rounded-2xl border border-[#dce1d7] bg-white p-8 text-center">
-            <h2 className="text-xl font-bold text-[#172620]">Sign in to view your profile</h2>
-            <p className="mt-2 text-sm text-[#5e6b65]">
+          <div className="rounded-3xl border border-white/10 bg-[#141e19] p-8 text-center">
+            <h2 className="text-xl font-bold text-white">Sign in to view your profile</h2>
+            <p className="mt-2 text-sm text-[#aeb9b1]">
               You need an active Bidly session to manage your profile details and account settings.
             </p>
             <Link
               href="/dashboard"
-              className="mt-6 inline-flex items-center rounded-full bg-[#18352b] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#285242]"
+              className="mt-6 inline-flex items-center rounded-full bg-white px-6 py-3 text-sm font-bold text-[#162019] transition hover:bg-[#e6ebe7]"
             >
               Go to sign in
             </Link>
           </div>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-            {/* Left Summary Card */}
-            <aside className="rounded-2xl border border-[#24362e] bg-[#141e19] p-6 text-[#f3f1ec] shadow-lg self-start">
-              <div className="flex items-center gap-4">
-                <div
-                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#4e73df] text-2xl font-extrabold text-white"
-                  aria-hidden="true"
-                >
+          <>
+            <section className="rounded-3xl border border-white/10 bg-[#141e19] p-6 sm:p-8">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#3158c9] text-3xl font-bold text-white" aria-hidden="true">
                   {initial}
                 </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h2 className="truncate text-lg font-bold text-white">{fullName}</h2>
-                    <span
-                      className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                        displayUser?.status === "ACTIVE" ? "bg-[#22c55e]" : "bg-slate-500"
-                      }`}
-                      title={`Status: ${displayUser?.status ?? "ACTIVE"}`}
-                    />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">{fullName}</h1>
+                    {displayUser?.status === "ACTIVE" && (
+                      <span className="rounded-full bg-[#253b30] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#95d5ae]">
+                        <span className="mr-1.5">●</span>Active account
+                      </span>
+                    )}
                   </div>
-                  <p className="truncate text-xs text-[#9aa7a0]">{displayUser?.email}</p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#b7d94c]">
-                      {displayUser?.role}
-                    </span>
-                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#d6dfd9]">
-                      {displayUser?.status}
-                    </span>
+                  <p className="mt-2 text-xs text-[#aeb9b1]">
+                    {displayUser?.email}
+                    <span className="mx-2">·</span>
+                    Member since {formatDate(profile?.createdAt)}
+                    {memberLocation && <><span className="mx-2">·</span>{memberLocation}</>}
+                  </p>
+                  {displayUser?.bio && <p className="mt-3 max-w-2xl text-sm text-[#c2cbc5]">{displayUser.bio}</p>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    switchTab("profile");
+                    startEditing();
+                  }}
+                  className="shrink-0 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-white/10"
+                >
+                  Edit profile
+                </button>
+              </div>
+            </section>
+
+            <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Profile statistics">
+              {[
+                { label: "Listed items", value: summary?.listedCount ?? "—" },
+                { label: "Live bids placed", value: summary?.bidsCount ?? "—" },
+                { label: "Active bids", value: summary?.activeBidsCount ?? "—" },
+                { label: "Seller rating", value: summary?.rating != null ? summary.rating.toFixed(1) : "New", accent: true },
+              ].map((stat) => (
+                <div key={stat.label} className="rounded-2xl border border-white/10 bg-[#141e19] p-4 sm:p-5">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#9ba79f]">{stat.label}</p>
+                  <p className={`mt-2 text-3xl font-extrabold ${stat.accent ? "text-[#e7a12d]" : "text-white"}`}>{stat.value}</p>
+                </div>
+              ))}
+            </section>
+
+            <section className="mt-6 grid gap-5 lg:grid-cols-[1.35fr_1fr]">
+              <div className="rounded-3xl border border-white/10 bg-[#141e19] p-5 sm:p-6">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <h2 className="text-lg font-bold text-white">Recent bids</h2>
+                  <Link href="/dashboard?tab=bids" className="text-xs font-semibold text-[#e7a12d] hover:text-[#ffc15b]">
+                    Browse all →
+                  </Link>
+                </div>
+                <div className="space-y-3">
+                  {latestBids.length > 0 ? latestBids.map((bid) => (
+                    <Link
+                      key={bid.id}
+                      href={`/auctions/${bid.itemId}`}
+                      className="flex items-center gap-3 rounded-2xl border border-white/[0.06] bg-[#1a2921] p-3 transition hover:border-white/15"
+                    >
+                      {bid.item?.images?.[0] ? (
+                        <img src={bid.item.images[0].thumbnailUrl ?? bid.item.images[0].imageUrl} alt="" className="h-12 w-14 rounded-lg bg-[#28362e] object-cover" />
+                      ) : (
+                        <span className="flex h-12 w-14 shrink-0 items-center justify-center rounded-lg bg-[#293831] text-[10px] text-[#aeb9b1]">Item</span>
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-bold text-white">{bid.item?.title ?? "Auction item"}</span>
+                        <span className="mt-1 block text-[10px] text-[#9ba79f]">
+                          Bid: {formatLkr(bid.amount)} · {bid.item?.status === "ACTIVE" ? "Live auction" : bid.item?.status ?? "Status unavailable"}
+                        </span>
+                      </span>
+                      <span className="text-xs font-bold text-[#e7a12d]">View →</span>
+                    </Link>
+                  )) : (
+                    <p className="rounded-2xl border border-white/[0.06] bg-[#1a2921] p-5 text-sm text-[#aeb9b1]">
+                      No bids yet. Explore live auctions to place your first bid.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-3xl border border-white/10 bg-[#141e19] p-5 sm:p-6">
+                <h2 className="mb-4 text-lg font-bold text-white">Trust &amp; account</h2>
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between rounded-2xl border border-white/[0.06] bg-[#1a2921] p-4">
+                    <div>
+                      <p className="text-xs font-bold text-white">Account status</p>
+                      <p className="mt-1 text-[10px] text-[#aeb9b1]">{displayUser?.status ?? "Unknown"}</p>
+                    </div>
+                    <span className="text-[10px] font-bold uppercase text-[#95d5ae]">{displayUser?.status === "ACTIVE" ? "Active" : "Review"}</span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-2xl border border-white/[0.06] bg-[#1a2921] p-4">
+                    <div>
+                      <p className="text-xs font-bold text-white">Payout &amp; escrow</p>
+                      <p className="mt-1 text-[10px] text-[#aeb9b1]">Manage auction orders and payments</p>
+                    </div>
+                    <span className="text-[10px] font-bold uppercase text-[#c2cbc5]">Orders</span>
                   </div>
                 </div>
-              </div>
-
-              <div className="mt-6 grid grid-cols-2 gap-2.5 rounded-xl border border-white/10 bg-[#0b110e] p-3">
-                <div className="rounded-lg bg-white/[0.03] p-2.5 text-center">
-                  <strong className="block text-lg font-extrabold text-white">
-                    {summary?.listedCount ?? "—"}
-                  </strong>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#9aa7a0]">
-                    Listed
-                  </span>
-                </div>
-                <div className="rounded-lg bg-white/[0.03] p-2.5 text-center">
-                  <strong className="block text-lg font-extrabold text-[#f59e0b]">
-                    {summary?.bidsCount ?? "—"}
-                  </strong>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#9aa7a0]">
-                    Bids
-                  </span>
-                </div>
-                <div className="rounded-lg bg-white/[0.03] p-2.5 text-center">
-                  <strong className="block text-lg font-extrabold text-white">
-                    {summary?.wonCount ?? "—"}
-                  </strong>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#9aa7a0]">
-                    Won
-                  </span>
-                </div>
-                <div className="rounded-lg bg-white/[0.03] p-2.5 text-center">
-                  <strong className="block text-lg font-extrabold text-white">
-                    {summary?.soldCount ?? "—"}
-                  </strong>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#9aa7a0]">
-                    Sold
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-xs text-[#b7c4bc]">
-                <div className="flex items-center justify-between">
-                  <span className="text-[#8e9c94]">Member since</span>
-                  <span className="font-semibold text-white">
-                    {formatDate(profile?.createdAt)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[#8e9c94]">Rating</span>
-                  <span className="font-semibold text-white">
-                    {summary?.rating != null ? `${summary.rating.toFixed(1)} ★` : "New"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-5 grid gap-2 border-t border-white/10 pt-4 text-xs font-semibold">
-                <Link
-                  href="/dashboard"
-                  className="rounded-lg bg-white/5 px-3 py-2 text-[#e6ece8] transition hover:bg-white/10"
-                >
-                  Open Workspace →
-                </Link>
-                <Link
-                  href="/dashboard?tab=bids"
-                  className="rounded-lg bg-white/5 px-3 py-2 text-[#e6ece8] transition hover:bg-white/10"
-                >
-                  My bids →
-                </Link>
-                <Link
-                  href="/dashboard?tab=orders"
-                  className="rounded-lg bg-white/5 px-3 py-2 text-[#e6ece8] transition hover:bg-white/10"
-                >
-                  Payout &amp; escrow →
+                <Link href="/dashboard?tab=orders" className="mt-3 flex items-center justify-center rounded-full border border-white/15 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-[#d5ddd7] transition hover:bg-white/[0.08]">
+                  Manage payout &amp; security
                 </Link>
               </div>
-            </aside>
+            </section>
 
-            {/* Right Main Panel */}
-            <div className="space-y-5">
+            <div className="mt-8 space-y-5">
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => switchTab("profile")}
                   className={`rounded-full px-5 py-2.5 text-sm font-bold transition ${
                     tab === "profile"
-                      ? "bg-[#18352b] text-white"
-                      : "border border-[#d5ddd3] bg-white text-[#42534a] hover:bg-[#edf1eb]"
+                      ? "bg-white text-[#162019]"
+                      : "border border-white/15 bg-[#141e19] text-[#c2cbc5] hover:bg-white/10"
                   }`}
                 >
                   Profile Details
@@ -388,8 +428,8 @@ export default function ProfilePage() {
                   onClick={() => switchTab("settings")}
                   className={`rounded-full px-5 py-2.5 text-sm font-bold transition ${
                     tab === "settings"
-                      ? "bg-[#18352b] text-white"
-                      : "border border-[#d5ddd3] bg-white text-[#42534a] hover:bg-[#edf1eb]"
+                      ? "bg-white text-[#162019]"
+                      : "border border-white/15 bg-[#141e19] text-[#c2cbc5] hover:bg-white/10"
                   }`}
                 >
                   Account Settings
@@ -767,11 +807,9 @@ export default function ProfilePage() {
                 </div>
               )}
             </div>
-          </div>
+          </>
         )}
       </section>
-
-      <BidlyFooter />
     </main>
   );
 }

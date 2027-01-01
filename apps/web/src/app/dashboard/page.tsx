@@ -20,6 +20,7 @@ import {
   type OrderStatus,
   type Session,
 } from "@/lib/api";
+import { formatLkr } from "@/lib/currency";
 
 function getOrderStatusBadge(status: OrderStatus): {
   label: string;
@@ -77,8 +78,8 @@ export default function DashboardPage() {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<ItemCategory>("ELECTRONICS");
   const [condition, setCondition] = useState<ItemCondition>("USED");
-  const [startingPrice, setStartingPrice] = useState("100");
-  const [minBidIncrement, setMinBidIncrement] = useState("10");
+  const [startingPrice, setStartingPrice] = useState("33000");
+  const [minBidIncrement, setMinBidIncrement] = useState("3300");
   const [buyNowPrice, setBuyNowPrice] = useState("");
   const [durationHours, setDurationHours] = useState("24");
   const [uploadedImages, setUploadedImages] = useState<UploadedImageItem[]>([]);
@@ -166,12 +167,17 @@ export default function DashboardPage() {
   async function handleAuth(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setAuthError("");
-    setAuthBusy(true);
     const form = new FormData(e.currentTarget);
     const email = String(form.get("email") || "");
     const password = String(form.get("password") || "");
-    const firstName = String(form.get("firstName") || "");
-    const lastName = String(form.get("lastName") || "");
+    const fullName = String(form.get("fullName") || "").trim();
+    const [firstName = "", ...lastNameParts] = fullName.split(/\s+/);
+    const lastName = lastNameParts.join(" ");
+    if (authMode === "register" && (!firstName || !lastName)) {
+      setAuthError("Enter your first and last name.");
+      return;
+    }
+    setAuthBusy(true);
 
     try {
       const res = await apiRequest<Session>(
@@ -212,7 +218,7 @@ export default function DashboardPage() {
         setStartingPrice(String(res.suggestedStartingPrice));
       }
       const rangeText = res.priceRange
-        ? ` · Comparable range: $${res.priceRange.min.toLocaleString()}–$${res.priceRange.max.toLocaleString()}`
+        ? ` · Comparable range: ${formatLkr(res.priceRange.min)}–${formatLkr(res.priceRange.max)}`
         : "";
       setAssistHint(
         `AI suggested ${res.suggestedCategory} (${res.confidence}% match)${rangeText}`
@@ -241,7 +247,7 @@ export default function DashboardPage() {
           category,
           condition,
           startingPrice: Number(startingPrice),
-          minBidIncrement: Number(minBidIncrement || 1),
+          minBidIncrement: Number(minBidIncrement || 330),
           buyNowPrice: buyNowPrice ? Number(buyNowPrice) : null,
           endsAt,
           imageKeys: uploadedImages.map((img) => img.fileKey),
@@ -308,59 +314,47 @@ export default function DashboardPage() {
 
   if (!session) {
     return (
-      <main className="auction-page min-h-screen">
-        <BidlyHeader
-          kicker="BIDLY WORKSPACE"
-          title="Sell goods & bid live."
-          subtitle="One account lets you list items for auction and place real-time bids."
-        />
+      <main className="auth-page">
+        <header className="auth-page-header">
+          <Link className="auth-brand" href="/">Bidly</Link>
+          {authMode === "login" ? (
+            <Link className="auth-header-link" href="/auctions">← <span>Browse auctions</span></Link>
+          ) : (
+            <button
+              type="button"
+              className="auth-header-link"
+              onClick={() => {
+                setAuthError("");
+                setAuthMode("login");
+              }}
+            >
+              Sign in instead
+            </button>
+          )}
+        </header>
 
-        <section className="container flex justify-center py-14">
-          <section className="auth-modal" aria-labelledby="dashboard-auth-title">
-            <div className="auth-tabs">
-              <button
-                className={authMode === "login" ? "active" : ""}
-                type="button"
-                onClick={() => {
-                  setAuthError("");
-                  setAuthMode("login");
-                }}
-              >
-                Log in
-              </button>
-              <button
-                className={authMode === "register" ? "active" : ""}
-                type="button"
-                onClick={() => {
-                  setAuthError("");
-                  setAuthMode("register");
-                }}
-              >
-                Register
-              </button>
-            </div>
+        <section className="auth-page-content">
+          <section className="auth-card" aria-labelledby="dashboard-auth-title">
+            <p className="auth-card-kicker">{authMode === "login" ? "WELCOME BACK" : "JOIN BIDLY"}</p>
+            <h1 id="dashboard-auth-title">
+              {authMode === "login" ? "Sign in to Bidly" : "Create your account"}
+            </h1>
+            <p className="auth-card-description">
+              {authMode === "login"
+                ? "Access your bids, active listings, and auction orders."
+                : "Start bidding on live auctions or list an item for sale."}
+            </p>
 
-            <p className="auction-kicker">{authMode === "login" ? "Log in" : "Register"}</p>
-            <h2 id="dashboard-auth-title">
-              {authMode === "login" ? "Welcome back" : "Create your account"}
-            </h2>
-
-            <form onSubmit={handleAuth}>
+            <form onSubmit={handleAuth} className="auth-card-form">
               {authMode === "register" && (
-                <>
-                  <label>
-                    First name
-                    <input type="text" name="firstName" autoComplete="given-name" required />
-                  </label>
-                  <label>
-                    Last name
-                    <input type="text" name="lastName" autoComplete="family-name" required />
-                  </label>
-                </>
+                <label>
+                  Full name
+                  <input type="text" name="fullName" autoComplete="name" placeholder="Your first and last name" required />
+                </label>
               )}
               <label>
                 Email address
-                <input type="email" name="email" autoComplete="email" required />
+                <input type="email" name="email" autoComplete="email" placeholder="you@domain.com" required />
               </label>
               <label>
                 Password
@@ -369,21 +363,20 @@ export default function DashboardPage() {
                   name="password"
                   autoComplete={authMode === "login" ? "current-password" : "new-password"}
                   minLength={authMode === "register" ? 8 : undefined}
+                  placeholder={authMode === "register" ? "At least 8 characters" : "Enter your password"}
                   required
                 />
               </label>
-              {authError && (
-                <p className="auth-error" role="alert">
-                  {authError}
-                </p>
-              )}
-              <button className="auth-submit" type="submit" disabled={authBusy}>
-                {authBusy ? "Please wait..." : authMode === "login" ? "Log in" : "Create account"}
+              {authError && <p className="auth-error" role="alert">{authError}</p>}
+              <button className="auth-card-submit" type="submit" disabled={authBusy}>
+                <span>{authBusy ? "Please wait..." : authMode === "login" ? "Sign in" : "Create account"}</span>
+                <span className="auth-submit-arrow" aria-hidden="true">→</span>
               </button>
             </form>
 
-            <p className="auth-switch">
-              {authMode === "login" ? "New to Bidly? " : "Already have an account? "}
+            <div className="auth-card-divider"><span>SECURE ACCOUNT ACCESS</span></div>
+            <p className="auth-card-switch">
+              {authMode === "login" ? "New to Bidly?" : "Already have an account?"}
               <button
                 type="button"
                 onClick={() => {
@@ -391,13 +384,12 @@ export default function DashboardPage() {
                   setAuthMode(authMode === "login" ? "register" : "login");
                 }}
               >
-                {authMode === "login" ? "Register" : "Log in"}
+                {authMode === "login" ? "Create an account" : "Sign in"}
               </button>
             </p>
           </section>
         </section>
-
-        <BidlyFooter />
+        <p className="auth-page-footer">Your account is protected with secure authentication.</p>
       </main>
     );
   }
@@ -449,7 +441,7 @@ export default function DashboardPage() {
             </article>
             <article>
               <span>Current auction value</span>
-              <strong>${activeLotValue.toLocaleString()}</strong>
+              <strong>{formatLkr(activeLotValue)}</strong>
             </article>
           </div>
         )}
@@ -472,7 +464,7 @@ export default function DashboardPage() {
                 tab === "selling"
                   ? tab === key
                     ? { background: "#2b3930", color: "#f4f4ef", border: "1px solid #39483e" }
-                    : { background: "#111512", color: "#aeb8b0", border: "1px solid #29312b" }
+                    : { background: "#fff", color: "#42604e", border: "1px solid #d5ded2" }
                   : tab === key
                     ? { background: "#18352b", color: "#b7d94c" }
                     : { background: "#fff", color: "#42604e", border: "1px solid #d5ded2" }
@@ -599,7 +591,7 @@ export default function DashboardPage() {
                       <div className="workspace-outgoing-copy">
                         <Link href={`/auctions/${bid.itemId}`}>{bid.item?.title || "Auction item"}</Link>
                         <span>
-                          Your bid: ${bid.amount.toLocaleString()} USD &middot; Closes in{" "}
+                          Your bid: {formatLkr(bid.amount)} &middot; Closes in{" "}
                           {bid.item?.endsAt ? formatTimeRemaining(bid.item.endsAt) : "—"}
                         </span>
                       </div>
@@ -679,7 +671,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <label>
-                      Starting price ($)
+                      Starting price (LKR)
                       <input
                         type="number"
                         min="1"
@@ -690,7 +682,7 @@ export default function DashboardPage() {
                       />
                     </label>
                     <label>
-                      Min increment ($)
+                      Min increment (LKR)
                       <input
                         type="number"
                         min="1"
@@ -776,7 +768,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="text-right">
                       <div className="text-lg font-extrabold" style={{ color: "#18352b" }}>
-                        ${bid.amount.toLocaleString()}
+                        {formatLkr(bid.amount)}
                       </div>
                       <span
                         className="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold"
@@ -830,7 +822,7 @@ export default function DashboardPage() {
                             {o.item?.title || o.itemId}
                           </Link>
                           <div className="mt-1 text-sm font-bold" style={{ color: "#648139" }}>
-                            Final price: ${o.finalPrice.toLocaleString()}
+                            Final price: {formatLkr(o.finalPrice)}
                           </div>
                           <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
                             Seller: {o.seller?.firstName} {o.seller?.lastName}
@@ -945,7 +937,7 @@ export default function DashboardPage() {
                             {o.item?.title || o.itemId}
                           </Link>
                           <div className="mt-1 text-sm font-bold" style={{ color: "#648139" }}>
-                            Sold for: ${o.finalPrice.toLocaleString()}
+                            Sold for: {formatLkr(o.finalPrice)}
                           </div>
                           <div className="mt-1 text-xs" style={{ color: "#5e6b65" }}>
                             Buyer: {o.buyer?.firstName} {o.buyer?.lastName}

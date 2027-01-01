@@ -335,8 +335,8 @@ em { color: #7d9e2d; font-family: Georgia, serif; font-weight: 400; }
 .auction-logo, .auction-utility-links .auction-utility-brand { font-family: "Segoe UI", system-ui, sans-serif; font-weight: 900; letter-spacing: -0.04em; }
 
 .workspace-dashboard {
-  background: #0b0d0b;
-  color: #f3f5f2;
+  background: #f3f1ec;
+  color: #172620;
   margin: 0;
   padding: 34px max(24px, calc((100vw - 958px) / 2)) 56px;
   width: 100%;
@@ -348,54 +348,54 @@ em { color: #7d9e2d; font-family: Georgia, serif; font-weight: 400; }
 }
 .workspace-heading { align-items: end; display: flex; justify-content: space-between; margin-bottom: 27px; }
 .workspace-kicker { color: #c58b3e; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; margin: 0 0 7px; }
-.workspace-heading h2 { color: #f3f5f2; font-size: clamp(36px, 5vw, 48px); letter-spacing: -.055em; line-height: 1; margin: 0; }
+.workspace-heading h2 { color: #172620; font-size: clamp(36px, 5vw, 48px); letter-spacing: -.055em; line-height: 1; margin: 0; }
 .workspace-heading-actions { align-items: center; display: flex; gap: 10px; }
 .workspace-export, .workspace-new-listing { align-items: center; border-radius: 999px; cursor: pointer; display: inline-flex; font: inherit; font-size: 11px; font-weight: 700; gap: 9px; justify-content: center; white-space: nowrap; }
-.workspace-export { background: #111512; border: 1px solid #303a32; color: #f1f3ef; padding: 10px 15px; }
+.workspace-export { background: #fff; border: 1px solid #dce1d7; color: #172620; padding: 10px 15px; }
 .workspace-export span { font-size: 16px; }
 .workspace-new-listing { background: #f5f5f1; border: 1px solid #f5f5f1; color: #121512; padding: 7px 8px 7px 15px; }
 .workspace-new-listing span { align-items: center; background: #080a08; border-radius: 50%; color: #fff; display: inline-flex; font-size: 18px; height: 25px; justify-content: center; line-height: 1; width: 25px; }
 .workspace-export:hover, .workspace-new-listing:hover, .workspace-lot-actions a:hover, .workspace-update-bid:hover { filter: brightness(1.13); }
 .workspace-stats { display: grid; gap: 13px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 27px; }
-.workspace-stats article { background: #18201a; border: 1px solid #2a342c; border-radius: 15px; min-height: 101px; padding: 17px 18px 13px; }
-.workspace-stats article span { color: #a7b3aa; display: block; font-size: 9px; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
-.workspace-stats article strong { color: #f1f3ef; display: block; font-size: clamp(29px, 4vw, 42px); letter-spacing: -.045em; line-height: 1; }
+.workspace-stats article { background: #fff; border: 1px solid #e1e6df; border-radius: 15px; min-height: 101px; padding: 17px 18px 13px; }
+.workspace-stats article span { color: #75827b; display: block; font-size: 9px; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
+.workspace-stats article strong { color: #172620; display: block; font-size: clamp(29px, 4vw, 42px); letter-spacing: -.045em; line-height: 1; }
 .workspace-stats article:last-child strong { color: #c58b3e; }
 .workspace-primary-tabs { margin-bottom: 20px; }
-.workspace-listings-panel, .workspace-outgoing-panel { background: #172019; border: 1px solid #2b352d; border-radius: 21px; overflow: hidden; }
-.workspace-panel-heading, .workspace-outgoing-heading { align-items: center; border-bottom: 1px solid #2b352d; display: flex; justify-content: space-between; min-height: 64px; padding: 14px 20px; }
-.workspace-panel-heading h3, .workspace-outgoing-heading h3 { align-items: center; color: #f2f4f0; display: flex; font-size: 20px; gap: 10px; letter-spacing: -.04em; margin: 0; }
-.workspace-panel-heading h3 > span { align-items: center; background: #354139; border-radius: 999px; color: #dce5dd; display: inline-flex; font-size: 10px; height: 20px; justify-content: center; min-width: 22px; padding: 0 6px; }
-.workspace-filter { align-items: center; background: #202a23; border-radius: 999px; display: flex; gap: 3px; padding: 3px; }
-.workspace-filter button { background: transparent; border: 0; border-radius: 999px; color: #b7c1b9; cursor: pointer; font: inherit; font-size: 10px; font-weight: 700; padding: 8px 12px; }
+.workspace-listings-panel, .workspace-outgoing-panel { background: #fff; border: 1px solid #e1e6df; border-radius: 21px; overflow: hidden; }
+.workspace-panel-heading, .workspace-outgoing-heading { align-items: center; border-bottom: 1px solid #e6eae4; display: flex; justify-content: space-between; min-height: 64px; padding: 14px 20px; }
+.workspace-panel-heading h3, .workspace-outgoing-heading h3 { align-items: center; color: #172620; display: flex; font-size: 20px; gap: 10px; letter-spacing: -.04em; margin: 0; }
+.workspace-panel-heading h3 > span { align-items: center; background: #e8eee8; border-radius: 999px; color: #42534a; display: inline-flex; font-size: 10px; height: 20px; justify-content: center; min-width: 22px; padding: 0 6px; }
+.workspace-filter { align-items: center; background: #f1f4ef; border-radius: 999px; display: flex; gap: 3px; padding: 3px; }
+.workspace-filter button { background: transparent; border: 0; border-radius: 999px; color: #59665f; cursor: pointer; font: inherit; font-size: 10px; font-weight: 700; padding: 8px 12px; }
 .workspace-filter button.selected { background: #39453d; color: #f3f5f2; }
-.workspace-table-head { align-items: center; border-bottom: 1px solid #2b352d; color: #a7b3aa; display: grid; font-size: 9px; font-weight: 800; grid-template-columns: minmax(0, 2fr) minmax(100px, .8fr) minmax(90px, .6fr) minmax(90px, .65fr) minmax(90px, .7fr); letter-spacing: .8px; padding: 16px 19px; text-transform: uppercase; }
+.workspace-table-head { align-items: center; border-bottom: 1px solid #e6eae4; color: #75827b; display: grid; font-size: 9px; font-weight: 800; grid-template-columns: minmax(0, 2fr) minmax(100px, .8fr) minmax(90px, .6fr) minmax(90px, .65fr) minmax(90px, .7fr); letter-spacing: .8px; padding: 16px 19px; text-transform: uppercase; }
 .workspace-table-head span:not(:first-child) { text-align: center; }
-.workspace-listing-row { align-items: center; border-bottom: 1px solid #2b352d; display: grid; gap: 10px; grid-template-columns: minmax(0, 2fr) minmax(100px, .8fr) minmax(90px, .6fr) minmax(90px, .65fr) minmax(90px, .7fr); min-height: 66px; padding: 12px 19px; }
+.workspace-listing-row { align-items: center; border-bottom: 1px solid #e6eae4; display: grid; gap: 10px; grid-template-columns: minmax(0, 2fr) minmax(100px, .8fr) minmax(90px, .6fr) minmax(90px, .65fr) minmax(90px, .7fr); min-height: 66px; padding: 12px 19px; }
 .workspace-listing-row:last-child { border-bottom: 0; }
 .workspace-lot { align-items: center; display: flex; gap: 13px; min-width: 0; }
-.workspace-lot > img, .workspace-outgoing-row > img, .workspace-lot-placeholder { background: #28332b; border-radius: 8px; flex: 0 0 auto; height: 46px; object-fit: cover; width: 55px; }
+.workspace-lot > img, .workspace-outgoing-row > img, .workspace-lot-placeholder { background: #e9eee2; border-radius: 8px; flex: 0 0 auto; height: 46px; object-fit: cover; width: 55px; }
 .workspace-lot-placeholder { align-items: center; color: #c58b3e; display: inline-flex; font-size: 20px; font-weight: 800; justify-content: center; }
 .workspace-lot > div, .workspace-outgoing-copy { display: grid; gap: 4px; min-width: 0; }
-.workspace-lot-title, .workspace-outgoing-copy > a { color: #f3f5f2; font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.workspace-lot-meta { color: #aeb8b0; font-family: "Courier New", monospace; font-size: 9px; letter-spacing: .3px; text-transform: uppercase; }
-.workspace-reserve { align-items: center; background: #34443a; border-radius: 999px; color: #e2e8e2; display: flex; font-size: 9px; font-weight: 700; gap: 6px; justify-self: center; padding: 6px 10px; white-space: nowrap; }
+.workspace-lot-title, .workspace-outgoing-copy > a { color: #172620; font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-lot-meta { color: #75827b; font-family: "Courier New", monospace; font-size: 9px; letter-spacing: .3px; text-transform: uppercase; }
+.workspace-reserve { align-items: center; background: #e8eee8; border-radius: 999px; color: #42534a; display: flex; font-size: 9px; font-weight: 700; gap: 6px; justify-self: center; padding: 6px 10px; white-space: nowrap; }
 .workspace-status-dot { background: #559b6e; border-radius: 50%; display: inline-block; flex: 0 0 auto; height: 7px; width: 7px; }
 .workspace-bid-count { color: #c58b3e; font-size: 12px; justify-self: center; white-space: nowrap; }
-.workspace-closes { color: #e2e8e2; font-family: "Courier New", monospace; font-size: 10px; justify-self: center; white-space: nowrap; }
+.workspace-closes { color: #42534a; font-family: "Courier New", monospace; font-size: 10px; justify-self: center; white-space: nowrap; }
 .workspace-lot-actions { align-items: center; display: flex; gap: 5px; justify-content: end; }
-.workspace-lot-actions a, .workspace-lot-actions button { background: #27322a; border: 1px solid #465248; border-radius: 999px; color: #f1f3ef; cursor: pointer; font: inherit; font-size: 9px; font-weight: 700; padding: 7px 10px; white-space: nowrap; }
+.workspace-lot-actions a, .workspace-lot-actions button { background: #fff; border: 1px solid #cfd8ce; border-radius: 999px; color: #42534a; cursor: pointer; font: inherit; font-size: 9px; font-weight: 700; padding: 7px 10px; white-space: nowrap; }
 .workspace-lot-actions button { background: transparent; border-color: #704b43; color: #e0aaa0; }
-.workspace-empty, .workspace-empty-bids { color: #aeb8b0; font-size: 12px; padding: 27px 20px; text-align: center; }
+.workspace-empty, .workspace-empty-bids { color: #5e6b65; font-size: 12px; padding: 27px 20px; text-align: center; }
 .workspace-outgoing-panel { margin-top: 24px; padding-bottom: 14px; }
 .workspace-outgoing-heading { border: 0; min-height: 59px; padding-bottom: 8px; }
 .workspace-outgoing-heading h3 { font-size: 19px; }
-.workspace-outgoing-heading > span { color: #aeb8b0; font-size: 10px; }
-.workspace-outgoing-row { align-items: center; background: #202a23; border: 1px solid #2d3930; border-radius: 14px; display: flex; gap: 14px; margin: 0 16px 8px; min-height: 76px; padding: 11px 13px; }
+.workspace-outgoing-heading > span { color: #75827b; font-size: 10px; }
+.workspace-outgoing-row { align-items: center; background: #f7f7f3; border: 1px solid #e1e6df; border-radius: 14px; display: flex; gap: 14px; margin: 0 16px 8px; min-height: 76px; padding: 11px 13px; }
 .workspace-outgoing-row > img, .workspace-outgoing-row > .workspace-lot-placeholder { height: 50px; width: 70px; }
 .workspace-outgoing-copy { flex: 1; }
-.workspace-outgoing-copy > span { color: #aeb8b0; font-family: "Courier New", monospace; font-size: 10px; }
-.workspace-live-badge { align-items: center; background: #34443a; border-radius: 999px; color: #e1e9e2; display: inline-flex; font-size: 9px; font-weight: 700; gap: 6px; padding: 7px 10px; white-space: nowrap; }
+.workspace-outgoing-copy > span { color: #75827b; font-family: "Courier New", monospace; font-size: 10px; }
+.workspace-live-badge { align-items: center; background: #e8eee8; border-radius: 999px; color: #42534a; display: inline-flex; font-size: 9px; font-weight: 700; gap: 6px; padding: 7px 10px; white-space: nowrap; }
 .workspace-update-bid { background: #c58b3e; border-radius: 999px; color: #18140d; font-size: 10px; font-weight: 800; padding: 8px 13px; white-space: nowrap; }
 .workspace-empty-bids { margin: 0 16px; padding: 16px; }
 .workspace-modal-backdrop { align-items: center; background: #000b; display: flex; inset: 0; justify-content: center; overflow-y: auto; padding: 24px; position: fixed; z-index: 20; }
@@ -803,5 +803,726 @@ em { color: #7d9e2d; font-family: Georgia, serif; font-weight: 400; }
     right: 16px;
     top: 56px;
     width: auto;
+  }
+}
+
+.auth-page {
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 18% 28%, rgba(35, 67, 45, .34), transparent 42%),
+    radial-gradient(ellipse at 84% 18%, rgba(51, 60, 49, .15), transparent 35%),
+    #0b0e0c;
+  color: #f3f5f2;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 24px clamp(20px, 4vw, 48px) 20px;
+}
+
+.auth-page-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.auth-brand {
+  color: #f3f5f2;
+  font-size: 19px;
+  font-weight: 850;
+  letter-spacing: -.06em;
+  text-decoration: none;
+}
+
+.auth-header-link {
+  border: 1px solid #2e3932;
+  border-radius: 999px;
+  color: #b7c1ba;
+  font-size: 11px;
+  font-weight: 650;
+  padding: 8px 13px;
+  text-decoration: none;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.auth-header-link:hover {
+  background: #17211a;
+  border-color: #526357;
+  color: #fff;
+}
+
+.auth-page-content {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  padding: 32px 0;
+  width: 100%;
+}
+
+.auth-card {
+  background: rgba(20, 30, 24, .96);
+  border: 1px solid #2a3a30;
+  border-radius: 20px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+  max-width: 420px;
+  padding: 28px;
+  width: 100%;
+}
+
+.auth-card-kicker {
+  color: #dc9827;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .14em;
+  margin: 0 0 9px;
+}
+
+.auth-card h1 {
+  color: #f4f5f2;
+  font-size: 23px;
+  font-weight: 780;
+  letter-spacing: -.045em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.auth-card-description {
+  color: #a7b0aa;
+  font-size: 11px;
+  line-height: 1.55;
+  margin: 8px 0 20px;
+  max-width: 330px;
+}
+
+.auth-card-form {
+  display: grid;
+  gap: 14px;
+}
+
+.auth-card-form label,
+.auth-modal .auth-card-form label {
+  color: #d3d9d4;
+  display: grid;
+  font-size: 10px;
+  font-weight: 700;
+  gap: 6px;
+}
+
+.auth-card-form input,
+.auth-modal .auth-card-form input {
+  background: #0c0f0d;
+  border: 1px solid #36423a;
+  border-radius: 11px;
+  color: #f1f3f1;
+  font: inherit;
+  font-size: 11px;
+  min-height: 42px;
+  outline: 0;
+  padding: 0 12px;
+  width: 100%;
+}
+
+.auth-card-form input::placeholder,
+.auth-modal .auth-card-form input::placeholder {
+  color: #818a83;
+  opacity: 1;
+}
+
+.auth-card-form input:focus,
+.auth-modal .auth-card-form input:focus {
+  border-color: #cf8b20;
+  box-shadow: 0 0 0 3px rgba(207, 139, 32, .14);
+}
+
+.auth-card-submit {
+  align-items: center;
+  background: #f6f7f5;
+  border: 0;
+  border-radius: 999px;
+  color: #171b18;
+  cursor: pointer;
+  display: flex;
+  font-size: 11px;
+  font-weight: 800;
+  justify-content: space-between;
+  margin-top: 2px;
+  min-height: 44px;
+  padding: 5px 6px 5px 18px;
+  transition: background .18s ease, transform .18s ease;
+  width: 100%;
+}
+
+.auth-card-submit:hover {
+  background: #e7ebe7;
+  transform: translateY(-1px);
+}
+
+.auth-card-submit:disabled {
+  cursor: wait;
+  opacity: .65;
+  transform: none;
+}
+
+.auth-submit-arrow {
+  align-items: center;
+  background: #111512;
+  border-radius: 50%;
+  color: #f6f7f5;
+  display: inline-flex;
+  font-size: 17px;
+  height: 32px;
+  justify-content: center;
+  line-height: 1;
+  width: 32px;
+}
+
+.auth-card-divider {
+  align-items: center;
+  color: #8d9990;
+  display: flex;
+  font-size: 8px;
+  font-weight: 800;
+  gap: 10px;
+  letter-spacing: .12em;
+  margin: 20px 0 0;
+}
+
+.auth-card-divider::before,
+.auth-card-divider::after {
+  background: #2a352d;
+  content: "";
+  flex: 1;
+  height: 1px;
+}
+
+.auth-card-switch {
+  color: #aeb8b1;
+  font-size: 10px;
+  margin: 19px 0 0;
+  text-align: center;
+}
+
+.auth-card-switch button {
+  background: transparent;
+  border: 0;
+  color: #f2f4f2;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+  margin-left: 4px;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-page-footer {
+  color: #929d95;
+  font-size: 10px;
+  margin: 0;
+  padding: 0 0 4px;
+  text-align: center;
+}
+
+.auth-modal {
+  background: #141e18;
+  border: 1px solid #2a3a30;
+  border-radius: 20px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+  max-width: 420px;
+}
+
+.auth-modal .auth-card-description {
+  margin-bottom: 18px;
+}
+
+.auth-modal .auth-card-form {
+  gap: 13px;
+}
+
+.auth-modal .auth-card-submit {
+  margin-top: 2px;
+}
+
+.auth-modal .auth-card-divider {
+  margin-top: 18px;
+}
+
+.auth-modal .auth-card-switch {
+  margin-top: 17px;
+}
+
+.auth-modal .auth-card-switch button {
+  color: #f2f4f2;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 24px 20px;
+  }
+}
+
+.auction-room-main {
+  isolation: isolate;
+  position: relative;
+}
+
+.auction-room-graphics {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+.auction-room-art {
+  color: #1b2340;
+  height: auto;
+  opacity: .24;
+  position: absolute;
+  width: clamp(110px, 14vw, 190px);
+}
+
+.auction-room-art-left {
+  animation: auction-room-hammer-swing 7s ease-in-out infinite;
+  left: 1%;
+  top: 28%;
+  transform-origin: 65% 45%;
+}
+
+.auction-room-art-right {
+  right: 1%;
+  top: 56%;
+}
+
+.auction-room-art-tag {
+  animation: auction-room-tag-sway 6s ease-in-out infinite;
+  color: #3a2f55;
+  left: 1%;
+  top: 51%;
+  width: clamp(90px, 10vw, 136px);
+}
+
+.auction-room-art-star {
+  animation: auction-room-star-turn 9s ease-in-out infinite;
+  color: #d9825b;
+  right: 1%;
+  top: 29%;
+  width: clamp(90px, 10vw, 136px);
+}
+
+.auction-room-art-coins {
+  animation: auction-room-coins-rise 7s ease-in-out infinite;
+  color: #1b2340;
+  right: 2%;
+  top: 78%;
+  width: clamp(90px, 10vw, 136px);
+}
+
+.auction-room-art-clock {
+  animation: auction-room-clock-bob 7s ease-in-out infinite;
+  color: #3a2f55;
+  left: 2%;
+  top: 70%;
+  width: clamp(86px, 9vw, 124px);
+}
+
+.auction-room-clock-hand {
+  animation: auction-room-clock-tick 8s linear infinite;
+  transform-box: view-box;
+  transform-origin: 70px 76px;
+}
+
+.auction-room-art-bid-arrow {
+  animation: auction-room-arrow-float 6s ease-in-out infinite;
+  color: #1b2340;
+  right: 1%;
+  top: 43%;
+  width: clamp(88px, 9vw, 128px);
+}
+
+.auction-room-arrow-line {
+  animation: auction-room-arrow-draw 5s ease-in-out infinite alternate;
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+}
+
+.auction-room-art-medal {
+  animation: auction-room-medal-sway 8s ease-in-out infinite;
+  color: #3a2f55;
+  left: 1%;
+  top: 88%;
+  width: clamp(88px, 9vw, 128px);
+}
+
+.auction-room-art-paddle {
+  animation: auction-room-paddle-sway 7s ease-in-out infinite;
+  color: #1b2340;
+  right: 3%;
+  top: 90%;
+  width: clamp(88px, 9vw, 128px);
+}
+
+.auction-room-paddle {
+  transform-box: fill-box;
+  transform-origin: 50% 20%;
+  animation: auction-room-paddle-tap 4s ease-in-out infinite;
+}
+
+.auction-room-art-bell {
+  color: #3a2f55;
+  left: 35%;
+  top: 86%;
+  width: clamp(88px, 9vw, 128px);
+}
+
+.auction-room-bell {
+  transform-box: fill-box;
+  transform-origin: 50% 30%;
+  animation: auction-room-bell-ring 3.5s ease-in-out infinite;
+}
+
+.auction-room-art-bars {
+  color: #1b2340;
+  right: 35%;
+  top: 18%;
+  width: clamp(88px, 9vw, 128px);
+}
+
+.auction-room-bar {
+  animation: auction-room-bar-rise 3.2s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.auction-room-bar-two {
+  animation-delay: 250ms;
+}
+
+.auction-room-bar-three {
+  animation-delay: 500ms;
+}
+
+.auction-page.auction-room-main .auction-room-art-left {
+  left: 3%;
+  top: 17%;
+}
+
+.auction-page.auction-room-main .auction-room-art-right {
+  left: 67%;
+  right: auto;
+  top: 54%;
+}
+
+.auction-page.auction-room-main .auction-room-art-tag {
+  left: 74%;
+  top: 33%;
+}
+
+.auction-page.auction-room-main .auction-room-art-star {
+  left: 12%;
+  right: auto;
+  top: 74%;
+}
+
+.auction-page.auction-room-main .auction-room-art-coins {
+  left: 52%;
+  right: auto;
+  top: 18%;
+}
+
+.auction-page.auction-room-main .auction-room-art-clock {
+  left: 43%;
+  top: 63%;
+}
+
+.auction-page.auction-room-main .auction-room-art-bid-arrow {
+  left: 25%;
+  right: auto;
+  top: 40%;
+}
+
+.auction-page.auction-room-main .auction-room-art-medal {
+  left: 80%;
+  top: 83%;
+}
+
+.auction-page.auction-room-main .auction-room-art-paddle {
+  left: 55%;
+  right: auto;
+  top: 31%;
+}
+
+.auction-page.auction-room-main .auction-room-art-bell {
+  left: 8%;
+  top: 89%;
+}
+
+.auction-page.auction-room-main .auction-room-art-bars {
+  left: 70%;
+  right: auto;
+  top: 72%;
+}
+
+.auction-room-hammer {
+  transform-box: fill-box;
+  transform-origin: 65% 65%;
+  animation: auction-room-hammer-tap 5s ease-in-out infinite;
+}
+
+.auction-room-impact-ring {
+  animation: auction-room-impact 5s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.auction-room-impact-ring-late {
+  animation-delay: 180ms;
+}
+
+.auction-room-coin {
+  animation: auction-room-coin-float 6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.auction-room-floating-coin {
+  animation: auction-room-coin-float 5s ease-in-out infinite reverse;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.auction-room-chart-line {
+  animation: auction-room-chart-draw 5s ease-in-out infinite alternate;
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+}
+
+.auction-room-chart-point {
+  animation: auction-room-point-pop 3.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.auction-room-chart-point-two {
+  animation-delay: 350ms;
+}
+
+.auction-room-chart-point-three {
+  animation-delay: 700ms;
+}
+
+.auction-room-sparkle {
+  animation: auction-room-sparkle 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes auction-room-hammer-swing {
+  0%, 100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+
+@keyframes auction-room-hammer-tap {
+  0%, 100% {
+    transform: rotate(0);
+  }
+  48%, 58% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes auction-room-coin-float {
+  0%, 100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-14px) rotate(8deg);
+  }
+}
+
+@keyframes auction-room-chart-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes auction-room-impact {
+  0%, 62%, 100% {
+    opacity: 0;
+    transform: scale(.6);
+  }
+  70% {
+    opacity: .7;
+  }
+  92% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+@keyframes auction-room-point-pop {
+  0%, 100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.55);
+  }
+  65% {
+    transform: scale(.9);
+  }
+}
+
+@keyframes auction-room-sparkle {
+  0%, 100% {
+    opacity: .25;
+    transform: scale(.7) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(45deg);
+  }
+}
+
+@keyframes auction-room-tag-sway {
+  0%, 100% {
+    transform: translateY(0) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(4deg);
+  }
+}
+
+@keyframes auction-room-star-turn {
+  0%, 100% {
+    transform: rotate(-8deg) scale(.92);
+  }
+  50% {
+    transform: rotate(12deg) scale(1.05);
+  }
+}
+
+@keyframes auction-room-coins-rise {
+  0%, 100% {
+    transform: translateY(8px);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes auction-room-clock-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-11px);
+  }
+}
+
+@keyframes auction-room-clock-tick {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes auction-room-arrow-float {
+  0%, 100% {
+    transform: translateY(7px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes auction-room-arrow-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes auction-room-medal-sway {
+  0%, 100% {
+    transform: translateY(0) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-13px) rotate(6deg);
+  }
+}
+
+@keyframes auction-room-paddle-sway {
+  0%, 100% {
+    transform: translateY(0) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(5deg);
+  }
+}
+
+@keyframes auction-room-paddle-tap {
+  0%, 82%, 100% {
+    transform: rotate(0);
+  }
+  88%, 94% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes auction-room-bell-ring {
+  0%, 100% {
+    transform: rotate(0);
+  }
+  10%, 30%, 50% {
+    transform: rotate(8deg);
+  }
+  20%, 40%, 60% {
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes auction-room-bar-rise {
+  from {
+    transform: scaleY(.72);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auction-room-art-left,
+  .auction-room-art-tag,
+  .auction-room-art-star,
+  .auction-room-art-coins,
+  .auction-room-art-clock,
+  .auction-room-art-bid-arrow,
+  .auction-room-art-medal,
+  .auction-room-art-paddle,
+  .auction-room-art-bell,
+  .auction-room-art-bars,
+  .auction-room-hammer,
+  .auction-room-paddle,
+  .auction-room-bell,
+  .auction-room-bar,
+  .auction-room-coin,
+  .auction-room-floating-coin,
+  .auction-room-chart-line,
+  .auction-room-impact-ring,
+  .auction-room-chart-point,
+  .auction-room-sparkle,
+  .auction-room-clock-hand,
+  .auction-room-arrow-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .auction-room-graphics {
+    display: none;
   }
 }

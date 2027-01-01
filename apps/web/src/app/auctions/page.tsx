@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BidlyFooter, BidlyHeader } from "@/components/bidly-chrome";
+import { AuctionBackgroundGraphics } from "@/components/auction-background-graphics";
 import {
   apiRequest,
   getSession,
@@ -12,6 +13,7 @@ import {
   type ItemCondition,
   type RecommendedItem,
 } from "@/lib/api";
+import { formatLkr } from "@/lib/currency";
 
 const CATEGORIES: { value: "" | ItemCategory; label: string }[] = [
   { value: "", label: "All categories" },
@@ -102,7 +104,8 @@ export default function AuctionsMarketplacePage() {
   }, [search, category, condition, sort]);
 
   return (
-    <main className="auction-page min-h-screen">
+    <main className="auction-page auction-room-main min-h-screen">
+      <AuctionBackgroundGraphics />
       <BidlyHeader
         kicker="LIVE GOODS MARKETPLACE"
         title="Bid on what matters to you."
@@ -216,7 +219,7 @@ export default function AuctionsMarketplacePage() {
                   </div>
                   <div className="mt-3 flex items-center justify-between text-xs">
                     <span className="font-bold text-[#ffb347]">
-                      ${(rec.currentHighestBid ?? rec.startingPrice).toLocaleString()}
+                      {formatLkr(rec.currentHighestBid ?? rec.startingPrice)}
                     </span>
                     <span className="text-[#8e9ab5]">{rec.bidCount} bids</span>
                   </div>
@@ -325,14 +328,14 @@ export default function AuctionsMarketplacePage() {
                           {item.currentHighestBid !== null ? "Current bid" : "Starting bid"}
                         </div>
                         <div className="text-xl font-extrabold" style={{ color: "#18352b" }}>
-                          ${displayPrice.toLocaleString()}
+                          {formatLkr(displayPrice)}
                         </div>
                       </div>
                       <div className="text-right text-xs">
                         <div style={{ color: "#5e6b65" }}>{item.bidCount ?? 0} bids</div>
                         {item.buyNowPrice && (
                           <div className="font-bold" style={{ color: "#648139" }}>
-                            Buy Now ${item.buyNowPrice.toLocaleString()}
+                            Buy Now {formatLkr(item.buyNowPrice)}
                           </div>
                         )}
                       </div>
